@@ -88,7 +88,7 @@ export function Navbar({
 
         {/* Right Controls: Liquid Glass Theme Toggle + Member/Login Pill + Order CTA */}
         <div className="flex items-center gap-1.5 sm:gap-2">
-          <div className="hidden lg:block">
+          <div className="hidden md:block">
             <ThemeModeToggle compact />
           </div>
 
@@ -96,7 +96,7 @@ export function Navbar({
             <Link
               href="/member"
               title="Buka Member Dashboard & Poin"
-              className="liquid-glass-pill hidden items-center gap-1.5 rounded-full py-1 pl-1.5 pr-3 text-xs font-bold text-[#1D1D1F] transition-all hover:scale-[1.02] dark:text-sky-100 sm:inline-flex"
+              className="liquid-glass-pill hidden items-center gap-1.5 rounded-full py-1 pl-1.5 pr-3 text-xs font-bold text-[#1D1D1F] transition-all hover:scale-[1.02] dark:text-zinc-100 sm:inline-flex"
             >
               {member.avatar_url ? (
                 /* eslint-disable-next-line @next/next/no-img-element */
@@ -106,12 +106,15 @@ export function Navbar({
                   className="h-6 w-6 rounded-full object-cover ring-1 ring-black/10 dark:ring-white/25"
                 />
               ) : (
-                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-sky-500/20 text-sky-600 dark:text-sky-300">
+                <span
+                  className="flex h-6 w-6 items-center justify-center rounded-full text-white"
+                  style={{ backgroundColor: "var(--accent-color)" }}
+                >
                   <Sparkles className="h-3.5 w-3.5" />
                 </span>
               )}
               <span className="max-w-[80px] truncate">{firstName}</span>
-              <span className="rounded-full bg-sky-500/15 px-1.5 py-0.5 text-[10px] font-black text-sky-700 dark:bg-sky-400/25 dark:text-sky-200">
+              <span className="rounded-full bg-black/[0.06] px-1.5 py-0.5 text-[10px] font-black text-[#1D1D1F] dark:bg-white/15 dark:text-white">
                 {member.points_balance} Poin
               </span>
             </Link>
@@ -184,7 +187,7 @@ export function Navbar({
                 <Link
                   href="/member"
                   onClick={() => setMobileOpen(false)}
-                  className="liquid-glass-pill flex items-center justify-center gap-1.5 rounded-full py-2.5 text-center text-xs font-bold text-[#1D1D1F] dark:text-sky-100"
+                  className="liquid-glass-pill flex items-center justify-center gap-1.5 rounded-full py-2.5 text-center text-xs font-bold text-[#1D1D1F] dark:text-zinc-100"
                 >
                   {member.avatar_url ? (
                     /* eslint-disable-next-line @next/next/no-img-element */
@@ -194,7 +197,10 @@ export function Navbar({
                       className="h-5 w-5 rounded-full object-cover"
                     />
                   ) : (
-                    <Sparkles className="h-3.5 w-3.5 text-sky-500" />
+                    <Sparkles
+                      className="h-3.5 w-3.5"
+                      style={{ color: "var(--accent-color)" }}
+                    />
                   )}
                   <span className="truncate">{firstName}</span> ·{" "}
                   {member.points_balance} Poin

@@ -129,7 +129,7 @@ export function AboutTestimonialsSection({
           {/* Studio Official Logo Visual */}
           <div className="lg:col-span-5">
             <div className="liquid-glass-card relative mx-auto max-w-md overflow-hidden rounded-[36px] p-3">
-              <div className="relative flex aspect-square items-center justify-center overflow-hidden rounded-[28px] bg-white/80 p-10 ring-1 ring-white/80 backdrop-blur-md dark:bg-gradient-to-br dark:from-[#182644]/85 dark:via-[#14203A]/80 dark:to-[#10192E]/85 dark:ring-sky-300/15 sm:p-12">
+              <div className="relative flex aspect-square items-center justify-center overflow-hidden rounded-[28px] bg-white/80 p-10 ring-1 ring-white/80 backdrop-blur-md dark:bg-[#1C1C1C] dark:ring-white/10 sm:p-12">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src="/images/logo/daofeed-wordmark-dark.png"
@@ -162,8 +162,11 @@ export function AboutTestimonialsSection({
 
           {/* Ringkasan Bisnis + Tagline + Visi & Misi */}
           <div className="lg:col-span-7">
-            <div className="liquid-glass-pill inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-semibold text-[#1D1D1F] dark:text-sky-100">
-              <Compass className="h-3.5 w-3.5 text-[#1D1D1F] dark:text-sky-300" />
+            <div className="liquid-glass-pill inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-semibold text-[#1D1D1F] dark:text-zinc-100">
+              <Compass
+                className="h-3.5 w-3.5"
+                style={{ color: "var(--accent-color)" }}
+              />
               <span>Profil Bisnis Resmi · Tentang Kami</span>
             </div>
 
@@ -325,7 +328,7 @@ export function AboutTestimonialsSection({
                 kerjasama bisnis &amp; komunitas.
               </p>
 
-              <div className="mt-6 space-y-3 rounded-2xl border border-black/[0.06] bg-white p-5 text-sm dark:border-sky-200/10 dark:bg-[#0E1629]">
+              <div className="mt-6 space-y-3 rounded-2xl border border-black/[0.06] bg-white p-5 text-sm dark:border-white/10 dark:bg-[#222224]">
                 <div className="flex items-start gap-3">
                   <Building2 className="mt-0.5 h-4 w-4 shrink-0 text-[#86868B]" />
                   <div>
@@ -425,7 +428,7 @@ export function AboutTestimonialsSection({
                 type="button"
                 onClick={() => scrollByCards("left")}
                 aria-label="Geser testimoni ke kiri"
-                className="flex h-10 w-10 items-center justify-center rounded-full border border-black/10 bg-white text-[#1D1D1F] transition-colors hover:bg-[#F5F5F7] dark:border-white/10 dark:bg-[#141417] dark:text-white dark:hover:bg-white/10"
+                className="flex h-10 w-10 items-center justify-center rounded-full border border-black/10 bg-white text-[#1D1D1F] transition-colors hover:bg-[#F5F5F7] dark:border-white/10 dark:bg-[#222224] dark:text-white dark:hover:bg-white/10"
               >
                 <ChevronLeft className="h-5 w-5" />
               </button>
@@ -433,7 +436,7 @@ export function AboutTestimonialsSection({
                 type="button"
                 onClick={() => scrollByCards("right")}
                 aria-label="Geser testimoni ke kanan"
-                className="flex h-10 w-10 items-center justify-center rounded-full border border-black/10 bg-white text-[#1D1D1F] transition-colors hover:bg-[#F5F5F7] dark:border-white/10 dark:bg-[#141417] dark:text-white dark:hover:bg-white/10"
+                className="flex h-10 w-10 items-center justify-center rounded-full border border-black/10 bg-white text-[#1D1D1F] transition-colors hover:bg-[#F5F5F7] dark:border-white/10 dark:bg-[#222224] dark:text-white dark:hover:bg-white/10"
               >
                 <ChevronRight className="h-5 w-5" />
               </button>

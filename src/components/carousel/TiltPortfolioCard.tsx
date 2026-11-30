@@ -164,7 +164,7 @@ export function TiltPortfolioCard({
               ? "transform 120ms ease-out"
               : "transform 420ms cubic-bezier(0.22, 1, 0.36, 1)",
           }}
-          className="preserve-3d group relative block overflow-hidden bg-[#0E1526]"
+          className="preserve-3d group relative block overflow-hidden bg-[#141414]"
         >
           <div
             className={cn(
@@ -272,7 +272,7 @@ export function TiltPortfolioCard({
       </div>
 
       {/* Compact Liquid Glass Instagram-Style Like, Comment, Share & Bookmark Bar */}
-      <div className="flex items-center justify-between border-t border-white/60 bg-white/55 px-2.5 py-2 backdrop-blur-xl dark:border-sky-200/10 dark:bg-[#141F38]/60 sm:px-3.5 sm:py-2.5">
+      <div className="flex items-center justify-between border-t border-white/60 bg-white/55 px-2.5 py-2 backdrop-blur-xl dark:border-white/10 dark:bg-[#1E1E20]/85 sm:px-3.5 sm:py-2.5">
         <div className="flex items-center gap-2.5 sm:gap-3.5">
           <button
             type="button"

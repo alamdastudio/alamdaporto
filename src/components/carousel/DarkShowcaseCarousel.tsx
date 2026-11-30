@@ -249,7 +249,7 @@ export function DarkShowcaseCarousel({
       ref={stageRef}
       style={{ touchAction: "pan-y" }}
       className={cn(
-        "relative w-full overflow-hidden bg-white/35 py-16 text-[#1D1D1F] backdrop-blur-sm transition-colors duration-300 dark:bg-[#0B1429]/55 dark:text-white sm:py-24",
+        "relative w-full overflow-x-clip py-16 text-[#1D1D1F] transition-colors duration-300 dark:text-white sm:py-24",
         count > 1 && (isDragging ? "cursor-grabbing" : "cursor-grab")
       )}
       onPointerDown={handlePointerDown}
@@ -258,27 +258,35 @@ export function DarkShowcaseCarousel({
       onPointerCancel={finishPointerDrag}
       onLostPointerCapture={resetDragState}
     >
-      {/* Subtle Liquid Glass Specular Dividers */}
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/90 to-transparent dark:via-sky-300/25" />
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-white/90 to-transparent dark:via-sky-300/25" />
-
-      {/* Center Soft Multi-Tone Ambient Refraction Glow */}
+      {/* Light-Mode-Only Translucent Stage & Specular Dividers (completely omitted in Dark Mode for seamless glow) */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute left-1/2 top-1/2 h-[480px] w-[620px] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-25 blur-[125px] dark:opacity-45 sm:h-[560px] sm:w-[780px]"
+        className="pointer-events-none absolute inset-0 bg-white/35 backdrop-blur-sm dark:hidden"
+      />
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/90 to-transparent dark:hidden" />
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-white/90 to-transparent dark:hidden" />
+
+      {/* Rich Dedicated Neon Stage Glow (Showcase Spotlight — controlled by Admin Dark Neon Color) */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute left-1/2 top-1/2 h-[500px] w-[660px] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-20 blur-[125px] dark:opacity-55 sm:h-[600px] sm:w-[860px]"
         style={{
           background:
-            "radial-gradient(circle, var(--accent-color) 0%, rgba(99,102,241,0.38) 42%, transparent 72%)",
+            "radial-gradient(circle, var(--neon-color) 0%, transparent 72%)",
         }}
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute left-1/2 top-1/2 h-[300px] w-[360px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-white/85 blur-[95px] dark:bg-sky-400/[0.16]"
+        className="pointer-events-none absolute left-1/2 top-1/2 h-[310px] w-[380px] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-0 blur-[90px] dark:opacity-30"
+        style={{
+          background:
+            "radial-gradient(circle, var(--neon-color) 0%, transparent 68%)",
+        }}
       />
 
       {/* Section Header inside Showcase Stage */}
       <div className="relative z-20 mx-auto mb-10 max-w-6xl px-4 text-center sm:mb-12 sm:px-6">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#6E6E73] dark:text-sky-300/85">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#6E6E73] dark:text-zinc-300">
           Highlighted Showcase · ALAMDA CREACTIVE STUDIO
         </p>
         <h2 className="mt-2 text-2xl font-bold tracking-tight text-[#1D1D1F] dark:text-white sm:text-3xl">
@@ -286,9 +294,9 @@ export function DarkShowcaseCarousel({
         </h2>
       </div>
 
-      {/* Motion Graphic 3D Stage with True Transparent Alpha Edge Mask (lets animated aurora shine through!) */}
+      {/* Motion Graphic 3D Stage with True Transparent Alpha Edge Mask + generous vertical headroom so card neon glow never clips flat */}
       <div
-        className="perspective-1200 relative mx-auto h-[460px] w-full max-w-[1440px] sm:h-[520px] md:h-[555px]"
+        className="perspective-1200 relative z-10 mx-auto -my-[75px] h-[610px] w-full max-w-[1440px] sm:-my-[75px] sm:h-[670px] md:-my-[78px] md:h-[710px]"
         style={{
           WebkitMaskImage:
             "linear-gradient(to right, transparent 0%, black 11%, black 89%, transparent 100%)",
@@ -375,7 +383,7 @@ export function DarkShowcaseCarousel({
                 className={cn(
                   "liquid-glass-card group relative flex h-[432px] flex-col overflow-hidden rounded-[30px] p-3.5 transition-all duration-500 sm:h-[488px] sm:p-4 md:h-[520px]",
                   isCenter
-                    ? "shadow-[0_28px_72px_-16px_rgba(15,23,42,0.18),0_0_42px_-14px_var(--accent-color)] ring-1 ring-white/90 dark:shadow-[0_32px_80px_-12px_rgba(2,6,23,0.88),0_0_56px_-14px_var(--accent-color)] dark:ring-sky-300/35 dark:brightness-105"
+                    ? "showcase-center-card shadow-[0_28px_72px_-16px_rgba(15,23,42,0.18)] ring-1 ring-white/90 dark:ring-white/15 dark:brightness-105"
                     : absSlot === 1
                     ? "dark:brightness-85"
                     : "dark:brightness-60"
@@ -389,7 +397,7 @@ export function DarkShowcaseCarousel({
                         "shrink-0 rounded-full p-[1.5px]",
                         isStory
                           ? "bg-gradient-to-tr from-amber-400 via-pink-500 to-purple-600"
-                          : "bg-black/10 dark:bg-sky-200/20"
+                          : "bg-black/10 dark:bg-white/15"
                       )}
                     >
                       {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -397,7 +405,7 @@ export function DarkShowcaseCarousel({
                         src="/images/logo/daofeed-avatar.webp"
                         alt={igHandle}
                         draggable={false}
-                        className="h-7 w-7 rounded-full border border-white object-cover dark:border-[#141F38]"
+                        className="h-7 w-7 rounded-full border border-white object-cover dark:border-[#1C1C1C]"
                       />
                     </div>
                     <div className="min-w-0">
@@ -407,14 +415,14 @@ export function DarkShowcaseCarousel({
                         </span>
                         <BadgeCheck className="h-3.5 w-3.5 shrink-0 text-[#0095F6]" />
                       </div>
-                      <p className="truncate text-[10px] font-medium leading-tight text-[#86868B] dark:text-slate-400">
+                      <p className="truncate text-[10px] font-medium leading-tight text-[#86868B] dark:text-zinc-400">
                         {item.category}
                       </p>
                     </div>
                   </div>
 
-                  <div className="flex shrink-0 items-center gap-1.5 text-[#86868B] dark:text-slate-400">
-                    <span className="rounded-full border border-black/[0.06] bg-[#F5F5F7] px-2 py-0.5 text-[10px] font-semibold tracking-wider text-[#6E6E73] dark:border-sky-200/15 dark:bg-white/[0.08] dark:text-slate-200">
+                  <div className="flex shrink-0 items-center gap-1.5 text-[#86868B] dark:text-zinc-400">
+                    <span className="rounded-full border border-black/[0.06] bg-[#F5F5F7] px-2 py-0.5 text-[10px] font-semibold tracking-wider text-[#6E6E73] dark:border-white/15 dark:bg-white/[0.08] dark:text-zinc-200">
                       {year}
                     </span>
                     <MoreHorizontal className="h-4 w-4" />
@@ -422,7 +430,7 @@ export function DarkShowcaseCarousel({
                 </div>
 
                 {/* CENTER: Mockup Karya Desain (Instastory tampil 9:16 utuh tanpa terpotong!) */}
-                <div className="relative flex-1 overflow-hidden rounded-[20px] bg-[#F5F5F7] ring-1 ring-black/[0.06] dark:bg-[#0B1222] dark:ring-sky-200/10">
+                <div className="relative flex-1 overflow-hidden rounded-[20px] bg-[#F5F5F7] ring-1 ring-black/[0.06] dark:bg-[#141414] dark:ring-white/10">
                   {isStory && (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
@@ -457,7 +465,10 @@ export function DarkShowcaseCarousel({
                       </>
                     ) : (
                       <>
-                        <Layers className="h-3 w-3 text-sky-400" />
+                        <Layers
+                          className="h-3 w-3"
+                          style={{ color: "var(--neon-color)" }}
+                        />
                         <span>{item.slide_count} Slide</span>
                       </>
                     )}
@@ -524,9 +535,14 @@ export function DarkShowcaseCarousel({
                     className={cn(
                       "h-1.5 rounded-full transition-all duration-300",
                       active
-                        ? "w-6 bg-[#1D1D1F] dark:bg-sky-400"
+                        ? "w-6"
                         : "w-1.5 bg-black/20 hover:bg-black/45 dark:bg-white/30 dark:hover:bg-white/60"
                     )}
+                    style={
+                      active
+                        ? { backgroundColor: "var(--neon-color)" }
+                        : undefined
+                    }
                   />
                 );
               })}

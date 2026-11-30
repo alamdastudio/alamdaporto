@@ -242,7 +242,7 @@ export function AdminClientDashboardModal({
                   key={p.id}
                   href="/member-area"
                   target="_blank"
-                  className="flex items-center gap-3 rounded-2xl border border-black/[0.06] bg-white/70 p-2.5 transition-all hover:bg-white dark:border-white/10 dark:bg-[#0E1629]/80 dark:hover:bg-[#131F3A]"
+                  className="flex items-center gap-3 rounded-2xl border border-black/[0.06] bg-white/70 p-2.5 transition-all hover:bg-white dark:border-white/10 dark:bg-[#222224]/80 dark:hover:bg-[#2A2A2D]"
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
@@ -341,7 +341,7 @@ export function AdminClientDashboardModal({
                   return (
                     <div
                       key={ord.id}
-                      className="rounded-2xl border border-black/[0.06] bg-white/70 p-3 dark:border-white/10 dark:bg-[#0E1629]/75"
+                      className="rounded-2xl border border-black/[0.06] bg-white/70 p-3 dark:border-white/10 dark:bg-[#222224]/75"
                     >
                       <div className="flex items-center justify-between gap-2">
                         <span className="font-mono text-[11px] font-bold text-[#1D1D1F] dark:text-sky-200">
@@ -409,7 +409,7 @@ export function AdminClientDashboardModal({
                 {transactions.map((tx) => (
                   <div
                     key={tx.id}
-                    className="flex items-start justify-between gap-2 rounded-2xl bg-white/70 p-2.5 dark:bg-[#0E1629]/75"
+                    className="flex items-start justify-between gap-2 rounded-2xl bg-white/70 p-2.5 dark:bg-[#222224]/75"
                   >
                     <div className="min-w-0">
                       <p className="text-[11px] font-semibold leading-snug text-[#1D1D1F] dark:text-slate-100">

@@ -515,7 +515,7 @@ export function MemberDashboardClient({
       />
 
       {/* Sticky Liquid Glass Member Top Bar */}
-      <header className="sticky top-0 z-30 border-b border-white/60 bg-white/75 backdrop-blur-2xl dark:border-sky-200/15 dark:bg-[#0B1429]/80">
+      <header className="sticky top-0 z-30 border-b border-white/60 bg-white/75 backdrop-blur-2xl dark:border-white/12 dark:bg-[#181818]/80">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6 lg:px-8">
           <div className="flex items-center gap-3">
             <Link
@@ -588,7 +588,7 @@ export function MemberDashboardClient({
 
       {/* Floating Toast */}
       {toast && (
-        <div className="fixed bottom-5 right-5 z-50 flex items-center gap-2 rounded-2xl bg-[#1D1D1F] px-5 py-3.5 text-sm font-semibold text-white shadow-2xl dark:border dark:border-sky-300/20 dark:bg-[#131D33]">
+        <div className="fixed bottom-5 right-5 z-50 flex items-center gap-2 rounded-2xl bg-[#1D1D1F] px-5 py-3.5 text-sm font-semibold text-white shadow-2xl dark:border dark:border-white/15 dark:bg-[#242426]">
           <Check className="h-4 w-4 text-emerald-400" />
           <span>{toast}</span>
         </div>
@@ -601,11 +601,11 @@ export function MemberDashboardClient({
           <div className="liquid-glass-highlight relative overflow-hidden rounded-[34px] p-6 text-white sm:p-8 lg:col-span-7">
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute -right-12 -top-12 h-56 w-56 rounded-full bg-sky-400/25 blur-3xl"
-            />
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute -bottom-16 left-8 h-48 w-48 rounded-full bg-indigo-500/25 blur-3xl"
+              className="pointer-events-none absolute -right-12 -top-12 h-52 w-52 rounded-full opacity-25 blur-3xl"
+              style={{
+                background:
+                  "radial-gradient(circle, var(--neon-color) 0%, transparent 70%)",
+              }}
             />
 
             <div className="relative flex flex-wrap items-start justify-between gap-4">
@@ -622,7 +622,7 @@ export function MemberDashboardClient({
                     disabled={uploadingAvatar}
                     onClick={() => avatarInputRef.current?.click()}
                     title="Ganti Foto Profil"
-                    className="absolute -bottom-1 -right-1 flex h-8 w-8 items-center justify-center rounded-full bg-white text-[#1D1D1F] shadow-lg ring-2 ring-[#0B1429]/60 transition-transform hover:scale-110 active:scale-95 disabled:opacity-60"
+                    className="absolute -bottom-1 -right-1 flex h-8 w-8 items-center justify-center rounded-full bg-white text-[#1D1D1F] shadow-lg ring-2 ring-[#181818]/60 transition-transform hover:scale-110 active:scale-95 disabled:opacity-60"
                   >
                     {uploadingAvatar ? (
                       <Loader2 className="h-4 w-4 animate-spin text-sky-600" />
@@ -681,12 +681,15 @@ export function MemberDashboardClient({
 
               {/* Active Points Badge */}
               <div className="shrink-0 rounded-2xl bg-white/10 px-4 py-2.5 text-right backdrop-blur-md ring-1 ring-white/15">
-                <p className="text-[10px] font-bold uppercase tracking-wider text-sky-200">
+                <p className="text-[10px] font-bold uppercase tracking-wider text-zinc-300">
                   Saldo Poin Aktif
                 </p>
                 <p className="mt-0.5 text-3xl font-black tracking-tight text-white">
                   {member.points_balance}{" "}
-                  <span className="text-sm font-semibold text-sky-300">
+                  <span
+                    className="text-sm font-semibold"
+                    style={{ color: "var(--neon-color)" }}
+                  >
                     Poin
                   </span>
                 </p>
@@ -700,7 +703,10 @@ export function MemberDashboardClient({
                   Total Poin Terkumpul: {member.lifetime_points} Poin ·{" "}
                   {myRank?.total_orders ?? orders.length}x Order
                 </span>
-                <span className="font-bold text-sky-300">
+                <span
+                  className="font-bold"
+                  style={{ color: "var(--neon-color)" }}
+                >
                   {tier.nextTierPoints
                     ? `${Math.max(0, tier.nextTierPoints - member.lifetime_points)} poin lagi ke ${tier.nextTierName}`
                     : "Level Tertinggi Tercapai 👑"}
@@ -708,8 +714,11 @@ export function MemberDashboardClient({
               </div>
               <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-white/15">
                 <div
-                  className="h-full rounded-full bg-gradient-to-r from-sky-400 to-indigo-400 transition-all duration-700"
-                  style={{ width: `${progressPct}%` }}
+                  className="h-full rounded-full transition-all duration-700"
+                  style={{
+                    width: `${progressPct}%`,
+                    backgroundColor: "var(--neon-color)",
+                  }}
                 />
               </div>
               <p className="mt-2 text-[11px] text-white/75">{tier.perkLabel}</p>
@@ -874,7 +883,7 @@ export function MemberDashboardClient({
                 </span>
               </div>
 
-              <div className="mt-3.5 flex items-start gap-2 rounded-2xl bg-white/75 p-3 text-xs text-[#424245] dark:bg-[#0E1629]/80 dark:text-slate-200">
+              <div className="mt-3.5 flex items-start gap-2 rounded-2xl bg-white/75 p-3 text-xs text-[#424245] dark:bg-[#222224]/80 dark:text-slate-200">
                 <TrendingUp className="mt-0.5 h-4 w-4 shrink-0 text-sky-500" />
                 <span>
                   {myRank && myRank.rank === 1 && myRank.total_orders > 0 ? (
@@ -910,15 +919,23 @@ export function MemberDashboardClient({
                     className={cn(
                       "flex flex-col justify-between rounded-3xl border p-4 transition-all",
                       isCurrent
-                        ? "border-sky-500/40 bg-sky-500/[0.10] shadow-sm dark:border-sky-400/40 dark:bg-sky-400/10"
+                        ? "border-black/20 bg-white/85 shadow-sm dark:bg-white/[0.07]"
                         : "border-black/[0.06] bg-white/60 dark:border-white/10 dark:bg-white/[0.03]"
                     )}
+                    style={
+                      isCurrent
+                        ? { borderColor: "var(--neon-border)" }
+                        : undefined
+                    }
                   >
                     <div>
                       <div className="flex items-center justify-between">
                         <span className="text-2xl">{t.emoji}</span>
                         {isCurrent && (
-                          <span className="rounded-full bg-sky-600 px-2 py-0.5 text-[10px] font-bold text-white dark:bg-sky-400 dark:text-[#081020]">
+                          <span
+                            className="rounded-full px-2 py-0.5 text-[10px] font-bold text-white"
+                            style={{ backgroundColor: "var(--accent-color)" }}
+                          >
                             Level Kamu
                           </span>
                         )}
@@ -926,7 +943,10 @@ export function MemberDashboardClient({
                       <h3 className="mt-2.5 text-sm font-extrabold text-[#1D1D1F] dark:text-white">
                         {t.name}
                       </h3>
-                      <p className="mt-0.5 text-[11px] font-bold text-sky-700 dark:text-sky-300">
+                      <p
+                        className="mt-0.5 text-[11px] font-bold"
+                        style={{ color: "var(--accent-color)" }}
+                      >
                         {t.minPoints === 0
                           ? "0 – 49 Poin"
                           : t.nextTierPoints
@@ -976,15 +996,20 @@ export function MemberDashboardClient({
                       className={cn(
                         "flex flex-wrap items-center justify-between gap-3 rounded-2xl border p-3.5 transition-all sm:px-4",
                         entry.is_current_member
-                          ? "border-sky-500/45 bg-sky-500/[0.11] ring-1 ring-sky-400/30 dark:border-sky-400/50 dark:bg-sky-500/15"
+                          ? "bg-white/85 ring-1 dark:bg-white/[0.07]"
                           : isTop1
                           ? "border-amber-400/45 bg-amber-400/[0.10] dark:border-amber-400/35 dark:bg-amber-400/[0.08]"
                           : isTop2
                           ? "border-slate-400/35 bg-slate-400/[0.08] dark:border-slate-300/25 dark:bg-white/[0.05]"
                           : isTop3
                           ? "border-orange-400/35 bg-orange-400/[0.08] dark:border-orange-400/25 dark:bg-orange-400/[0.06]"
-                          : "border-black/[0.06] bg-white/65 dark:border-white/10 dark:bg-[#0E1629]/70"
+                          : "border-black/[0.06] bg-white/65 dark:border-white/10 dark:bg-[#222224]/70"
                       )}
+                      style={
+                        entry.is_current_member
+                          ? { borderColor: "var(--neon-border)" }
+                          : undefined
+                      }
                     >
                       <div className="flex min-w-0 flex-1 items-center gap-3">
                         {/* Rank Badge */}
@@ -1017,7 +1042,10 @@ export function MemberDashboardClient({
                               {entry.full_name}
                             </p>
                             {entry.is_current_member && (
-                              <span className="rounded-full bg-sky-600 px-2 py-0.5 text-[10px] font-bold text-white dark:bg-sky-400 dark:text-[#081020]">
+                              <span
+                                className="rounded-full px-2 py-0.5 text-[10px] font-bold text-white"
+                                style={{ backgroundColor: "var(--accent-color)" }}
+                              >
                                 Kamu
                               </span>
                             )}
@@ -1139,9 +1167,9 @@ export function MemberDashboardClient({
               {memberShowcases.map((item) => (
                 <div
                   key={item.id}
-                  className="overflow-hidden rounded-[26px] border border-black/[0.07] bg-white/75 shadow-sm transition-all hover:-translate-y-0.5 dark:border-white/10 dark:bg-[#0E1629]/80"
+                  className="overflow-hidden rounded-[26px] border border-black/[0.07] bg-white/75 shadow-sm transition-all hover:-translate-y-0.5 dark:border-white/10 dark:bg-[#222224]/80"
                 >
-                  <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#0E1526]">
+                  <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#161616]">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src={item.cover_image}
@@ -1436,7 +1464,7 @@ export function MemberDashboardClient({
                   return (
                     <div
                       key={ord.id}
-                      className="rounded-2xl border border-black/[0.06] bg-white/70 p-4 dark:border-white/10 dark:bg-[#0E1629]/75"
+                      className="rounded-2xl border border-black/[0.06] bg-white/70 p-4 dark:border-white/10 dark:bg-[#222224]/75"
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <span className="font-mono text-xs font-bold text-[#1D1D1F] dark:text-sky-200">
@@ -1544,7 +1572,7 @@ export function MemberDashboardClient({
                   return (
                     <div
                       key={tx.id}
-                      className="flex items-start justify-between gap-3 rounded-2xl bg-white/65 p-3 dark:bg-[#0E1629]/70"
+                      className="flex items-start justify-between gap-3 rounded-2xl bg-white/65 p-3 dark:bg-[#222224]/70"
                     >
                       <div className="min-w-0">
                         <p className="text-xs font-semibold leading-snug text-[#1D1D1F] dark:text-slate-100">
@@ -1660,7 +1688,7 @@ export function MemberDashboardClient({
                   value={editName}
                   onChange={(e) => setEditName(e.target.value)}
                   placeholder="Nama panggilan atau nama lengkapmu"
-                  className="w-full rounded-2xl border border-black/10 bg-white/90 px-4 py-2.5 text-sm text-[#1D1D1F] outline-none focus:border-sky-500/50 dark:border-sky-200/15 dark:bg-[#0E1629] dark:text-white"
+                  className="w-full rounded-2xl border border-black/10 bg-white/90 px-4 py-2.5 text-sm text-[#1D1D1F] outline-none focus:border-sky-500/50 dark:border-white/12 dark:bg-[#222224] dark:text-white"
                 />
               </div>
 
@@ -1679,7 +1707,7 @@ export function MemberDashboardClient({
                   value={editBio}
                   onChange={(e) => setEditBio(e.target.value)}
                   placeholder="Contoh: Pendaki santai & pecinta visual estetik 🏔️✨"
-                  className="w-full resize-none rounded-2xl border border-black/10 bg-white/90 px-4 py-2.5 text-sm text-[#1D1D1F] outline-none focus:border-sky-500/50 dark:border-sky-200/15 dark:bg-[#0E1629] dark:text-white dark:placeholder:text-slate-500"
+                  className="w-full resize-none rounded-2xl border border-black/10 bg-white/90 px-4 py-2.5 text-sm text-[#1D1D1F] outline-none focus:border-sky-500/50 dark:border-white/12 dark:bg-[#222224] dark:text-white dark:placeholder:text-slate-500"
                 />
               </div>
 
@@ -1695,7 +1723,7 @@ export function MemberDashboardClient({
                       value={editIg}
                       onChange={(e) => setEditIg(e.target.value)}
                       placeholder="@username_ig"
-                      className="w-full rounded-2xl border border-black/10 bg-white/90 py-2.5 pl-10 pr-3.5 text-sm text-[#1D1D1F] outline-none focus:border-sky-500/50 dark:border-sky-200/15 dark:bg-[#0E1629] dark:text-white"
+                      className="w-full rounded-2xl border border-black/10 bg-white/90 py-2.5 pl-10 pr-3.5 text-sm text-[#1D1D1F] outline-none focus:border-sky-500/50 dark:border-white/12 dark:bg-[#222224] dark:text-white"
                     />
                   </div>
                 </div>
@@ -1711,7 +1739,7 @@ export function MemberDashboardClient({
                       value={editTiktok}
                       onChange={(e) => setEditTiktok(e.target.value)}
                       placeholder="@username_tiktok"
-                      className="w-full rounded-2xl border border-black/10 bg-white/90 py-2.5 pl-10 pr-3.5 text-sm text-[#1D1D1F] outline-none focus:border-sky-500/50 dark:border-sky-200/15 dark:bg-[#0E1629] dark:text-white"
+                      className="w-full rounded-2xl border border-black/10 bg-white/90 py-2.5 pl-10 pr-3.5 text-sm text-[#1D1D1F] outline-none focus:border-sky-500/50 dark:border-white/12 dark:bg-[#222224] dark:text-white"
                     />
                   </div>
                 </div>
@@ -1728,7 +1756,7 @@ export function MemberDashboardClient({
                     value={editWa}
                     onChange={(e) => setEditWa(e.target.value)}
                     placeholder="08xxxxxxxxxx"
-                    className="w-full rounded-2xl border border-black/10 bg-white/90 py-2.5 pl-10 pr-3.5 text-sm text-[#1D1D1F] outline-none focus:border-sky-500/50 dark:border-sky-200/15 dark:bg-[#0E1629] dark:text-white"
+                    className="w-full rounded-2xl border border-black/10 bg-white/90 py-2.5 pl-10 pr-3.5 text-sm text-[#1D1D1F] outline-none focus:border-sky-500/50 dark:border-white/12 dark:bg-[#222224] dark:text-white"
                   />
                 </div>
               </div>

@@ -385,6 +385,17 @@ export const CATEGORY_FOLLOWUP_FIELDS: Record<
   ],
 };
 
+export interface MemberShowcaseComment {
+  id: string;
+  showcase_id: string;
+  member_id?: string | null;
+  author_name: string;
+  author_handle?: string | null;
+  author_avatar?: string | null;
+  content: string;
+  created_at: string;
+}
+
 export interface MemberShowcasePost {
   id: string;
   member_id: string;
@@ -402,6 +413,7 @@ export interface MemberShowcasePost {
   slide_count: number;
   instagram_url?: string | null;
   likes_count: number;
+  comments_count?: number;
   created_at: string;
   updated_at?: string;
 }
@@ -446,6 +458,7 @@ export interface SiteSettings {
   studio_subtitle: string;
   tagline: string;
   accent_color: string;
+  dark_neon_color?: string;
   whatsapp_number: string;
   instagram_handle: string;
   instagram_url: string;
@@ -513,10 +526,22 @@ export function normalizePortfolioCategory(raw?: string): PortfolioCategory {
 
 export const ACCENT_PRESETS = [
   { name: "Apple Blue", value: "#0071E3" },
+  { name: "Neon Purple", value: "#A855F7" },
   { name: "Midnight Indigo", value: "#4F46E5" },
   { name: "Vibrant Coral", value: "#FF3B30" },
   { name: "Emerald Mint", value: "#10B981" },
   { name: "Sunset Orange", value: "#FF6B00" },
   { name: "Berry Pink", value: "#EC4899" },
   { name: "Deep Graphite", value: "#1D1D1F" },
+];
+
+export const DARK_NEON_PRESETS = [
+  { name: "Neon Purple", value: "#A855F7" },
+  { name: "Electric Violet", value: "#8B5CF6" },
+  { name: "Neon Magenta", value: "#EC4899" },
+  { name: "Cyber Cyan", value: "#06B6D4" },
+  { name: "Neon Emerald", value: "#10B981" },
+  { name: "Solar Amber", value: "#F59E0B" },
+  { name: "Crimson Neon", value: "#F43F5E" },
+  { name: "Electric Blue", value: "#3B82F6" },
 ];

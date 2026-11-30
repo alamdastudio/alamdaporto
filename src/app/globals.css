@@ -6,6 +6,17 @@
   --accent-color: #0071e3;
   --accent-soft: rgba(0, 113, 227, 0.14);
   --accent-hover: #005bb5;
+  --neon-color: #a855f7;
+  --neon-glow-subtle: rgba(168, 85, 247, 0.08);
+  --neon-glow-soft: rgba(168, 85, 247, 0.16);
+  --neon-glow-showcase: rgba(168, 85, 247, 0.42);
+  --neon-border: rgba(168, 85, 247, 0.28);
+  --highlight-bg-1: rgba(45, 58, 92, 0.95);
+  --highlight-bg-2: rgba(29, 38, 62, 0.94);
+  --highlight-bg-3: rgba(38, 50, 82, 0.96);
+  --highlight-sheen: rgba(0, 113, 227, 0.28);
+  --highlight-border: rgba(0, 113, 227, 0.5);
+  --highlight-glow: rgba(0, 113, 227, 0.24);
 }
 
 @layer base {
@@ -33,15 +44,14 @@
     transition: background-color 260ms ease, color 260ms ease;
   }
 
+  /* Matte Studio Charcoal Black matching Official Logo (#1C1C1C) with ultra-restrained neon whisper */
   html.dark body {
-    background-color: #080e1d;
+    background-color: #1c1c1c;
     background-image:
-      radial-gradient(at 12% 8%, rgba(41, 151, 255, 0.22) 0px, transparent 42%),
-      radial-gradient(at 86% 14%, rgba(129, 140, 248, 0.22) 0px, transparent 44%),
-      radial-gradient(at 48% 52%, rgba(14, 165, 233, 0.12) 0px, transparent 55%),
-      radial-gradient(at 82% 88%, rgba(99, 102, 241, 0.18) 0px, transparent 46%);
+      radial-gradient(at 14% 8%, var(--neon-glow-subtle) 0px, transparent 42%),
+      radial-gradient(at 86% 86%, var(--neon-glow-subtle) 0px, transparent 44%);
     background-attachment: fixed;
-    color: #f1f5f9;
+    color: #f4f4f5;
   }
 }
 
@@ -64,7 +74,7 @@
 }
 
 /* ==========================================================================
-   APPLE LIQUID GLASS MATERIAL SYSTEM (iOS 26 / macOS Tahoe Optical Specular)
+   APPLE LIQUID GLASS MATERIAL SYSTEM (Light Airy + Matte #1C1C1C Logo Dark)
    ========================================================================== */
 
 /* 1. Floating Liquid Glass Navigation Island */
@@ -88,16 +98,16 @@
 html.dark .liquid-glass-nav {
   background: linear-gradient(
     135deg,
-    rgba(25, 38, 68, 0.68) 0%,
-    rgba(13, 22, 42, 0.56) 52%,
-    rgba(22, 35, 64, 0.64) 100%
+    rgba(36, 36, 38, 0.8) 0%,
+    rgba(26, 26, 28, 0.75) 52%,
+    rgba(33, 33, 35, 0.78) 100%
   );
-  border: 1px solid rgba(186, 230, 253, 0.22);
+  border: 1px solid rgba(255, 255, 255, 0.11);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.24),
-    inset 0 -1px 0 rgba(0, 0, 0, 0.35),
-    0 18px 46px -12px rgba(2, 6, 23, 0.65),
-    0 0 0 1px rgba(56, 189, 248, 0.08);
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.45),
+    0 16px 36px -14px rgba(0, 0, 0, 0.68),
+    0 0 18px -14px var(--neon-glow-soft);
 }
 
 /* 2. Liquid Glass Elevated Surface / Card */
@@ -121,48 +131,53 @@ html.dark .liquid-glass-nav {
 html.dark .liquid-glass-card {
   background: linear-gradient(
     145deg,
-    rgba(28, 43, 77, 0.62) 0%,
-    rgba(16, 26, 49, 0.52) 55%,
-    rgba(23, 36, 66, 0.58) 100%
+    rgba(38, 38, 40, 0.76) 0%,
+    rgba(28, 28, 30, 0.7) 55%,
+    rgba(34, 34, 36, 0.74) 100%
   );
-  border: 1px solid rgba(186, 230, 253, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.1);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.18),
-    inset 0 -1px 0 rgba(2, 6, 23, 0.45),
-    0 20px 48px -18px rgba(2, 6, 23, 0.65);
+    inset 0 1px 0 rgba(255, 255, 255, 0.11),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.45),
+    0 18px 40px -18px rgba(0, 0, 0, 0.68),
+    0 0 18px -14px var(--neon-glow-soft);
 }
 
-/* 3. Liquid Glass Active / Highlighted Dark-Sapphire Card */
+/* 3. Liquid Glass Active / Highlighted Card (Adapts dynamically to Admin Accent / Dark Neon Color) */
 .liquid-glass-highlight {
-  background: linear-gradient(
-    150deg,
-    rgba(24, 34, 58, 0.92) 0%,
-    rgba(17, 25, 45, 0.88) 55%,
-    rgba(25, 41, 76, 0.94) 100%
-  );
-  backdrop-filter: blur(30px) saturate(210%);
-  -webkit-backdrop-filter: blur(30px) saturate(210%);
-  border: 1px solid rgba(125, 211, 252, 0.36);
+  background:
+    radial-gradient(115% 75% at 15% 0%, var(--highlight-sheen) 0%, transparent 58%),
+    linear-gradient(
+      150deg,
+      var(--highlight-bg-1) 0%,
+      var(--highlight-bg-2) 55%,
+      var(--highlight-bg-3) 100%
+    );
+  backdrop-filter: blur(30px) saturate(190%);
+  -webkit-backdrop-filter: blur(30px) saturate(190%);
+  border: 1px solid var(--highlight-border);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.28),
-    inset 0 -1px 0 rgba(0, 0, 0, 0.35),
-    0 26px 56px -16px rgba(2, 6, 23, 0.52),
-    0 0 36px -14px var(--accent-color);
+    inset 0 1px 0 rgba(255, 255, 255, 0.26),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.4),
+    0 22px 48px -18px rgba(0, 0, 0, 0.56),
+    0 0 28px -12px var(--highlight-glow);
 }
 
 html.dark .liquid-glass-highlight {
-  background: linear-gradient(
-    150deg,
-    rgba(37, 65, 118, 0.74) 0%,
-    rgba(20, 36, 72, 0.68) 55%,
-    rgba(31, 56, 108, 0.76) 100%
-  );
-  border: 1px solid rgba(125, 211, 252, 0.48);
+  background:
+    radial-gradient(115% 75% at 15% 0%, var(--highlight-sheen) 0%, transparent 58%),
+    linear-gradient(
+      150deg,
+      var(--highlight-bg-1) 0%,
+      var(--highlight-bg-2) 55%,
+      var(--highlight-bg-3) 100%
+    );
+  border: 1px solid var(--highlight-border);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.32),
-    inset 0 -1px 0 rgba(2, 6, 23, 0.5),
-    0 28px 64px -16px rgba(2, 6, 23, 0.75),
-    0 0 44px -12px var(--accent-color);
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.46),
+    0 24px 52px -18px rgba(0, 0, 0, 0.72),
+    0 0 32px -12px var(--highlight-glow);
 }
 
 /* 4. Liquid Glass Capsule / Pill / Dock Control */
@@ -183,32 +198,38 @@ html.dark .liquid-glass-highlight {
 html.dark .liquid-glass-pill {
   background: linear-gradient(
     180deg,
-    rgba(36, 54, 92, 0.62) 0%,
-    rgba(19, 30, 56, 0.52) 100%
+    rgba(46, 46, 48, 0.76) 0%,
+    rgba(32, 32, 34, 0.7) 100%
   );
-  border: 1px solid rgba(186, 230, 253, 0.22);
+  border: 1px solid rgba(255, 255, 255, 0.12);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.22),
-    0 10px 26px -10px rgba(2, 6, 23, 0.55);
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 10px 24px -12px rgba(0, 0, 0, 0.6);
 }
 
-/* 5. Liquid Glass Tinted Primary CTA Button (iOS 26 Glossy Specular Dome) */
+/* 5. Liquid Glass Tinted Primary CTA Button */
 .liquid-glass-btn-primary {
   position: relative;
   overflow: hidden;
   background-color: var(--accent-color);
   background-image: linear-gradient(
     180deg,
-    rgba(255, 255, 255, 0.28) 0%,
+    rgba(255, 255, 255, 0.24) 0%,
     rgba(255, 255, 255, 0.04) 52%,
-    rgba(0, 0, 0, 0.1) 100%
+    rgba(0, 0, 0, 0.12) 100%
   );
-  border: 1px solid rgba(255, 255, 255, 0.34);
+  border: 1px solid rgba(255, 255, 255, 0.28);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.45),
     inset 0 -1px 0 rgba(0, 0, 0, 0.18),
-    0 12px 28px -10px var(--accent-color),
-    0 4px 12px -4px rgba(15, 23, 42, 0.22);
+    0 8px 20px -10px rgba(0, 0, 0, 0.35);
+}
+
+html.dark .liquid-glass-btn-primary {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.35),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.25),
+    0 10px 22px -12px var(--neon-glow-soft);
 }
 
 .liquid-glass-btn-primary:hover {
@@ -219,8 +240,8 @@ html.dark .liquid-glass-pill {
 .liquid-glass-modal {
   background: linear-gradient(
     155deg,
-    rgba(255, 255, 255, 0.86) 0%,
-    rgba(248, 250, 255, 0.78) 100%
+    rgba(255, 255, 255, 0.88) 0%,
+    rgba(248, 250, 255, 0.8) 100%
   );
   backdrop-filter: blur(40px) saturate(210%);
   -webkit-backdrop-filter: blur(40px) saturate(210%);
@@ -233,13 +254,35 @@ html.dark .liquid-glass-pill {
 html.dark .liquid-glass-modal {
   background: linear-gradient(
     155deg,
-    rgba(23, 36, 65, 0.86) 0%,
-    rgba(13, 22, 42, 0.84) 100%
+    rgba(36, 36, 38, 0.92) 0%,
+    rgba(26, 26, 28, 0.92) 100%
   );
-  border: 1px solid rgba(186, 230, 253, 0.24);
+  border: 1px solid rgba(255, 255, 255, 0.13);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.22),
-    0 36px 90px -20px rgba(2, 6, 23, 0.85);
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 36px 90px -20px rgba(0, 0, 0, 0.85);
+}
+
+/* Hero Secondary Headline Gradient (Light subtle blue + Dark soft neon-tinted silver) */
+.hero-gradient-text {
+  background-image: linear-gradient(90deg, #52525b 0%, #64748b 50%, var(--accent-color) 100%);
+}
+
+html.dark .hero-gradient-text {
+  background-image: linear-gradient(
+    90deg,
+    #d4d4d8 0%,
+    #f4f4f5 44%,
+    color-mix(in srgb, var(--neon-color) 52%, #ffffff) 100%
+  );
+}
+
+/* Showcase Dedicated Neon Card Accent (Dark Mode only — smooth organic bloom, zero clipping) */
+html.dark .showcase-center-card {
+  box-shadow:
+    0 28px 68px -18px rgba(0, 0, 0, 0.8),
+    0 0 56px -12px var(--neon-glow-showcase);
+  border-color: var(--neon-border);
 }
 
 /* Legacy alias kept cleanly in sync */
@@ -250,7 +293,7 @@ html.dark .liquid-glass-modal {
 }
 
 html.dark .apple-glass {
-  background: rgba(16, 26, 49, 0.72);
+  background: rgba(28, 28, 28, 0.78);
 }
 
 /* Subtle selection highlight matching dynamic accent */

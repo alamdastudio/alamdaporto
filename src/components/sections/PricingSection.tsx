@@ -149,7 +149,7 @@ export function PricingSection({
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         {/* Section Heading */}
         <div className="mx-auto max-w-3xl text-center">
-          <div className="liquid-glass-pill inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-xs font-bold text-[#1D1D1F] dark:text-sky-200">
+          <div className="liquid-glass-pill inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-xs font-bold text-[#1D1D1F] dark:text-zinc-200">
             <span>✨ PRICELIST RESMI ALAMDA CREACTIVE STUDIO</span>
           </div>
           <h2 className="mt-4 text-3xl font-extrabold tracking-tight text-[#1D1D1F] dark:text-white sm:text-5xl sm:leading-[1.08]">
@@ -193,7 +193,7 @@ export function PricingSection({
                       "absolute -top-3.5 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full px-3.5 py-1 text-[11px] font-bold shadow-sm transition-colors duration-300",
                       isSelected
                         ? "text-white"
-                        : "border border-black/[0.08] bg-[#F5F5F7] text-[#1D1D1F] dark:border-white/15 dark:bg-[#22293F] dark:text-zinc-100"
+                        : "border border-black/[0.08] bg-[#F5F5F7] text-[#1D1D1F] dark:border-white/15 dark:bg-[#242426] dark:text-zinc-100"
                     )}
                     style={
                       isSelected
@@ -429,7 +429,7 @@ export function PricingSection({
                   "inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold",
                   isAddonSelected
                     ? "text-white"
-                    : "bg-[#F5F5F7] text-[#1D1D1F] dark:bg-white/10 dark:text-sky-300"
+                    : "bg-[#F5F5F7] text-[#1D1D1F] dark:bg-white/10 dark:text-zinc-200"
                 )}
                 style={
                   isAddonSelected
@@ -472,9 +472,12 @@ export function PricingSection({
                   className={cn(
                     "text-2xl font-black",
                     isAddonSelected
-                      ? "text-sky-300"
+                      ? "text-white"
                       : "text-[#1D1D1F] dark:text-white"
                   )}
+                  style={
+                    isAddonSelected ? { color: "var(--neon-color)" } : undefined
+                  }
                 >
                   +{formatRupiah(settings.price_addon_footage || 15000)}
                 </p>

@@ -92,7 +92,7 @@ export function SecretAdminGateTrigger() {
         </button>
 
         <div className="flex items-center gap-3">
-          <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#1D1D1F] text-white dark:bg-sky-400 dark:text-[#081020]">
+          <div className="liquid-glass-btn-primary flex h-11 w-11 items-center justify-center rounded-2xl text-white">
             <ShieldCheck className="h-5 w-5" />
           </div>
           <div>
@@ -115,7 +115,7 @@ export function SecretAdminGateTrigger() {
               value={code}
               onChange={(e) => setCode(e.target.value)}
               placeholder="Masukkan kode akses khusus"
-              className="w-full rounded-2xl border border-black/10 bg-white/90 py-3 pl-10 pr-4 text-sm tracking-widest text-[#1D1D1F] outline-none focus:border-sky-500/50 dark:border-sky-200/15 dark:bg-[#0E1629] dark:text-white"
+              className="w-full rounded-2xl border border-black/10 bg-white/90 py-3 pl-10 pr-4 text-sm tracking-widest text-[#1D1D1F] outline-none focus:border-sky-500/50 dark:border-white/12 dark:bg-[#222224] dark:text-white"
             />
           </div>
 

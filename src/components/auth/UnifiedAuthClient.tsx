@@ -220,7 +220,7 @@ export function UnifiedAuthClient({
               alt="Logo ALAMDA CREACTIVE STUDIO"
               className="mx-auto h-14 w-14 rounded-2xl object-cover shadow-md ring-1 ring-black/10 dark:ring-white/20"
             />
-            <p className="mt-2.5 text-[10px] font-extrabold uppercase tracking-[0.22em] text-[#6E6E73] dark:text-sky-300">
+            <p className="mt-2.5 text-[10px] font-extrabold uppercase tracking-[0.22em] text-[#6E6E73] dark:text-zinc-400">
               ALAMDA CREACTIVE STUDIO
             </p>
             <h1 className="mt-1.5 text-2xl font-extrabold tracking-tight text-[#1D1D1F] dark:text-white">
@@ -259,7 +259,7 @@ export function UnifiedAuthClient({
                   className={cn(
                     "inline-flex items-center justify-center gap-1.5 rounded-xl py-2.5 text-xs font-bold transition-all",
                     active
-                      ? "bg-[#1D1D1F] text-white shadow-sm dark:bg-sky-400 dark:text-[#081020]"
+                      ? "bg-[#1D1D1F] text-white shadow-sm dark:bg-white dark:text-[#1C1C1C]"
                       : "text-[#6E6E73] hover:text-[#1D1D1F] dark:text-slate-300 dark:hover:text-white"
                   )}
                 >
@@ -285,7 +285,7 @@ export function UnifiedAuthClient({
               <button
                 type="button"
                 onClick={handleGoogleButtonClick}
-                className="flex w-full items-center justify-center gap-3 rounded-full border border-black/12 bg-white px-5 py-3 text-sm font-bold text-[#1D1D1F] shadow-sm transition-all hover:bg-[#F5F5F7] active:scale-[0.98] dark:border-white/15 dark:bg-[#111C35] dark:text-white dark:hover:bg-[#162444]"
+                className="flex w-full items-center justify-center gap-3 rounded-full border border-black/12 bg-white px-5 py-3 text-sm font-bold text-[#1D1D1F] shadow-sm transition-all hover:bg-[#F5F5F7] active:scale-[0.98] dark:border-white/15 dark:bg-[#242426] dark:text-white dark:hover:bg-[#2D2D30]"
               >
                 <GoogleLogoSvg className="h-5 w-5" />
                 <span>Lanjutkan dengan Google</span>
@@ -316,7 +316,7 @@ export function UnifiedAuthClient({
                       value={memberIdentifier}
                       onChange={(e) => setMemberIdentifier(e.target.value)}
                       placeholder="email@kamu.com atau @username_ig"
-                      className="w-full rounded-2xl border border-black/10 bg-white/90 py-3 pl-11 pr-4 text-sm text-[#1D1D1F] outline-none focus:border-sky-500/50 dark:border-sky-200/15 dark:bg-[#0E1629] dark:text-white dark:placeholder:text-slate-500"
+                      className="w-full rounded-2xl border border-black/10 bg-white/90 py-3 pl-11 pr-4 text-sm text-[#1D1D1F] outline-none focus:border-sky-500/50 dark:border-white/12 dark:bg-[#222224] dark:text-white dark:placeholder:text-slate-500"
                     />
                   </div>
                 </div>
@@ -337,7 +337,7 @@ export function UnifiedAuthClient({
                       value={memberPassword}
                       onChange={(e) => setMemberPassword(e.target.value)}
                       placeholder="••••••••"
-                      className="w-full rounded-2xl border border-black/10 bg-white/90 py-3 pl-11 pr-4 text-sm text-[#1D1D1F] outline-none focus:border-sky-500/50 dark:border-sky-200/15 dark:bg-[#0E1629] dark:text-white dark:placeholder:text-slate-500"
+                      className="w-full rounded-2xl border border-black/10 bg-white/90 py-3 pl-11 pr-4 text-sm text-[#1D1D1F] outline-none focus:border-sky-500/50 dark:border-white/12 dark:bg-[#222224] dark:text-white dark:placeholder:text-slate-500"
                     />
                   </div>
                 </div>
@@ -393,7 +393,7 @@ export function UnifiedAuthClient({
               <button
                 type="button"
                 onClick={handleGoogleButtonClick}
-                className="flex w-full items-center justify-center gap-3 rounded-full border border-black/12 bg-white px-5 py-3 text-sm font-bold text-[#1D1D1F] shadow-sm transition-all hover:bg-[#F5F5F7] active:scale-[0.98] dark:border-white/15 dark:bg-[#111C35] dark:text-white dark:hover:bg-[#162444]"
+                className="flex w-full items-center justify-center gap-3 rounded-full border border-black/12 bg-white px-5 py-3 text-sm font-bold text-[#1D1D1F] shadow-sm transition-all hover:bg-[#F5F5F7] active:scale-[0.98] dark:border-white/15 dark:bg-[#242426] dark:text-white dark:hover:bg-[#2D2D30]"
               >
                 <GoogleLogoSvg className="h-5 w-5" />
                 <span>Daftar Cepat dengan Google</span>
@@ -418,7 +418,7 @@ export function UnifiedAuthClient({
                     value={regName}
                     onChange={(e) => setRegName(e.target.value)}
                     placeholder="Contoh: Raka Pratama"
-                    className="w-full rounded-2xl border border-black/10 bg-white/90 px-4 py-2.5 text-sm text-[#1D1D1F] outline-none focus:border-sky-500/50 dark:border-sky-200/15 dark:bg-[#0E1629] dark:text-white dark:placeholder:text-slate-500"
+                    className="w-full rounded-2xl border border-black/10 bg-white/90 px-4 py-2.5 text-sm text-[#1D1D1F] outline-none focus:border-sky-500/50 dark:border-white/12 dark:bg-[#222224] dark:text-white dark:placeholder:text-slate-500"
                   />
                 </div>
 
@@ -435,7 +435,7 @@ export function UnifiedAuthClient({
                         value={regEmail}
                         onChange={(e) => setRegEmail(e.target.value)}
                         placeholder="nama@email.com"
-                        className="w-full rounded-2xl border border-black/10 bg-white/90 py-2.5 pl-10 pr-3.5 text-sm text-[#1D1D1F] outline-none focus:border-sky-500/50 dark:border-sky-200/15 dark:bg-[#0E1629] dark:text-white dark:placeholder:text-slate-500"
+                        className="w-full rounded-2xl border border-black/10 bg-white/90 py-2.5 pl-10 pr-3.5 text-sm text-[#1D1D1F] outline-none focus:border-sky-500/50 dark:border-white/12 dark:bg-[#222224] dark:text-white dark:placeholder:text-slate-500"
                       />
                     </div>
                   </div>
@@ -452,7 +452,7 @@ export function UnifiedAuthClient({
                         value={regIg}
                         onChange={(e) => setRegIg(e.target.value)}
                         placeholder="@username_ig"
-                        className="w-full rounded-2xl border border-black/10 bg-white/90 py-2.5 pl-10 pr-3.5 text-sm text-[#1D1D1F] outline-none focus:border-sky-500/50 dark:border-sky-200/15 dark:bg-[#0E1629] dark:text-white dark:placeholder:text-slate-500"
+                        className="w-full rounded-2xl border border-black/10 bg-white/90 py-2.5 pl-10 pr-3.5 text-sm text-[#1D1D1F] outline-none focus:border-sky-500/50 dark:border-white/12 dark:bg-[#222224] dark:text-white dark:placeholder:text-slate-500"
                       />
                     </div>
                   </div>
@@ -470,7 +470,7 @@ export function UnifiedAuthClient({
                         value={regTiktok}
                         onChange={(e) => setRegTiktok(e.target.value)}
                         placeholder="@username_tiktok"
-                        className="w-full rounded-2xl border border-black/10 bg-white/90 py-2.5 pl-10 pr-3.5 text-sm text-[#1D1D1F] outline-none focus:border-sky-500/50 dark:border-sky-200/15 dark:bg-[#0E1629] dark:text-white dark:placeholder:text-slate-500"
+                        className="w-full rounded-2xl border border-black/10 bg-white/90 py-2.5 pl-10 pr-3.5 text-sm text-[#1D1D1F] outline-none focus:border-sky-500/50 dark:border-white/12 dark:bg-[#222224] dark:text-white dark:placeholder:text-slate-500"
                       />
                     </div>
                   </div>
@@ -486,7 +486,7 @@ export function UnifiedAuthClient({
                         value={regWa}
                         onChange={(e) => setRegWa(e.target.value)}
                         placeholder="08xxxxxxxxxx"
-                        className="w-full rounded-2xl border border-black/10 bg-white/90 py-2.5 pl-10 pr-3.5 text-sm text-[#1D1D1F] outline-none focus:border-sky-500/50 dark:border-sky-200/15 dark:bg-[#0E1629] dark:text-white dark:placeholder:text-slate-500"
+                        className="w-full rounded-2xl border border-black/10 bg-white/90 py-2.5 pl-10 pr-3.5 text-sm text-[#1D1D1F] outline-none focus:border-sky-500/50 dark:border-white/12 dark:bg-[#222224] dark:text-white dark:placeholder:text-slate-500"
                       />
                     </div>
                   </div>
@@ -508,7 +508,7 @@ export function UnifiedAuthClient({
                       value={regPassword}
                       onChange={(e) => setRegPassword(e.target.value)}
                       placeholder="Buat password akunmu"
-                      className="w-full rounded-2xl border border-black/10 bg-white/90 py-2.5 pl-10 pr-3.5 text-sm text-[#1D1D1F] outline-none focus:border-sky-500/50 dark:border-sky-200/15 dark:bg-[#0E1629] dark:text-white dark:placeholder:text-slate-500"
+                      className="w-full rounded-2xl border border-black/10 bg-white/90 py-2.5 pl-10 pr-3.5 text-sm text-[#1D1D1F] outline-none focus:border-sky-500/50 dark:border-white/12 dark:bg-[#222224] dark:text-white dark:placeholder:text-slate-500"
                     />
                   </div>
                 </div>
@@ -572,7 +572,7 @@ export function UnifiedAuthClient({
             </button>
 
             <div className="flex items-center gap-3">
-              <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-white shadow-sm ring-1 ring-black/10 dark:bg-[#111C35] dark:ring-white/15">
+              <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-white shadow-sm ring-1 ring-black/10 dark:bg-[#242426] dark:ring-white/15">
                 <GoogleLogoSvg className="h-6 w-6" />
               </div>
               <div>
@@ -607,7 +607,7 @@ export function UnifiedAuthClient({
                     value={googleEmail}
                     onChange={(e) => setGoogleEmail(e.target.value)}
                     placeholder="nama.kamu@gmail.com"
-                    className="w-full rounded-2xl border border-black/10 bg-white/90 py-2.5 pl-10 pr-3.5 text-sm text-[#1D1D1F] outline-none focus:border-sky-500/50 dark:border-sky-200/15 dark:bg-[#0E1629] dark:text-white dark:placeholder:text-slate-500"
+                    className="w-full rounded-2xl border border-black/10 bg-white/90 py-2.5 pl-10 pr-3.5 text-sm text-[#1D1D1F] outline-none focus:border-sky-500/50 dark:border-white/12 dark:bg-[#222224] dark:text-white dark:placeholder:text-slate-500"
                   />
                 </div>
               </div>
@@ -622,7 +622,7 @@ export function UnifiedAuthClient({
                   value={googleName}
                   onChange={(e) => setGoogleName(e.target.value)}
                   placeholder="Nama tampilan akun Google kamu"
-                  className="w-full rounded-2xl border border-black/10 bg-white/90 px-4 py-2.5 text-sm text-[#1D1D1F] outline-none focus:border-sky-500/50 dark:border-sky-200/15 dark:bg-[#0E1629] dark:text-white dark:placeholder:text-slate-500"
+                  className="w-full rounded-2xl border border-black/10 bg-white/90 px-4 py-2.5 text-sm text-[#1D1D1F] outline-none focus:border-sky-500/50 dark:border-white/12 dark:bg-[#222224] dark:text-white dark:placeholder:text-slate-500"
                 />
               </div>
 
@@ -640,7 +640,7 @@ export function UnifiedAuthClient({
                     value={googleIg}
                     onChange={(e) => setGoogleIg(e.target.value)}
                     placeholder="@username_ig"
-                    className="w-full rounded-2xl border border-black/10 bg-white/90 py-2.5 pl-10 pr-3.5 text-sm text-[#1D1D1F] outline-none focus:border-sky-500/50 dark:border-sky-200/15 dark:bg-[#0E1629] dark:text-white dark:placeholder:text-slate-500"
+                    className="w-full rounded-2xl border border-black/10 bg-white/90 py-2.5 pl-10 pr-3.5 text-sm text-[#1D1D1F] outline-none focus:border-sky-500/50 dark:border-white/12 dark:bg-[#222224] dark:text-white dark:placeholder:text-slate-500"
                   />
                 </div>
               </div>
@@ -654,7 +654,7 @@ export function UnifiedAuthClient({
               <button
                 type="submit"
                 disabled={googleSubmitting}
-                className="flex w-full items-center justify-center gap-2.5 rounded-full bg-[#1D1D1F] py-3 text-sm font-bold text-white transition-all hover:opacity-95 active:scale-[0.98] disabled:opacity-60 dark:bg-sky-400 dark:text-[#081020]"
+                className="liquid-glass-btn-primary flex w-full items-center justify-center gap-2.5 rounded-full py-3 text-sm font-bold text-white transition-all hover:opacity-95 active:scale-[0.98] disabled:opacity-60"
               >
                 {googleSubmitting ? (
                   <>

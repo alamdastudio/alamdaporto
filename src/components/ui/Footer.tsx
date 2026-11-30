@@ -41,7 +41,7 @@ export function Footer() {
   };
 
   return (
-    <footer className="border-t border-white/75 bg-white/55 backdrop-blur-2xl dark:border-sky-300/15 dark:bg-[#0B1429]/65">
+    <footer className="border-t border-white/75 bg-white/55 backdrop-blur-2xl dark:border-white/10 dark:bg-[#171717]/80">
       <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
         <div className="flex flex-col items-start justify-between gap-8 lg:flex-row lg:items-start">
           {/* Brand & Official Studio Logo */}

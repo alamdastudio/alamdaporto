@@ -6,7 +6,10 @@ import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { SiteSettings } from "@/types/database";
 
+export const dynamic = "force-dynamic";
+
 export async function GET() {
+  let payload: SiteSettings;
   if (isSupabaseConfigured()) {
     const supabase = await createServerSupabaseClient();
     const { data } = (await supabase
@@ -14,9 +17,15 @@ export async function GET() {
       .select("*")
       .eq("id", 1)
       .maybeSingle()) || { data: null };
-    return NextResponse.json(data || readLocalStore().settings);
+    payload = (data as SiteSettings | null) || readLocalStore().settings;
+  } else {
+    payload = readLocalStore().settings;
   }
-  return NextResponse.json(readLocalStore().settings);
+  return NextResponse.json(payload, {
+    headers: {
+      "Cache-Control": "no-store, no-cache, must-revalidate, max-age=0",
+    },
+  });
 }
 
 export async function PUT(req: Request) {
@@ -46,8 +55,14 @@ export async function PUT(req: Request) {
       if (error) {
         return NextResponse.json({ error: error.message }, { status: 500 });
       }
+      revalidatePath("/", "layout");
       revalidatePath("/");
+      revalidatePath("/member-area");
+      revalidatePath("/member");
+      revalidatePath("/login");
+      revalidatePath("/register");
       revalidatePath("/admin");
+      revalidatePath("/admin/orders");
       return NextResponse.json(data);
     }
 
@@ -59,8 +74,14 @@ export async function PUT(req: Request) {
       updated_at: new Date().toISOString(),
     };
     writeLocalStore({ ...store, settings: nextSettings });
+    revalidatePath("/", "layout");
     revalidatePath("/");
+    revalidatePath("/member-area");
+    revalidatePath("/member");
+    revalidatePath("/login");
+    revalidatePath("/register");
     revalidatePath("/admin");
+    revalidatePath("/admin/orders");
     return NextResponse.json(nextSettings);
   } catch (err) {
     return NextResponse.json(

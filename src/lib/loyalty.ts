@@ -25,7 +25,7 @@ export const MEMBER_TIERS: MemberTierInfo[] = [
     nextTierName: "Summit Club",
     bonusMultiplier: 1,
     perkLabel: "1 Poin per Rp 10.000 transaksi + Bonus +5 Poin Add-On/Fast Track",
-    gradientClass: "from-slate-800 via-sky-900 to-indigo-950",
+    gradientClass: "from-[#1C1C1C] via-[#232326] to-[#161618]",
   },
   {
     id: "summit",
@@ -36,7 +36,7 @@ export const MEMBER_TIERS: MemberTierInfo[] = [
     nextTierName: "Peak VIP",
     bonusMultiplier: 1.1,
     perkLabel: "Bonus +10% poin setiap order & prioritas konsultasi konsep",
-    gradientClass: "from-sky-900 via-indigo-900 to-violet-950",
+    gradientClass: "from-[#1E1E21] via-[#26262A] to-[#161618]",
   },
   {
     id: "peak_vip",
@@ -47,7 +47,7 @@ export const MEMBER_TIERS: MemberTierInfo[] = [
     nextTierName: null,
     bonusMultiplier: 1.2,
     perkLabel: "Bonus +20% poin setiap order + akses prioritas promo desain",
-    gradientClass: "from-indigo-900 via-purple-900 to-sky-950",
+    gradientClass: "from-[#202024] via-[#2A2A2E] to-[#151517]",
   },
 ];
 

@@ -168,7 +168,7 @@ export function HowToOrderSection({
           {/* Right: Clean Liquid Glass Pop-Up Form Order Trigger Card */}
           <div className="liquid-glass-card flex flex-col justify-between rounded-[32px] p-7 sm:p-8 lg:col-span-5">
             <div>
-              <div className="inline-flex items-center gap-1.5 rounded-full bg-[#F5F5F7] px-3 py-1 text-xs font-bold text-[#1D1D1F] dark:bg-white/10 dark:text-sky-200">
+              <div className="inline-flex items-center gap-1.5 rounded-full bg-[#F5F5F7] px-3 py-1 text-xs font-bold text-[#1D1D1F] dark:bg-white/10 dark:text-zinc-200">
                 <Calculator className="h-3.5 w-3.5" />
                 <span>Form Order &amp; Kalkulator Pop-Up</span>
               </div>
@@ -176,14 +176,14 @@ export function HowToOrderSection({
               <h3 className="mt-4 text-2xl font-extrabold tracking-tight text-[#1D1D1F] dark:text-white">
                 Siap Bikin Feed-mu Makin Estetik? ✨
               </h3>
-              <p className="mt-2 text-sm leading-relaxed text-[#6E6E73] dark:text-slate-400">
+              <p className="mt-2 text-sm leading-relaxed text-[#6E6E73] dark:text-zinc-400">
                 Isi form singkat lewat pop-up untuk pilih kategori momen, konsep
                 desain, jumlah slide rekomendasi (5/10/15/20 atau custom),
                 Add-On, hingga opsi Fast Track.
               </p>
 
               {/* Current Selected Preset Preview */}
-              <div className="mt-5 rounded-2xl border border-black/[0.06] bg-white p-4 dark:border-sky-200/10 dark:bg-[#0E1629]">
+              <div className="mt-5 rounded-2xl border border-black/[0.06] bg-white p-4 dark:border-white/10 dark:bg-[#222224]">
                 <div className="flex items-center justify-between gap-2 text-xs text-[#86868B] dark:text-slate-400">
                   <span>Estimasi paket aktif saat ini</span>
                   <span className="inline-flex items-center gap-1 font-semibold text-amber-600 dark:text-amber-300">
@@ -232,11 +232,17 @@ export function HowToOrderSection({
         {/* ALAMDA CREACTIVE STUDIO Member Club & Member Area Strip */}
         <div className="liquid-glass-card mt-6 flex flex-col items-start justify-between gap-5 rounded-[30px] p-6 sm:flex-row sm:items-center sm:px-8">
           <div className="flex items-start gap-4">
-            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-sky-500/15 text-sky-600 dark:bg-sky-400/20 dark:text-sky-300">
+            <span
+              className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl text-white"
+              style={{ backgroundColor: "var(--accent-color)" }}
+            >
               <Gift className="h-6 w-6" />
             </span>
             <div>
-              <p className="text-[11px] font-bold uppercase tracking-widest text-sky-600 dark:text-sky-300">
+              <p
+                className="text-[11px] font-bold uppercase tracking-widest"
+                style={{ color: "var(--accent-color)" }}
+              >
                 ALAMDA CREACTIVE STUDIO · Member Club &amp; Member Area 🎁
               </p>
               <h4 className="mt-1 text-base font-extrabold text-[#1D1D1F] dark:text-white sm:text-lg">
@@ -261,7 +267,7 @@ export function HowToOrderSection({
               <>
                 <Link
                   href="/member-area"
-                  className="liquid-glass-pill inline-flex flex-1 items-center justify-center gap-1.5 rounded-full px-4 py-3 text-xs font-bold text-[#1D1D1F] dark:text-sky-200 sm:flex-none"
+                  className="liquid-glass-pill inline-flex flex-1 items-center justify-center gap-1.5 rounded-full px-4 py-3 text-xs font-bold text-[#1D1D1F] dark:text-zinc-100 sm:flex-none"
                 >
                   Member Area ✨
                 </Link>

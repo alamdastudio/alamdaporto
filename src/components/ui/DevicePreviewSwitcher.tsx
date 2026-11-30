@@ -99,8 +99,8 @@ export function DevicePreviewSwitcher() {
                   className={cn(
                     "inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-bold transition-all",
                     active
-                      ? "bg-[#1D1D1F] text-white shadow-sm dark:bg-sky-400 dark:text-[#081020]"
-                      : "text-[#6E6E73] hover:bg-white/70 hover:text-[#1D1D1F] dark:text-slate-300 dark:hover:bg-white/10 dark:hover:text-white"
+                      ? "bg-[#1D1D1F] text-white shadow-sm dark:bg-white dark:text-[#1C1C1C]"
+                      : "text-[#6E6E73] hover:bg-white/70 hover:text-[#1D1D1F] dark:text-zinc-300 dark:hover:bg-white/10 dark:hover:text-white"
                   )}
                 >
                   <Icon className="h-3.5 w-3.5" />
@@ -120,7 +120,7 @@ export function DevicePreviewSwitcher() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.22 }}
-            className="fixed inset-0 z-[80] flex flex-col items-center bg-[#EEF3FB]/95 p-3 backdrop-blur-2xl dark:bg-[#060C1A]/95 sm:p-5"
+            className="fixed inset-0 z-[80] flex flex-col items-center bg-[#EEF3FB]/95 p-3 backdrop-blur-2xl dark:bg-[#1C1C1C]/95 sm:p-5"
           >
             {/* Top Floating Control Dock */}
             <div className="liquid-glass-nav mb-4 flex flex-wrap items-center justify-center gap-2 rounded-full px-3 py-1.5">
@@ -172,7 +172,7 @@ export function DevicePreviewSwitcher() {
                   type="button"
                   onClick={() => setIpadLandscape((v) => !v)}
                   title="Putar Orientasi iPad (Portrait / Landscape)"
-                  className="inline-flex items-center gap-1.5 rounded-full border border-black/10 bg-white/80 px-3 py-1.5 text-xs font-bold text-[#1D1D1F] transition-colors hover:bg-white dark:border-sky-200/20 dark:bg-white/10 dark:text-white"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-black/10 bg-white/80 px-3 py-1.5 text-xs font-bold text-[#1D1D1F] transition-colors hover:bg-white dark:border-white/15 dark:bg-white/10 dark:text-white"
                 >
                   <RotateCw className="h-3.5 w-3.5" />
                   <span>{ipadLandscape ? "Landscape" : "Portrait"}</span>

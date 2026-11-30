@@ -95,7 +95,7 @@ export function PortfolioDetailClient({
 
   if (!portfolio) {
     return (
-      <div className="flex min-h-screen flex-col bg-white dark:bg-[#09090B]">
+      <div className="flex min-h-screen flex-col bg-white dark:bg-[#1C1C1C]">
         <Navbar />
         <main className="mx-auto flex flex-1 max-w-xl flex-col items-center justify-center px-4 py-32 text-center">
           <span className="text-5xl">📸</span>
@@ -468,7 +468,7 @@ export function PortfolioDetailClient({
                       comments.map((cmt) => (
                         <div
                           key={cmt.id}
-                          className="flex items-start gap-2.5 rounded-2xl bg-white p-3 shadow-sm ring-1 ring-black/[0.04] dark:bg-[#0E1629] dark:ring-white/[0.06]"
+                          className="flex items-start gap-2.5 rounded-2xl bg-white p-3 shadow-sm ring-1 ring-black/[0.04] dark:bg-[#222224] dark:ring-white/[0.06]"
                         >
                           <div
                             className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-bold text-white"
@@ -518,7 +518,7 @@ export function PortfolioDetailClient({
                       value={authorName}
                       onChange={(e) => setAuthorName(e.target.value)}
                       placeholder="Nama atau @username IG kamu..."
-                      className="w-full rounded-xl border border-black/10 bg-white px-3.5 py-2 text-xs text-[#1D1D1F] outline-none transition-colors focus:border-black/30 dark:border-white/10 dark:bg-[#0E1629] dark:text-white dark:placeholder:text-zinc-500 dark:focus:border-white/30"
+                      className="w-full rounded-xl border border-black/10 bg-white px-3.5 py-2 text-xs text-[#1D1D1F] outline-none transition-colors focus:border-black/30 dark:border-white/10 dark:bg-[#222224] dark:text-white dark:placeholder:text-zinc-500 dark:focus:border-white/30"
                     />
                     <div className="flex items-center gap-2">
                       <input
@@ -527,7 +527,7 @@ export function PortfolioDetailClient({
                         value={commentText}
                         onChange={(e) => setCommentText(e.target.value)}
                         placeholder="Tambahkan komentar..."
-                        className="flex-1 rounded-xl border border-black/10 bg-white px-3.5 py-2.5 text-xs text-[#1D1D1F] outline-none transition-colors focus:border-black/30 dark:border-white/10 dark:bg-[#0E1629] dark:text-white dark:placeholder:text-zinc-500 dark:focus:border-white/30"
+                        className="flex-1 rounded-xl border border-black/10 bg-white px-3.5 py-2.5 text-xs text-[#1D1D1F] outline-none transition-colors focus:border-black/30 dark:border-white/10 dark:bg-[#222224] dark:text-white dark:placeholder:text-zinc-500 dark:focus:border-white/30"
                       />
                       <button
                         type="submit"
@@ -565,7 +565,7 @@ export function PortfolioDetailClient({
                     href={portfolio.instagram_url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex w-full items-center justify-center gap-2 rounded-full border border-black/10 bg-white py-3 text-sm font-semibold text-[#1D1D1F] transition-colors hover:bg-[#F5F5F7] dark:border-white/10 dark:bg-[#0E1629] dark:text-white dark:hover:bg-white/10"
+                    className="flex w-full items-center justify-center gap-2 rounded-full border border-black/10 bg-white py-3 text-sm font-semibold text-[#1D1D1F] transition-colors hover:bg-[#F5F5F7] dark:border-white/10 dark:bg-[#222224] dark:text-white dark:hover:bg-white/10"
                   >
                     <Instagram className="h-4 w-4 text-pink-500" />
                     Lihat di Instagram

@@ -5,6 +5,9 @@ import { LiquidGlassBackground } from "@/components/ui/LiquidGlassBackground";
 import { DevicePreviewSwitcher } from "@/components/ui/DevicePreviewSwitcher";
 import { SecretAdminGateTrigger } from "@/components/ui/SecretAdminGateTrigger";
 import { fetchSettings } from "@/lib/data";
+import { darkenHex, hexToRgba, mixHex } from "@/lib/utils";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title:
@@ -46,10 +49,20 @@ export default async function RootLayout({
   children: React.ReactNode;
 }>) {
   const initialSettings = await fetchSettings();
+  const accentHex = initialSettings.accent_color || "#0071E3";
+  const neonHex = initialSettings.dark_neon_color || "#A855F7";
+  const lightHl1 = hexToRgba(mixHex(accentHex, "#141418", 0.56), 0.95);
+  const lightHl2 = hexToRgba(mixHex(accentHex, "#101014", 0.36), 0.94);
+  const lightHl3 = hexToRgba(mixHex(accentHex, "#141418", 0.48), 0.96);
+  const darkHl1 = hexToRgba(mixHex(neonHex, "#18181B", 0.48), 0.92);
+  const darkHl2 = hexToRgba(mixHex(neonHex, "#141417", 0.3), 0.9);
+  const darkHl3 = hexToRgba(mixHex(neonHex, "#18181B", 0.42), 0.93);
+  const initialThemeVarsCss = `:root{--accent-color:${accentHex};--accent-soft:${hexToRgba(accentHex, 0.14)};--accent-hover:${darkenHex(accentHex, 14)};--neon-color:${neonHex};--neon-glow-subtle:${hexToRgba(neonHex, 0.1)};--neon-glow-soft:${hexToRgba(neonHex, 0.22)};--neon-glow-showcase:${hexToRgba(neonHex, 0.52)};--neon-border:${hexToRgba(neonHex, 0.34)};--highlight-bg-1:${lightHl1};--highlight-bg-2:${lightHl2};--highlight-bg-3:${lightHl3};--highlight-sheen:${hexToRgba(accentHex, 0.28)};--highlight-border:${hexToRgba(accentHex, 0.5)};--highlight-glow:${hexToRgba(accentHex, 0.24)};}html.dark{--highlight-bg-1:${darkHl1};--highlight-bg-2:${darkHl2};--highlight-bg-3:${darkHl3};--highlight-sheen:${hexToRgba(neonHex, 0.28)};--highlight-border:${hexToRgba(neonHex, 0.55)};--highlight-glow:${hexToRgba(neonHex, 0.28)};}`;
 
   return (
     <html lang="id" suppressHydrationWarning>
       <head>
+        <style dangerouslySetInnerHTML={{ __html: initialThemeVarsCss }} />
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link

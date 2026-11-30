@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -19,12 +19,17 @@ import {
   User,
   Award,
   Plus,
+  Send,
+  Bookmark,
+  Loader2,
+  X,
 } from "lucide-react";
 import {
   ClientOrder,
   getCategoryEmoji,
   MemberLeaderboardData,
   MemberPublic,
+  MemberShowcaseComment,
   MemberShowcasePost,
   PORTFOLIO_CATEGORY_OPTIONS,
   PortfolioCategory,
@@ -39,11 +44,35 @@ import { buildWhatsAppUrl, cn } from "@/lib/utils";
 
 interface MemberAreaClientProps {
   initialShowcases: MemberShowcasePost[];
+  initialComments: MemberShowcaseComment[];
   initialLeaderboard: MemberLeaderboardData;
   initialMember: MemberPublic | null;
   initialMemberOrders: ClientOrder[];
   isAdmin?: boolean;
   settings: SiteSettings;
+}
+
+const LIKED_SHOWCASES_KEY = "alamda_liked_member_showcases";
+const SAVED_SHOWCASES_KEY = "alamda_saved_member_showcases";
+
+function readIdSet(key: string): Set<string> {
+  if (typeof window === "undefined") return new Set();
+  try {
+    const raw = localStorage.getItem(key);
+    const parsed = raw ? (JSON.parse(raw) as unknown) : [];
+    return new Set(Array.isArray(parsed) ? parsed.map(String) : []);
+  } catch {
+    return new Set();
+  }
+}
+
+function writeIdSet(key: string, set: Set<string>) {
+  if (typeof window === "undefined") return;
+  try {
+    localStorage.setItem(key, JSON.stringify(Array.from(set)));
+  } catch {
+    // ignore
+  }
 }
 
 function getRankBadge(rank?: number): string | null {
@@ -64,33 +93,72 @@ function formatDateIdShort(iso: string): string {
   }).format(d);
 }
 
+function formatRelativeTime(iso: string): string {
+  const diffSec = Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / 1000));
+  if (diffSec < 60) return "baru saja";
+  if (diffSec < 3600) return `${Math.floor(diffSec / 60)}m`;
+  if (diffSec < 86400) return `${Math.floor(diffSec / 3600)}j`;
+  if (diffSec < 604800) return `${Math.floor(diffSec / 86400)}h`;
+  return formatDateIdShort(iso);
+}
+
 function ShowcaseCard({
   post,
+  comments,
+  currentMember,
+  isAdmin,
   rank,
   tierEmoji,
   tierName,
   canDelete,
   onDelete,
+  onCommentAdded,
+  onCommentDeleted,
 }: {
   post: MemberShowcasePost;
+  comments: MemberShowcaseComment[];
+  currentMember: MemberPublic | null;
+  isAdmin: boolean;
   rank?: number;
   tierEmoji?: string;
   tierName?: string;
   canDelete: boolean;
   onDelete: (post: MemberShowcasePost) => void;
+  onCommentAdded: (comment: MemberShowcaseComment) => void;
+  onCommentDeleted: (showcaseId: string, commentId: string) => void;
 }) {
   const slides =
     post.slides && post.slides.length > 0 ? post.slides : [post.cover_image];
   const [idx, setIdx] = useState(0);
   const [liked, setLiked] = useState(false);
+  const [saved, setSaved] = useState(false);
   const [likesCount, setLikesCount] = useState(post.likes_count || 0);
+  const [shareCopied, setShareCopied] = useState(false);
+  const [commentsOpen, setCommentsOpen] = useState(false);
+  const [guestName, setGuestName] = useState("");
+  const [commentText, setCommentText] = useState("");
+  const [submittingComment, setSubmittingComment] = useState(false);
+  const [commentError, setCommentError] = useState("");
+  const commentInputRef = useRef<HTMLInputElement | null>(null);
+
   const isStory = post.media_type === "instastory";
   const rankBadge = getRankBadge(rank);
+
+  useEffect(() => {
+    setLiked(readIdSet(LIKED_SHOWCASES_KEY).has(post.id));
+    setSaved(readIdSet(SAVED_SHOWCASES_KEY).has(post.id));
+  }, [post.id]);
 
   const handleToggleLike = async () => {
     const nextLiked = !liked;
     setLiked(nextLiked);
     setLikesCount((c) => Math.max(0, c + (nextLiked ? 1 : -1)));
+
+    const set = readIdSet(LIKED_SHOWCASES_KEY);
+    if (nextLiked) set.add(post.id);
+    else set.delete(post.id);
+    writeIdSet(LIKED_SHOWCASES_KEY, set);
+
     try {
       const res = await fetch(`/api/member-area/${post.id}/like`, {
         method: "POST",
@@ -108,9 +176,110 @@ function ShowcaseCard({
     }
   };
 
+  const handleToggleSave = () => {
+    const nextSaved = !saved;
+    setSaved(nextSaved);
+    const set = readIdSet(SAVED_SHOWCASES_KEY);
+    if (nextSaved) set.add(post.id);
+    else set.delete(post.id);
+    writeIdSet(SAVED_SHOWCASES_KEY, set);
+  };
+
+  const handleShare = async () => {
+    const shareUrl = `${window.location.origin}/member-area#post-${post.id}`;
+    const shareText = `Lihat karya "${post.title}" oleh ${post.member_name} di Member Area ALAMDA CREACTIVE STUDIO ✨`;
+
+    try {
+      if (typeof navigator !== "undefined" && navigator.share) {
+        await navigator.share({
+          title: `${post.title} — Member Area ALAMDA CREACTIVE STUDIO`,
+          text: shareText,
+          url: shareUrl,
+        });
+        setShareCopied(true);
+        window.setTimeout(() => setShareCopied(false), 2000);
+        return;
+      }
+    } catch {
+      // User cancelled or Web Share unavailable, fallback to clipboard
+    }
+
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      setShareCopied(true);
+      window.setTimeout(() => setShareCopied(false), 2000);
+    } catch {
+      // ignore
+    }
+  };
+
+  const handleOpenComments = () => {
+    setCommentsOpen((prev) => {
+      const next = !prev;
+      if (next) {
+        window.setTimeout(() => commentInputRef.current?.focus(), 80);
+      }
+      return next;
+    });
+  };
+
+  const handleSubmitComment = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const trimmed = commentText.trim();
+    if (!trimmed) return;
+    if (!currentMember && !guestName.trim()) {
+      setCommentError("Isi nama kamu dulu untuk berkomentar.");
+      return;
+    }
+
+    setCommentError("");
+    setSubmittingComment(true);
+    try {
+      const res = await fetch(`/api/member-area/${post.id}/comments`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          author_name: currentMember ? currentMember.full_name : guestName.trim(),
+          content: trimmed,
+        }),
+      });
+      const data = (await res.json()) as MemberShowcaseComment & {
+        error?: string;
+      };
+      if (!res.ok) {
+        setCommentError(data.error || "Gagal mengirim komentar.");
+        return;
+      }
+      onCommentAdded(data);
+      setCommentText("");
+      setCommentsOpen(true);
+    } catch {
+      setCommentError("Terjadi kendala koneksi.");
+    } finally {
+      setSubmittingComment(false);
+    }
+  };
+
+  const handleDeleteComment = async (commentId: string) => {
+    const res = await fetch(
+      `/api/member-area/${post.id}/comments?commentId=${encodeURIComponent(
+        commentId
+      )}`,
+      { method: "DELETE" }
+    );
+    if (res.ok) {
+      onCommentDeleted(post.id, commentId);
+    }
+  };
+
+  const visiblePreviewComments = commentsOpen ? comments : comments.slice(-2);
+
   return (
-    <article className="liquid-glass-card flex flex-col overflow-hidden rounded-[28px] transition-all duration-300 hover:-translate-y-0.5">
-      {/* Member Header */}
+    <article
+      id={`post-${post.id}`}
+      className="liquid-glass-card flex scroll-mt-24 flex-col overflow-hidden rounded-[28px] transition-all duration-300 hover:-translate-y-0.5"
+    >
+      {/* Instagram-Style Member Header */}
       <div className="flex items-center justify-between gap-2.5 px-4 py-3.5">
         <div className="flex min-w-0 items-center gap-2.5">
           {post.member_avatar ? (
@@ -118,10 +287,10 @@ function ShowcaseCard({
             <img
               src={post.member_avatar}
               alt={post.member_name}
-              className="h-10 w-10 shrink-0 rounded-full object-cover ring-2 ring-white/60 dark:ring-sky-300/20"
+              className="h-10 w-10 shrink-0 rounded-full object-cover ring-2 ring-white/60 dark:ring-white/20"
             />
           ) : (
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-sky-400 to-indigo-600 text-xs font-black text-white">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-purple-500 to-indigo-600 text-xs font-black text-white">
               {post.member_name.slice(0, 2).toUpperCase()}
             </div>
           )}
@@ -137,20 +306,25 @@ function ShowcaseCard({
                 </span>
               )}
             </div>
-            <p className="truncate text-[11px] text-[#6E6E73] dark:text-slate-400">
+            <p className="truncate text-[11px] text-[#6E6E73] dark:text-zinc-400">
               {post.member_handle || post.member_code}
               {tierName ? ` · ${tierEmoji} ${tierName}` : ""}
             </p>
           </div>
         </div>
 
-        <span className="shrink-0 rounded-full bg-sky-500/15 px-2.5 py-1 text-[10px] font-bold text-sky-700 dark:bg-sky-400/20 dark:text-sky-200">
+        <span className="shrink-0 rounded-full bg-black/[0.05] px-2.5 py-1 text-[10px] font-bold text-[#424245] dark:bg-white/10 dark:text-zinc-200">
           {getCategoryEmoji(post.category)} {post.category}
         </span>
       </div>
 
-      {/* Interactive Slide Carousel */}
-      <div className="relative aspect-[4/5] w-full overflow-hidden bg-[#0E1526]">
+      {/* Interactive Slide Carousel (Double-tap to Like ala Instagram!) */}
+      <div
+        onDoubleClick={() => {
+          if (!liked) handleToggleLike();
+        }}
+        className="relative aspect-[4/5] w-full overflow-hidden bg-[#141414]"
+      >
         {isStory && (
           /* eslint-disable-next-line @next/next/no-img-element */
           <img
@@ -165,7 +339,7 @@ function ShowcaseCard({
           src={slides[idx]}
           alt={`${post.title} — Slide ${idx + 1}`}
           className={cn(
-            "relative z-10 h-full w-full",
+            "relative z-10 h-full w-full select-none",
             isStory ? "object-contain p-2" : "object-cover"
           )}
         />
@@ -217,33 +391,59 @@ function ShowcaseCard({
         )}
       </div>
 
-      {/* Footer Actions & Caption */}
+      {/* Authentic Instagram Action Bar (Like, Comment, Share, Save) */}
       <div className="flex flex-1 flex-col justify-between p-4">
         <div>
           <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-4">
               <button
                 type="button"
                 onClick={handleToggleLike}
+                aria-label={liked ? "Batal suka" : "Suka"}
                 className={cn(
                   "inline-flex items-center gap-1.5 text-xs font-bold transition-transform active:scale-90",
                   liked
                     ? "text-rose-500"
-                    : "text-[#424245] hover:text-rose-500 dark:text-slate-300 dark:hover:text-rose-400"
+                    : "text-[#1D1D1F] hover:text-rose-500 dark:text-zinc-200 dark:hover:text-rose-400"
                 )}
               >
                 <Heart
                   className={cn(
-                    "h-4 w-4",
+                    "h-5 w-5",
                     liked && "fill-rose-500 text-rose-500"
                   )}
                 />
-                <span className="tabular-nums">{likesCount} Suka</span>
+                <span className="tabular-nums">{likesCount}</span>
               </button>
 
-              <span className="font-mono text-[10px] font-semibold text-[#86868B] dark:text-slate-400">
-                Order {post.order_code}
-              </span>
+              <button
+                type="button"
+                onClick={handleOpenComments}
+                aria-label="Komentar"
+                className="inline-flex items-center gap-1.5 text-xs font-bold text-[#1D1D1F] transition-colors hover:opacity-75 dark:text-zinc-200"
+              >
+                <MessageCircle className="h-5 w-5" />
+                <span className="tabular-nums">{comments.length}</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={handleShare}
+                aria-label="Bagikan postingan"
+                title="Bagikan link postingan"
+                className="inline-flex items-center gap-1 text-xs font-bold text-[#1D1D1F] transition-colors hover:text-emerald-600 dark:text-zinc-200 dark:hover:text-emerald-400"
+              >
+                {shareCopied ? (
+                  <>
+                    <Check className="h-4 w-4 text-emerald-500" />
+                    <span className="text-[11px] text-emerald-600 dark:text-emerald-400">
+                      Disalin!
+                    </span>
+                  </>
+                ) : (
+                  <Send className="h-[18px] w-[18px]" />
+                )}
+              </button>
             </div>
 
             <div className="flex items-center gap-1.5">
@@ -268,22 +468,155 @@ function ShowcaseCard({
                   <Trash2 className="h-3.5 w-3.5" />
                 </button>
               )}
+              <button
+                type="button"
+                onClick={handleToggleSave}
+                aria-label={saved ? "Hapus dari simpanan" : "Simpan"}
+                className={cn(
+                  "p-1 transition-transform active:scale-90",
+                  saved
+                    ? "text-[#1D1D1F] dark:text-white"
+                    : "text-[#86868B] hover:text-[#1D1D1F] dark:text-zinc-400 dark:hover:text-white"
+                )}
+              >
+                <Bookmark
+                  className={cn("h-5 w-5", saved && "fill-current")}
+                />
+              </button>
             </div>
           </div>
 
-          <h3 className="mt-2.5 text-base font-extrabold leading-snug text-[#1D1D1F] dark:text-white">
+          {/* Title & Caption */}
+          <h3 className="mt-3 text-sm font-extrabold leading-snug text-[#1D1D1F] dark:text-white">
             {post.title}
           </h3>
           {post.caption && (
-            <p className="mt-1.5 line-clamp-3 text-xs leading-relaxed text-[#424245] dark:text-slate-300">
+            <p className="mt-1 line-clamp-3 text-xs leading-relaxed text-[#424245] dark:text-zinc-300">
+              <strong className="mr-1.5 text-[#1D1D1F] dark:text-white">
+                {post.member_handle || post.member_name}
+              </strong>
               {post.caption}
             </p>
           )}
+
+          {/* Instagram-style Comments Preview & Thread */}
+          <div className="mt-3 space-y-2 border-t border-black/[0.06] pt-2.5 dark:border-white/10">
+            {comments.length > 2 && !commentsOpen && (
+              <button
+                type="button"
+                onClick={() => setCommentsOpen(true)}
+                className="text-[11px] font-semibold text-[#86868B] hover:text-[#1D1D1F] dark:text-zinc-400 dark:hover:text-white"
+              >
+                Lihat semua {comments.length} komentar
+              </button>
+            )}
+
+            {visiblePreviewComments.length > 0 && (
+              <div
+                className={cn(
+                  "space-y-1.5",
+                  commentsOpen && "max-h-44 overflow-y-auto pr-1"
+                )}
+              >
+                {visiblePreviewComments.map((c) => {
+                  const canDeleteComment = Boolean(
+                    isAdmin ||
+                      (currentMember && c.member_id === currentMember.id)
+                  );
+                  return (
+                    <div
+                      key={c.id}
+                      className="group flex items-start justify-between gap-2 text-xs leading-snug"
+                    >
+                      <p className="min-w-0 flex-1 text-[#424245] dark:text-zinc-300">
+                        <strong className="mr-1.5 font-bold text-[#1D1D1F] dark:text-white">
+                          {c.author_handle || c.author_name}
+                        </strong>
+                        <span>{c.content}</span>
+                        <span className="ml-1.5 text-[10px] text-[#86868B] dark:text-zinc-500">
+                          {formatRelativeTime(c.created_at)}
+                        </span>
+                      </p>
+                      {canDeleteComment && (
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteComment(c.id)}
+                          title="Hapus komentar"
+                          className="shrink-0 text-[#86868B] opacity-70 transition-opacity hover:text-rose-500 hover:opacity-100"
+                        >
+                          <X className="h-3 w-3" />
+                        </button>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+
+            {/* Comment Composer */}
+            {commentsOpen ? (
+              <form onSubmit={handleSubmitComment} className="space-y-2 pt-1">
+                {!currentMember && (
+                  <input
+                    type="text"
+                    required
+                    maxLength={60}
+                    value={guestName}
+                    onChange={(e) => setGuestName(e.target.value)}
+                    placeholder="Nama kamu..."
+                    className="w-full rounded-xl border border-black/10 bg-white/90 px-3 py-1.5 text-xs text-[#1D1D1F] outline-none focus:border-black/30 dark:border-white/15 dark:bg-[#1C1C1C] dark:text-white dark:placeholder:text-zinc-500"
+                  />
+                )}
+                <div className="flex items-center gap-1.5">
+                  <input
+                    ref={commentInputRef}
+                    type="text"
+                    required
+                    maxLength={500}
+                    value={commentText}
+                    onChange={(e) => setCommentText(e.target.value)}
+                    placeholder={
+                      currentMember
+                        ? `Komentari sebagai ${currentMember.full_name.split(" ")[0]}...`
+                        : "Tulis komentar..."
+                    }
+                    className="min-w-0 flex-1 rounded-full border border-black/10 bg-white/90 px-3.5 py-1.5 text-xs text-[#1D1D1F] outline-none focus:border-black/30 dark:border-white/15 dark:bg-[#1C1C1C] dark:text-white dark:placeholder:text-zinc-500"
+                  />
+                  <button
+                    type="submit"
+                    disabled={submittingComment || !commentText.trim()}
+                    className="inline-flex h-8 shrink-0 items-center justify-center rounded-full px-3 text-xs font-bold text-white transition-all disabled:opacity-45"
+                    style={{ backgroundColor: "var(--accent-color)" }}
+                  >
+                    {submittingComment ? (
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    ) : (
+                      "Kirim"
+                    )}
+                  </button>
+                </div>
+                {commentError && (
+                  <p className="text-[11px] font-semibold text-rose-500">
+                    {commentError}
+                  </p>
+                )}
+              </form>
+            ) : (
+              <button
+                type="button"
+                onClick={handleOpenComments}
+                className="w-full text-left text-[11px] text-[#86868B] transition-colors hover:text-[#1D1D1F] dark:text-zinc-500 dark:hover:text-zinc-300"
+              >
+                Tambahkan komentar...
+              </button>
+            )}
+          </div>
         </div>
 
-        <p className="mt-3 border-t border-black/[0.06] pt-2.5 text-[10px] text-[#86868B] dark:border-white/10 dark:text-slate-400">
-          Dibagikan di Member Area · {formatDateIdShort(post.created_at)}
-        </p>
+        <div className="mt-3 flex items-center justify-between border-t border-black/[0.06] pt-2.5 text-[10px] text-[#86868B] dark:border-white/10 dark:text-zinc-500">
+          <span>{formatDateIdShort(post.created_at)}</span>
+          <span className="font-mono">Order {post.order_code}</span>
+        </div>
       </div>
     </article>
   );
@@ -291,6 +624,7 @@ function ShowcaseCard({
 
 export function MemberAreaClient({
   initialShowcases,
+  initialComments,
   initialLeaderboard,
   initialMember,
   initialMemberOrders,
@@ -300,6 +634,8 @@ export function MemberAreaClient({
   const router = useRouter();
   const [showcases, setShowcases] =
     useState<MemberShowcasePost[]>(initialShowcases);
+  const [allComments, setAllComments] =
+    useState<MemberShowcaseComment[]>(initialComments);
   const [member, setMember] = useState<MemberPublic | null>(initialMember);
   const [selectedCategory, setSelectedCategory] = useState<
     "Semua" | PortfolioCategory
@@ -331,6 +667,16 @@ export function MemberAreaClient({
     }
     return map;
   }, [initialLeaderboard]);
+
+  const commentsByPostId = useMemo(() => {
+    const map = new Map<string, MemberShowcaseComment[]>();
+    for (const c of allComments) {
+      const list = map.get(c.showcase_id) || [];
+      list.push(c);
+      map.set(c.showcase_id, list);
+    }
+    return map;
+  }, [allComments]);
 
   const filteredShowcases = useMemo(() => {
     return showcases.filter((post) => {
@@ -377,7 +723,7 @@ export function MemberAreaClient({
       />
 
       {toast && (
-        <div className="fixed bottom-5 right-5 z-50 flex items-center gap-2 rounded-2xl bg-[#1D1D1F] px-5 py-3.5 text-sm font-semibold text-white shadow-2xl dark:border dark:border-sky-300/20 dark:bg-[#131D33]">
+        <div className="fixed bottom-5 right-5 z-50 flex items-center gap-2 rounded-2xl bg-[#1C1C1C] px-5 py-3.5 text-sm font-semibold text-white shadow-2xl dark:border dark:border-white/15 dark:bg-[#242426]">
           <Check className="h-4 w-4 text-emerald-400" />
           <span>{toast}</span>
         </div>
@@ -388,17 +734,20 @@ export function MemberAreaClient({
         <section className="liquid-glass-highlight relative overflow-hidden rounded-[36px] p-6 text-white sm:p-10">
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -right-12 -top-12 h-60 w-60 rounded-full bg-sky-400/25 blur-3xl"
-          />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -bottom-16 left-10 h-56 w-56 rounded-full bg-indigo-500/25 blur-3xl"
+            className="pointer-events-none absolute -right-12 -top-12 h-56 w-56 rounded-full opacity-25 blur-3xl"
+            style={{
+              background:
+                "radial-gradient(circle, var(--neon-color) 0%, transparent 70%)",
+            }}
           />
 
           <div className="relative flex flex-col justify-between gap-6 lg:flex-row lg:items-center">
             <div className="max-w-2xl">
-              <div className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3.5 py-1 text-xs font-bold backdrop-blur-md">
-                <Sparkles className="h-3.5 w-3.5 text-sky-300" />
+              <div className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3.5 py-1 text-xs font-bold backdrop-blur-md">
+                <Sparkles
+                  className="h-3.5 w-3.5"
+                  style={{ color: "var(--neon-color)" }}
+                />
                 <span>ALAMDA CREACTIVE STUDIO · Member Area</span>
               </div>
               <h1 className="mt-3.5 text-3xl font-extrabold tracking-tight sm:text-4xl lg:text-5xl">
@@ -407,9 +756,9 @@ export function MemberAreaClient({
               <p className="mt-3 text-sm leading-relaxed text-white/80 sm:text-base">
                 Halaman khusus bagi Member yang sudah order di{" "}
                 <strong className="text-white">ALAMDA CREACTIVE STUDIO</strong>{" "}
-                untuk mengupload hasil desain orderannya, saling menginspirasi,
-                naik peringkat, dan langsung dapat bonus{" "}
-                <strong className="text-sky-300">
+                untuk memamerkan hasil desainnya, saling like &amp; komentar,
+                naik peringkat, dan klaim bonus{" "}
+                <strong className="text-white">
                   +{PORTFOLIO_UPLOAD_BONUS_POINTS} Poin
                 </strong>
                 !
@@ -422,9 +771,9 @@ export function MemberAreaClient({
                       <button
                         type="button"
                         onClick={() => setUploadModalOpen(true)}
-                        className="inline-flex items-center gap-2 rounded-full bg-white px-5 py-3 text-xs font-extrabold text-[#1D1D1F] shadow-lg transition-transform hover:scale-[1.02] active:scale-95 sm:text-sm"
+                        className="inline-flex items-center gap-2 rounded-full bg-white px-5 py-3 text-xs font-extrabold text-[#1C1C1C] shadow-lg transition-transform hover:scale-[1.02] active:scale-95 sm:text-sm"
                       >
-                        <Upload className="h-4 w-4 text-sky-600" />
+                        <Upload className="h-4 w-4" />
                         Upload Desain Orderanmu (+
                         {PORTFOLIO_UPLOAD_BONUS_POINTS} Poin)
                       </button>
@@ -432,9 +781,9 @@ export function MemberAreaClient({
                       <button
                         type="button"
                         onClick={() => setOrderModalOpen(true)}
-                        className="inline-flex items-center gap-2 rounded-full bg-white px-5 py-3 text-xs font-extrabold text-[#1D1D1F] shadow-lg transition-transform hover:scale-[1.02] active:scale-95 sm:text-sm"
+                        className="inline-flex items-center gap-2 rounded-full bg-white px-5 py-3 text-xs font-extrabold text-[#1C1C1C] shadow-lg transition-transform hover:scale-[1.02] active:scale-95 sm:text-sm"
                       >
-                        <Plus className="h-4 w-4 text-sky-600" />
+                        <Plus className="h-4 w-4" />
                         Order Pertama untuk Upload Karya
                       </button>
                     )}
@@ -450,9 +799,9 @@ export function MemberAreaClient({
                   <>
                     <Link
                       href="/login?tab=register"
-                      className="inline-flex items-center gap-2 rounded-full bg-white px-5 py-3 text-xs font-extrabold text-[#1D1D1F] shadow-lg transition-transform hover:scale-[1.02] active:scale-95 sm:text-sm"
+                      className="inline-flex items-center gap-2 rounded-full bg-white px-5 py-3 text-xs font-extrabold text-[#1C1C1C] shadow-lg transition-transform hover:scale-[1.02] active:scale-95 sm:text-sm"
                     >
-                      <User className="h-4 w-4 text-sky-600" />
+                      <User className="h-4 w-4" />
                       Daftar / Masuk Member (+20 Poin)
                     </Link>
                     <button
@@ -470,7 +819,7 @@ export function MemberAreaClient({
             {/* Community Stats */}
             <div className="grid shrink-0 grid-cols-2 gap-3 lg:w-72">
               <div className="rounded-3xl bg-white/10 p-4 backdrop-blur-md ring-1 ring-white/15">
-                <Users className="h-5 w-5 text-sky-300" />
+                <Users className="h-5 w-5 text-white/80" />
                 <p className="mt-2 text-2xl font-black">
                   {initialLeaderboard.totalMembers}
                 </p>
@@ -522,7 +871,7 @@ export function MemberAreaClient({
                 return (
                   <div
                     key={entry.member_id}
-                    className="flex items-center gap-3 rounded-2xl border border-black/[0.06] bg-white/70 p-3.5 dark:border-white/10 dark:bg-[#0E1629]/75"
+                    className="flex items-center gap-3 rounded-2xl border border-black/[0.06] bg-white/70 p-3.5 dark:border-white/10 dark:bg-[#222224]/90"
                   >
                     <span className="text-2xl">
                       {entry.rank === 1 ? "🥇" : entry.rank === 2 ? "🥈" : "🥉"}
@@ -532,10 +881,10 @@ export function MemberAreaClient({
                       <img
                         src={entry.avatar_url}
                         alt={entry.full_name}
-                        className="h-11 w-11 shrink-0 rounded-full object-cover ring-2 ring-white/60 dark:ring-sky-300/20"
+                        className="h-11 w-11 shrink-0 rounded-full object-cover ring-2 ring-white/60 dark:ring-white/20"
                       />
                     ) : (
-                      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-sky-400 to-indigo-600 text-xs font-black text-white">
+                      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-purple-500 to-indigo-600 text-xs font-black text-white">
                         {entry.full_name.slice(0, 2).toUpperCase()}
                       </div>
                     )}
@@ -543,16 +892,19 @@ export function MemberAreaClient({
                       <p className="truncate text-sm font-extrabold text-[#1D1D1F] dark:text-white">
                         {entry.full_name}
                       </p>
-                      <p className="truncate text-[11px] text-[#6E6E73] dark:text-slate-400">
+                      <p className="truncate text-[11px] text-[#6E6E73] dark:text-zinc-400">
                         {entry.instagram_username || entry.member_code} ·{" "}
                         {t.emoji} {t.name}
                       </p>
                     </div>
                     <div className="shrink-0 text-right">
-                      <p className="text-sm font-black text-sky-600 dark:text-sky-300">
+                      <p
+                        className="text-sm font-black"
+                        style={{ color: "var(--accent-color)" }}
+                      >
                         {entry.total_orders}x
                       </p>
-                      <p className="text-[10px] font-semibold text-[#86868B] dark:text-slate-400">
+                      <p className="text-[10px] font-semibold text-[#86868B] dark:text-zinc-400">
                         Order
                       </p>
                     </div>
@@ -574,7 +926,7 @@ export function MemberAreaClient({
                   "shrink-0 rounded-full px-4 py-2 text-xs font-bold transition-all",
                   selectedCategory === "Semua"
                     ? "liquid-glass-btn-primary text-white"
-                    : "liquid-glass-pill text-[#424245] dark:text-slate-200"
+                    : "liquid-glass-pill text-[#424245] dark:text-zinc-200"
                 )}
               >
                 Semua ({showcases.length})
@@ -588,7 +940,7 @@ export function MemberAreaClient({
                     "shrink-0 rounded-full px-3.5 py-2 text-xs font-bold transition-all",
                     selectedCategory === cat.value
                       ? "liquid-glass-btn-primary text-white"
-                      : "liquid-glass-pill text-[#424245] dark:text-slate-200"
+                      : "liquid-glass-pill text-[#424245] dark:text-zinc-200"
                   )}
                 >
                   {cat.emoji} {cat.label}
@@ -603,8 +955,8 @@ export function MemberAreaClient({
                 className={cn(
                   "shrink-0 rounded-full px-4 py-2 text-xs font-bold transition-all",
                   onlyMine
-                    ? "bg-sky-600 text-white dark:bg-sky-400 dark:text-[#081020]"
-                    : "liquid-glass-pill text-[#1D1D1F] dark:text-slate-200"
+                    ? "bg-[#1D1D1F] text-white dark:bg-white dark:text-[#1C1C1C]"
+                    : "liquid-glass-pill text-[#1D1D1F] dark:text-zinc-200"
                 )}
               >
                 {onlyMine ? "✓ Hanya Karya Saya" : "Filter: Karya Saya"}
@@ -614,11 +966,11 @@ export function MemberAreaClient({
 
           {filteredShowcases.length === 0 ? (
             <div className="liquid-glass-card rounded-[32px] px-6 py-16 text-center">
-              <Layers className="mx-auto h-10 w-10 text-sky-500/70" />
+              <Layers className="mx-auto h-10 w-10 text-[#86868B]" />
               <h3 className="mt-3 text-lg font-extrabold text-[#1D1D1F] dark:text-white">
                 Belum Ada Karya di Kategori Ini
               </h3>
-              <p className="mx-auto mt-1 max-w-md text-xs text-[#6E6E73] dark:text-slate-400">
+              <p className="mx-auto mt-1 max-w-md text-xs text-[#6E6E73] dark:text-zinc-400">
                 Jadilah yang pertama membagikan hasil desain orderanmu di Member
                 Area dan klaim +{PORTFOLIO_UPLOAD_BONUS_POINTS} Poin!
               </p>
@@ -634,7 +986,7 @@ export function MemberAreaClient({
               )}
             </div>
           ) : (
-            <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            <div className="grid items-start gap-6 md:grid-cols-2 lg:grid-cols-3">
               {filteredShowcases.map((post) => {
                 const rankInfo = rankByMemberId.get(post.member_id);
                 const canDelete = Boolean(
@@ -644,11 +996,20 @@ export function MemberAreaClient({
                   <ShowcaseCard
                     key={post.id}
                     post={post}
+                    comments={commentsByPostId.get(post.id) || []}
+                    currentMember={member}
+                    isAdmin={isAdmin}
                     rank={rankInfo?.rank}
                     tierEmoji={rankInfo?.tierEmoji}
                     tierName={rankInfo?.tierName}
                     canDelete={canDelete}
                     onDelete={handleDeletePost}
+                    onCommentAdded={(newC) =>
+                      setAllComments((prev) => [...prev, newC])
+                    }
+                    onCommentDeleted={(_sid, cid) =>
+                      setAllComments((prev) => prev.filter((c) => c.id !== cid))
+                    }
                   />
                 );
               })}

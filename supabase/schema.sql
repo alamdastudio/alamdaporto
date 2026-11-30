@@ -63,6 +63,19 @@ create table if not exists public.member_showcases (
 create index if not exists idx_member_showcases_created on public.member_showcases (created_at desc);
 create index if not exists idx_member_showcases_member on public.member_showcases (member_id);
 
+-- 2f. Tabel MEMBER_SHOWCASE_COMMENTS (Komentar ala Instagram di Member Area)
+create table if not exists public.member_showcase_comments (
+  id uuid primary key default gen_random_uuid(),
+  showcase_id text not null,
+  member_id text,
+  author_name text not null,
+  author_handle text,
+  author_avatar text,
+  content text not null,
+  created_at timestamptz not null default now()
+);
+create index if not exists idx_mshow_comments_post on public.member_showcase_comments (showcase_id, created_at asc);
+
 -- 2b. Tabel PORTFOLIO_COMMENTS (Fitur Komentar Pengunjung seperti Instagram)
 create table if not exists public.portfolio_comments (
   id uuid primary key default gen_random_uuid(),
@@ -284,6 +297,7 @@ alter table public.settings add column if not exists price_tier_11_15 integer no
 alter table public.settings add column if not exists price_tier_16_20 integer not null default 12000;
 alter table public.settings add column if not exists price_instastory integer not null default 15000;
 alter table public.settings add column if not exists price_addon_footage integer not null default 15000;
+alter table public.settings add column if not exists dark_neon_color text not null default '#A855F7';
 
 -- Trigger auto-update updated_at
 create or replace function public.handle_updated_at()

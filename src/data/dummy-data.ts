@@ -7,6 +7,7 @@ export const DEFAULT_SETTINGS: SiteSettings = {
   tagline:
     "Turning your mountain memories into aesthetic digital masterpieces.",
   accent_color: "#0071E3",
+  dark_neon_color: "#A855F7",
   whatsapp_number: "6285855179986",
   instagram_handle: "@daofeed.in",
   instagram_url: "https://instagram.com/daofeed.in",

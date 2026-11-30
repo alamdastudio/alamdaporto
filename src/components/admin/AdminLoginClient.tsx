@@ -115,7 +115,7 @@ export function AdminLoginClient({
               alt="Logo ALAMDA CREACTIVE STUDIO"
               className="mx-auto h-16 w-16 rounded-2xl object-cover shadow-md ring-1 ring-black/10 dark:ring-white/20"
             />
-            <p className="mt-3 text-[10px] font-extrabold uppercase tracking-[0.22em] text-[#6E6E73] dark:text-sky-300">
+            <p className="mt-3 text-[10px] font-extrabold uppercase tracking-[0.22em] text-[#6E6E73] dark:text-zinc-400">
               ALAMDA CREACTIVE STUDIO
             </p>
             <h1 className="mt-1 text-2xl font-extrabold tracking-tight text-[#1D1D1F] dark:text-white">
@@ -148,7 +148,7 @@ export function AdminLoginClient({
                     value={accessCode}
                     onChange={(e) => setAccessCode(e.target.value)}
                     placeholder="Masukkan kode akses studio"
-                    className="w-full rounded-2xl border border-black/10 bg-white/90 py-3.5 pl-11 pr-4 text-sm tracking-widest text-[#1D1D1F] outline-none focus:border-sky-500/50 dark:border-sky-200/15 dark:bg-[#0E1629] dark:text-white"
+                    className="w-full rounded-2xl border border-black/10 bg-white/90 py-3.5 pl-11 pr-4 text-sm tracking-widest text-[#1D1D1F] outline-none focus:border-sky-500/50 dark:border-white/12 dark:bg-[#222224] dark:text-white"
                   />
                 </div>
               </div>
@@ -212,7 +212,7 @@ export function AdminLoginClient({
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="admin@daofeed.id"
-                      className="w-full rounded-2xl border border-black/10 bg-white/90 py-3.5 pl-11 pr-4 text-sm text-[#1D1D1F] outline-none focus:border-sky-500/50 dark:border-sky-200/15 dark:bg-[#0E1629] dark:text-white"
+                      className="w-full rounded-2xl border border-black/10 bg-white/90 py-3.5 pl-11 pr-4 text-sm text-[#1D1D1F] outline-none focus:border-sky-500/50 dark:border-white/12 dark:bg-[#222224] dark:text-white"
                     />
                   </div>
                 </div>
@@ -233,7 +233,7 @@ export function AdminLoginClient({
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
                       placeholder="••••••••"
-                      className="w-full rounded-2xl border border-black/10 bg-white/90 py-3.5 pl-11 pr-4 text-sm text-[#1D1D1F] outline-none focus:border-sky-500/50 dark:border-sky-200/15 dark:bg-[#0E1629] dark:text-white"
+                      className="w-full rounded-2xl border border-black/10 bg-white/90 py-3.5 pl-11 pr-4 text-sm text-[#1D1D1F] outline-none focus:border-sky-500/50 dark:border-white/12 dark:bg-[#222224] dark:text-white"
                     />
                   </div>
                 </div>

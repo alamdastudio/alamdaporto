@@ -73,7 +73,7 @@ export function FaqSection() {
       <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
         {/* Header */}
         <div className="mx-auto max-w-2xl text-center">
-          <div className="liquid-glass-pill inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-xs font-semibold text-[#1D1D1F] dark:text-sky-200">
+          <div className="liquid-glass-pill inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-xs font-semibold text-[#1D1D1F] dark:text-zinc-200">
             <HelpCircle
               className="h-3.5 w-3.5"
               style={{ color: "var(--accent-color)" }}
@@ -98,8 +98,11 @@ export function FaqSection() {
                 key={item.question}
                 className={cn(
                   "liquid-glass-card overflow-hidden rounded-[24px] transition-all duration-300",
-                  isOpen && "ring-1 ring-[var(--accent-color)]/35 dark:ring-sky-400/35"
+                  isOpen && "ring-1"
                 )}
+                style={
+                  isOpen ? { borderColor: "var(--neon-border)" } : undefined
+                }
               >
                 <button
                   type="button"

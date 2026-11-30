@@ -269,7 +269,8 @@
     "brand_name": "ALAMDA CREACTIVE STUDIO",
     "studio_subtitle": "ALAMDA CREACTIVE STUDIO",
     "tagline": "Turning your mountain memories into aesthetic digital masterpieces.",
-    "accent_color": "#1D1D1F",
+    "accent_color": "#4F46E5",
+    "dark_neon_color": "#8B5CF6",
     "whatsapp_number": "6285855179986",
     "instagram_handle": "@daofeed.in",
     "instagram_url": "https://instagram.com/daofeed.in",
@@ -291,7 +292,7 @@
     "about_description": "ALAMDA CREACTIVE STUDIO adalah studio kreatif yang berfokus pada Jasa Desain Feed & Carousel Premium, khususnya untuk konten pendakian gunung, wisuda, pernikahan, acara, dan petualangan luar ruang. Kami membantu para pendaki, komunitas petualang, dan brand untuk mendokumentasikan perjalanan mereka ke dalam bentuk visual yang artistik, informatif, dan berkelas.",
     "vision": "Menjadi partner kreatif utama dalam mentransformasi dokumentasi perjalanan gunung menjadi karya seni digital yang inspiratif.",
     "mission": "Memberikan solusi desain dengan tipografi modern, layout seamless, dan palet warna alam yang mampu meningkatkan engagement serta estetika profil media sosial klien.",
-    "updated_at": "2026-11-30T11:17:15.010Z"
+    "updated_at": "2026-11-30T12:40:27.944Z"
   },
   "testimonials": [
     {
@@ -1223,6 +1224,38 @@
       "likes_count": 15,
       "created_at": "2026-11-25T09:15:00.000Z",
       "updated_at": "2026-11-25T09:15:00.000Z"
+    }
+  ],
+  "memberShowcaseComments": [
+    {
+      "id": "msc-sample-1",
+      "showcase_id": "mshow-sample-raka-1",
+      "member_id": "mem-sample-nadia",
+      "author_name": "Nadia Kusuma",
+      "author_handle": "@nadiakusuma.id",
+      "author_avatar": "/images/avatars/member-nadia.svg",
+      "content": "Keren banget transisi slide Rinjani-nya Kak Raka! Tone film-nya cakep pol 🔥🏔️",
+      "created_at": "2026-11-22T12:15:00.000Z"
+    },
+    {
+      "id": "msc-sample-2",
+      "showcase_id": "mshow-sample-raka-1",
+      "member_id": "mem-sample-dimas",
+      "author_name": "Dimas Aditya",
+      "author_handle": "@dimas.visuals",
+      "author_avatar": "/images/avatars/member-dimas.svg",
+      "content": "Auto jadi inspirasi buat feed pendakian bulan depan nih 🙌",
+      "created_at": "2026-11-23T08:40:00.000Z"
+    },
+    {
+      "id": "msc-sample-3",
+      "showcase_id": "mshow-sample-nadia-1",
+      "member_id": "mem-sample-ellyta",
+      "author_name": "Ellyta Putri",
+      "author_handle": "@ellytaputri_",
+      "author_avatar": "/images/avatars/member-ellyta.svg",
+      "content": "Vibe Japandi-nya hangat & estetik banget Kak Nadia! ☕✨",
+      "created_at": "2026-11-17T09:10:00.000Z"
     }
   ]
 }

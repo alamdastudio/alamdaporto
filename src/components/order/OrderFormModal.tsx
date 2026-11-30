@@ -343,7 +343,7 @@ export function OrderFormModal({
             exit={{ opacity: 0 }}
             transition={{ duration: 0.22 }}
             onClick={onClose}
-            className="fixed inset-0 bg-black/55 backdrop-blur-md dark:bg-[#050A15]/75"
+            className="fixed inset-0 bg-black/55 backdrop-blur-md dark:bg-[#0E0E0E]/75"
           />
 
           {/* Modal Shell */}
@@ -355,7 +355,7 @@ export function OrderFormModal({
             className="liquid-glass-modal relative z-10 flex max-h-[92vh] w-full max-w-2xl flex-col overflow-hidden rounded-t-[32px] sm:rounded-[32px]"
           >
             {/* Sticky Liquid Glass Header */}
-            <div className="flex items-start justify-between gap-4 border-b border-black/[0.06] bg-white/55 px-5 py-4 backdrop-blur-xl dark:border-sky-200/15 dark:bg-[#0F1A32]/65 sm:px-7 sm:py-5">
+            <div className="flex items-start justify-between gap-4 border-b border-black/[0.06] bg-white/55 px-5 py-4 backdrop-blur-xl dark:border-white/12 dark:bg-[#1E1E20]/65 sm:px-7 sm:py-5">
               <div>
                 <div className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300">
                   <ShieldCheck className="h-3.5 w-3.5" />
@@ -377,7 +377,7 @@ export function OrderFormModal({
                 type="button"
                 onClick={onClose}
                 aria-label="Tutup form order"
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-black/10 bg-[#F5F5F7] text-[#1D1D1F] transition-colors hover:bg-black/10 dark:border-sky-200/15 dark:bg-white/10 dark:text-white dark:hover:bg-white/20"
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-black/10 bg-[#F5F5F7] text-[#1D1D1F] transition-colors hover:bg-black/10 dark:border-white/12 dark:bg-white/10 dark:text-white dark:hover:bg-white/20"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -411,7 +411,7 @@ export function OrderFormModal({
                   </Link>
                 </div>
               ) : (
-                <div className="mb-5 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-black/[0.08] bg-white/80 px-4 py-3 text-xs dark:border-sky-200/15 dark:bg-[#0E1629]/80">
+                <div className="mb-5 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-black/[0.08] bg-white/80 px-4 py-3 text-xs dark:border-white/12 dark:bg-[#222224]/80">
                   <div className="flex items-center gap-2 text-[#424245] dark:text-slate-300">
                     <Gift className="h-4 w-4 shrink-0 text-sky-500" />
                     <span>
@@ -482,7 +482,7 @@ export function OrderFormModal({
                     value={nama}
                     onChange={(e) => setNama(e.target.value)}
                     placeholder="Contoh: Raka Pratama"
-                    className="w-full rounded-2xl border border-black/10 bg-white px-4 py-3 text-sm text-[#1D1D1F] outline-none transition-all focus:border-black/30 focus:ring-4 focus:ring-black/[0.05] dark:border-sky-200/15 dark:bg-[#0E1629] dark:text-white dark:placeholder:text-slate-500 dark:focus:border-sky-400/50"
+                    className="w-full rounded-2xl border border-black/10 bg-white px-4 py-3 text-sm text-[#1D1D1F] outline-none transition-all focus:border-black/30 focus:ring-4 focus:ring-black/[0.05] dark:border-white/12 dark:bg-[#222224] dark:text-white dark:placeholder:text-slate-500 dark:focus:border-sky-400/50"
                   />
                 </div>
 
@@ -505,7 +505,7 @@ export function OrderFormModal({
                         value={instagramUsername}
                         onChange={(e) => setInstagramUsername(e.target.value)}
                         placeholder="@username_ig"
-                        className="w-full rounded-2xl border border-black/10 bg-white py-3 pl-10 pr-4 text-sm text-[#1D1D1F] outline-none transition-all focus:border-black/30 focus:ring-4 focus:ring-black/[0.05] dark:border-sky-200/15 dark:bg-[#0E1629] dark:text-white dark:placeholder:text-slate-500"
+                        className="w-full rounded-2xl border border-black/10 bg-white py-3 pl-10 pr-4 text-sm text-[#1D1D1F] outline-none transition-all focus:border-black/30 focus:ring-4 focus:ring-black/[0.05] dark:border-white/12 dark:bg-[#222224] dark:text-white dark:placeholder:text-slate-500"
                       />
                     </div>
                   </div>
@@ -525,7 +525,7 @@ export function OrderFormModal({
                         value={tiktokUsername}
                         onChange={(e) => setTiktokUsername(e.target.value)}
                         placeholder="@username_tiktok"
-                        className="w-full rounded-2xl border border-black/10 bg-white py-3 pl-10 pr-4 text-sm text-[#1D1D1F] outline-none transition-all focus:border-black/30 focus:ring-4 focus:ring-black/[0.05] dark:border-sky-200/15 dark:bg-[#0E1629] dark:text-white dark:placeholder:text-slate-500"
+                        className="w-full rounded-2xl border border-black/10 bg-white py-3 pl-10 pr-4 text-sm text-[#1D1D1F] outline-none transition-all focus:border-black/30 focus:ring-4 focus:ring-black/[0.05] dark:border-white/12 dark:bg-[#222224] dark:text-white dark:placeholder:text-slate-500"
                       />
                     </div>
                   </div>
@@ -547,7 +547,7 @@ export function OrderFormModal({
                     onChange={(e) =>
                       handleCategoryChange(e.target.value as PortfolioCategory)
                     }
-                    className="w-full rounded-2xl border border-black/10 bg-white px-4 py-3 text-sm font-semibold text-[#1D1D1F] outline-none transition-all focus:border-black/30 dark:border-sky-200/15 dark:bg-[#0E1629] dark:text-white"
+                    className="w-full rounded-2xl border border-black/10 bg-white px-4 py-3 text-sm font-semibold text-[#1D1D1F] outline-none transition-all focus:border-black/30 dark:border-white/12 dark:bg-[#222224] dark:text-white"
                   >
                     {PORTFOLIO_CATEGORY_OPTIONS.map((opt) => (
                       <option key={opt.value} value={opt.value}>
@@ -602,7 +602,7 @@ export function OrderFormModal({
                                 }))
                               }
                               placeholder={field.placeholder}
-                              className="w-full rounded-xl border border-black/10 bg-white px-3.5 py-2.5 text-xs text-[#1D1D1F] outline-none transition-all focus:border-sky-500/50 dark:border-sky-200/15 dark:bg-[#0E1629] dark:text-white dark:placeholder:text-slate-500 sm:text-sm"
+                              className="w-full rounded-xl border border-black/10 bg-white px-3.5 py-2.5 text-xs text-[#1D1D1F] outline-none transition-all focus:border-sky-500/50 dark:border-white/12 dark:bg-[#222224] dark:text-white dark:placeholder:text-slate-500 sm:text-sm"
                             />
                           </div>
                         );
@@ -625,7 +625,7 @@ export function OrderFormModal({
                     required
                     value={designConcept}
                     onChange={(e) => setDesignConcept(e.target.value)}
-                    className="w-full rounded-2xl border border-black/10 bg-white px-4 py-3 text-sm font-semibold text-[#1D1D1F] outline-none transition-all focus:border-black/30 dark:border-sky-200/15 dark:bg-[#0E1629] dark:text-white"
+                    className="w-full rounded-2xl border border-black/10 bg-white px-4 py-3 text-sm font-semibold text-[#1D1D1F] outline-none transition-all focus:border-black/30 dark:border-white/12 dark:bg-[#222224] dark:text-white"
                   >
                     {DESIGN_CONCEPT_OPTIONS.map((opt) => (
                       <option key={opt.value} value={opt.value}>
@@ -643,7 +643,7 @@ export function OrderFormModal({
                       value={customConcept}
                       onChange={(e) => setCustomConcept(e.target.value)}
                       placeholder="Tulis konsep desain yang kamu inginkan (mis. Clean pastel estetik, Vintage film grain)..."
-                      className="mt-2.5 w-full rounded-2xl border border-black/10 bg-white px-4 py-3 text-sm text-[#1D1D1F] outline-none transition-all focus:border-black/30 dark:border-sky-200/15 dark:bg-[#0E1629] dark:text-white dark:placeholder:text-slate-500"
+                      className="mt-2.5 w-full rounded-2xl border border-black/10 bg-white px-4 py-3 text-sm text-[#1D1D1F] outline-none transition-all focus:border-black/30 dark:border-white/12 dark:bg-[#222224] dark:text-white dark:placeholder:text-slate-500"
                     />
                   )}
                 </div>
@@ -664,7 +664,7 @@ export function OrderFormModal({
                         "flex items-center justify-center gap-2 rounded-2xl border py-3 text-xs font-bold transition-all sm:text-sm",
                         serviceType === "feed"
                           ? "border-transparent text-white shadow-sm"
-                          : "border-black/10 bg-white text-[#1D1D1F] hover:bg-black/[0.03] dark:border-sky-200/15 dark:bg-[#0E1629] dark:text-slate-200 dark:hover:bg-white/10"
+                          : "border-black/10 bg-white text-[#1D1D1F] hover:bg-black/[0.03] dark:border-white/12 dark:bg-[#222224] dark:text-slate-200 dark:hover:bg-white/10"
                       )}
                       style={
                         serviceType === "feed"
@@ -685,7 +685,7 @@ export function OrderFormModal({
                         "flex items-center justify-center gap-2 rounded-2xl border py-3 text-xs font-bold transition-all sm:text-sm",
                         serviceType === "instastory"
                           ? "border-transparent text-white shadow-sm"
-                          : "border-black/10 bg-white text-[#1D1D1F] hover:bg-black/[0.03] dark:border-sky-200/15 dark:bg-[#0E1629] dark:text-slate-200 dark:hover:bg-white/10"
+                          : "border-black/10 bg-white text-[#1D1D1F] hover:bg-black/[0.03] dark:border-white/12 dark:bg-[#222224] dark:text-slate-200 dark:hover:bg-white/10"
                       )}
                       style={
                         serviceType === "instastory"
@@ -741,8 +741,8 @@ export function OrderFormModal({
                               className={cn(
                                 "flex flex-col items-center rounded-2xl border py-2 text-center transition-all",
                                 active
-                                  ? "border-transparent bg-[#1D1D1F] text-white shadow-sm dark:bg-sky-400 dark:text-[#081020]"
-                                  : "border-black/10 bg-white text-[#1D1D1F] hover:bg-black/[0.04] dark:border-sky-200/15 dark:bg-[#0E1629] dark:text-slate-200 dark:hover:bg-white/10"
+                                  ? "border-transparent bg-[#1D1D1F] text-white shadow-sm dark:bg-white dark:text-[#1C1C1C]"
+                                  : "border-black/10 bg-white text-[#1D1D1F] hover:bg-black/[0.04] dark:border-white/12 dark:bg-[#222224] dark:text-slate-200 dark:hover:bg-white/10"
                               )}
                             >
                               <span className="text-xs font-extrabold sm:text-sm">
@@ -752,7 +752,7 @@ export function OrderFormModal({
                                 className={cn(
                                   "mt-0.5 text-[10px] font-semibold",
                                   active
-                                    ? "text-emerald-300 dark:text-[#081020]/80"
+                                    ? "text-emerald-300 dark:text-emerald-700"
                                     : "text-[#86868B] dark:text-slate-400"
                                 )}
                               >
@@ -765,7 +765,7 @@ export function OrderFormModal({
                     </div>
                   )}
 
-                  <div className="flex items-center justify-between rounded-2xl border border-black/10 bg-white px-4 py-2.5 dark:border-sky-200/15 dark:bg-[#0E1629]">
+                  <div className="flex items-center justify-between rounded-2xl border border-black/10 bg-white px-4 py-2.5 dark:border-white/12 dark:bg-[#222224]">
                     <button
                       type="button"
                       onClick={() => setSyncedQuantity(clampedQty - 1)}
@@ -793,7 +793,7 @@ export function OrderFormModal({
                           }}
                           onBlur={() => setSyncedQuantity(quantity)}
                           aria-label="Input custom jumlah slide"
-                          className="w-16 rounded-xl border border-black/10 bg-[#FBFBFD] py-1 text-center text-lg font-black text-[#1D1D1F] outline-none focus:border-black/30 focus:bg-white dark:border-sky-200/20 dark:bg-[#131D33] dark:text-white"
+                          className="w-16 rounded-xl border border-black/10 bg-[#FBFBFD] py-1 text-center text-lg font-black text-[#1D1D1F] outline-none focus:border-black/30 focus:bg-white dark:border-sky-200/20 dark:bg-[#242426] dark:text-white"
                         />
                         <span className="text-sm font-semibold text-[#6E6E73] dark:text-slate-300">
                           {serviceType === "feed" ? "Slide" : "Story"}
@@ -827,7 +827,7 @@ export function OrderFormModal({
                 </div>
 
                 {/* Optional Add-On Premium Toggle */}
-                <label className="flex cursor-pointer items-start gap-3 rounded-2xl border border-black/[0.08] bg-white p-3.5 transition-colors hover:bg-[#F5F5F7]/70 dark:border-sky-200/15 dark:bg-[#0E1629] dark:hover:bg-[#16223D]">
+                <label className="flex cursor-pointer items-start gap-3 rounded-2xl border border-black/[0.08] bg-white p-3.5 transition-colors hover:bg-[#F5F5F7]/70 dark:border-white/12 dark:bg-[#222224] dark:hover:bg-[#16223D]">
                   <input
                     type="checkbox"
                     checked={includeAddon}
@@ -897,7 +897,7 @@ export function OrderFormModal({
                       id="modal-order-voucher"
                       value={selectedVoucherCode}
                       onChange={(e) => setSelectedVoucherCode(e.target.value)}
-                      className="w-full rounded-xl border border-emerald-500/25 bg-white px-3.5 py-2.5 text-xs font-semibold text-[#1D1D1F] outline-none dark:bg-[#0E1629] dark:text-white"
+                      className="w-full rounded-xl border border-emerald-500/25 bg-white px-3.5 py-2.5 text-xs font-semibold text-[#1D1D1F] outline-none dark:bg-[#222224] dark:text-white"
                     >
                       <option value="">
                         — Tidak pakai voucher (simpan untuk nanti) —
@@ -925,7 +925,7 @@ export function OrderFormModal({
                     value={driveLink}
                     onChange={(e) => setDriveLink(e.target.value)}
                     placeholder="https://drive.google.com/drive/folders/..."
-                    className="w-full rounded-2xl border border-black/10 bg-white px-4 py-3 text-sm text-[#1D1D1F] outline-none transition-all focus:border-black/30 dark:border-sky-200/15 dark:bg-[#0E1629] dark:text-white dark:placeholder:text-slate-500"
+                    className="w-full rounded-2xl border border-black/10 bg-white px-4 py-3 text-sm text-[#1D1D1F] outline-none transition-all focus:border-black/30 dark:border-white/12 dark:bg-[#222224] dark:text-white dark:placeholder:text-slate-500"
                   />
                   <p className="mt-1 text-xs text-[#86868B] dark:text-slate-400">
                     Pastikan akses folder di-set ke “Siapa saja yang memiliki
@@ -947,7 +947,7 @@ export function OrderFormModal({
                     value={catatan}
                     onChange={(e) => setCatatan(e.target.value)}
                     placeholder="Misal: Minta nuansa warm cinematic, sertakan tanggal acara atau teks kutipan di slide pembuka..."
-                    className="w-full resize-none rounded-2xl border border-black/10 bg-white px-4 py-3 text-sm text-[#1D1D1F] outline-none transition-all focus:border-black/30 dark:border-sky-200/15 dark:bg-[#0E1629] dark:text-white dark:placeholder:text-slate-500"
+                    className="w-full resize-none rounded-2xl border border-black/10 bg-white px-4 py-3 text-sm text-[#1D1D1F] outline-none transition-all focus:border-black/30 dark:border-white/12 dark:bg-[#222224] dark:text-white dark:placeholder:text-slate-500"
                   />
                 </div>
 
@@ -960,7 +960,7 @@ export function OrderFormModal({
             </div>
 
             {/* Sticky Bottom Liquid Glass Price Summary & Submit Bar */}
-            <div className="border-t border-black/[0.06] bg-white/65 px-5 py-4 backdrop-blur-xl dark:border-sky-200/15 dark:bg-[#0F1A32]/70 sm:px-7">
+            <div className="border-t border-black/[0.06] bg-white/65 px-5 py-4 backdrop-blur-xl dark:border-white/12 dark:bg-[#1E1E20]/70 sm:px-7">
               <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div>
                   <p className="text-[11px] font-medium text-[#6E6E73] dark:text-slate-400">

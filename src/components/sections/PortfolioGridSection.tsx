@@ -211,7 +211,7 @@ export function PortfolioGridSection({
 
         {/* Grid */}
         {filtered.length === 0 ? (
-          <div className="mt-10 rounded-3xl border border-dashed border-black/15 bg-white px-6 py-16 text-center dark:border-white/15 dark:bg-[#141417]">
+          <div className="mt-10 rounded-3xl border border-dashed border-black/15 bg-white px-6 py-16 text-center dark:border-white/15 dark:bg-[#222224]">
             <p className="text-lg font-semibold text-[#1D1D1F] dark:text-white">
               Belum ada{" "}
               {activeFormat === "instastory"

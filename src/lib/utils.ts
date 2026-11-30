@@ -73,6 +73,24 @@ export function darkenHex(hex: string, percent = 12): string {
   return `#${((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1)}`;
 }
 
+/** Blends two 6-digit hex colors: weightA in [0..1] controls share of hexA */
+export function mixHex(hexA: string, hexB: string, weightA = 0.5): string {
+  const a = hexA.replace("#", "");
+  const b = hexB.replace("#", "");
+  if (a.length !== 6 || b.length !== 6) return hexA;
+  const w = Math.max(0, Math.min(1, weightA));
+  const r = Math.round(
+    parseInt(a.slice(0, 2), 16) * w + parseInt(b.slice(0, 2), 16) * (1 - w)
+  );
+  const g = Math.round(
+    parseInt(a.slice(2, 4), 16) * w + parseInt(b.slice(2, 4), 16) * (1 - w)
+  );
+  const bl = Math.round(
+    parseInt(a.slice(4, 6), 16) * w + parseInt(b.slice(4, 6), 16) * (1 - w)
+  );
+  return `#${((1 << 24) + (r << 16) + (g << 8) + bl).toString(16).slice(1)}`;
+}
+
 /** Returns true if a hex color is near-black so Dark Mode can automatically lift it to a luminous accent */
 export function isColorVeryDark(hex: string): boolean {
   const cleaned = hex.replace("#", "");

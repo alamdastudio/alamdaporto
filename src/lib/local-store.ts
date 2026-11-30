@@ -8,6 +8,7 @@ import {
 import {
   ClientOrder,
   MemberAccount,
+  MemberShowcaseComment,
   MemberShowcasePost,
   normalizePortfolioCategory,
   PointTransaction,
@@ -26,6 +27,7 @@ export interface LocalStoreData {
   members: MemberAccount[];
   pointTransactions: PointTransaction[];
   memberShowcases: MemberShowcasePost[];
+  memberShowcaseComments: MemberShowcaseComment[];
 }
 
 const DATA_DIR = path.join(process.cwd(), "data");
@@ -47,6 +49,7 @@ function defaultStore(): LocalStoreData {
     members: [],
     pointTransactions: [],
     memberShowcases: [],
+    memberShowcaseComments: [],
   };
 }
 
@@ -112,6 +115,9 @@ export function readLocalStore(): LocalStoreData {
         : [],
       memberShowcases: Array.isArray(parsed.memberShowcases)
         ? parsed.memberShowcases
+        : [],
+      memberShowcaseComments: Array.isArray(parsed.memberShowcaseComments)
+        ? parsed.memberShowcaseComments
         : [],
     };
   } catch {

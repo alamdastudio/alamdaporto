@@ -269,7 +269,7 @@ export function MemberAreaUploadModal({
               required
               value={orderCode}
               onChange={(e) => handleSelectOrder(e.target.value)}
-              className="w-full rounded-2xl border border-black/10 bg-white/90 px-4 py-2.5 text-sm font-medium text-[#1D1D1F] outline-none focus:border-sky-500/50 dark:border-sky-200/15 dark:bg-[#0E1629] dark:text-white"
+              className="w-full rounded-2xl border border-black/10 bg-white/90 px-4 py-2.5 text-sm font-medium text-[#1D1D1F] outline-none focus:border-sky-500/50 dark:border-white/12 dark:bg-[#222224] dark:text-white"
             >
               {eligibleOrders.map((ord) => {
                 const already = uploadedOrderCodes.includes(ord.order_code);
@@ -362,7 +362,7 @@ export function MemberAreaUploadModal({
                 {slides.map((url, idx) => (
                   <div
                     key={`${url}-${idx}`}
-                    className="group relative overflow-hidden rounded-2xl border border-black/10 bg-[#0E1526] dark:border-white/15"
+                    className="group relative overflow-hidden rounded-2xl border border-black/10 bg-[#161616] dark:border-white/15"
                   >
                     <div
                       className={cn(
@@ -429,7 +429,7 @@ export function MemberAreaUploadModal({
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="Contoh: MT. Prau Via Patak Banteng — Sunrise Edition"
-              className="w-full rounded-2xl border border-black/10 bg-white/90 px-4 py-2.5 text-sm text-[#1D1D1F] outline-none focus:border-sky-500/50 dark:border-sky-200/15 dark:bg-[#0E1629] dark:text-white"
+              className="w-full rounded-2xl border border-black/10 bg-white/90 px-4 py-2.5 text-sm text-[#1D1D1F] outline-none focus:border-sky-500/50 dark:border-white/12 dark:bg-[#222224] dark:text-white"
             />
           </div>
 
@@ -444,7 +444,7 @@ export function MemberAreaUploadModal({
                 onChange={(e) =>
                   setCategory(e.target.value as PortfolioCategory)
                 }
-                className="w-full rounded-2xl border border-black/10 bg-white/90 px-4 py-2.5 text-sm text-[#1D1D1F] outline-none focus:border-sky-500/50 dark:border-sky-200/15 dark:bg-[#0E1629] dark:text-white"
+                className="w-full rounded-2xl border border-black/10 bg-white/90 px-4 py-2.5 text-sm text-[#1D1D1F] outline-none focus:border-sky-500/50 dark:border-white/12 dark:bg-[#222224] dark:text-white"
               >
                 {PORTFOLIO_CATEGORY_OPTIONS.map((opt) => (
                   <option key={opt.value} value={opt.value}>
@@ -458,7 +458,7 @@ export function MemberAreaUploadModal({
               <label className="mb-1 block text-xs font-bold text-[#1D1D1F] dark:text-slate-200">
                 Jenis Desain
               </label>
-              <div className="grid grid-cols-2 gap-1.5 rounded-2xl border border-black/10 bg-white/80 p-1 dark:border-sky-200/15 dark:bg-[#0E1629]">
+              <div className="grid grid-cols-2 gap-1.5 rounded-2xl border border-black/10 bg-white/80 p-1 dark:border-white/12 dark:bg-[#222224]">
                 {[
                   { id: "feed" as const, label: "Feed Carousel" },
                   { id: "instastory" as const, label: "Instastory" },
@@ -470,7 +470,7 @@ export function MemberAreaUploadModal({
                     className={cn(
                       "rounded-xl py-2 text-xs font-bold transition-all",
                       mediaType === opt.id
-                        ? "bg-[#1D1D1F] text-white dark:bg-sky-400 dark:text-[#081020]"
+                        ? "bg-[#1D1D1F] text-white dark:bg-white dark:text-[#1C1C1C]"
                         : "text-[#6E6E73] dark:text-slate-300"
                     )}
                   >
@@ -492,7 +492,7 @@ export function MemberAreaUploadModal({
               value={caption}
               onChange={(e) => setCaption(e.target.value)}
               placeholder="Ceritakan pengalamanmu setelah order desain di ALAMDA CREACTIVE STUDIO..."
-              className="w-full resize-none rounded-2xl border border-black/10 bg-white/90 px-4 py-2.5 text-sm text-[#1D1D1F] outline-none focus:border-sky-500/50 dark:border-sky-200/15 dark:bg-[#0E1629] dark:text-white dark:placeholder:text-slate-500"
+              className="w-full resize-none rounded-2xl border border-black/10 bg-white/90 px-4 py-2.5 text-sm text-[#1D1D1F] outline-none focus:border-sky-500/50 dark:border-white/12 dark:bg-[#222224] dark:text-white dark:placeholder:text-slate-500"
             />
           </div>
 
@@ -508,7 +508,7 @@ export function MemberAreaUploadModal({
                 value={instagramUrl}
                 onChange={(e) => setInstagramUrl(e.target.value)}
                 placeholder="https://instagram.com/p/..."
-                className="w-full rounded-2xl border border-black/10 bg-white/90 py-2.5 pl-10 pr-3.5 text-sm text-[#1D1D1F] outline-none focus:border-sky-500/50 dark:border-sky-200/15 dark:bg-[#0E1629] dark:text-white"
+                className="w-full rounded-2xl border border-black/10 bg-white/90 py-2.5 pl-10 pr-3.5 text-sm text-[#1D1D1F] outline-none focus:border-sky-500/50 dark:border-white/12 dark:bg-[#222224] dark:text-white"
               />
             </div>
           </div>

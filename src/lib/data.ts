@@ -12,6 +12,7 @@ import {
   MemberLeaderboardData,
   MemberLeaderboardEntry,
   MemberPublic,
+  MemberShowcaseComment,
   MemberShowcasePost,
   PointTransaction,
   Portfolio,
@@ -344,8 +345,14 @@ export async function fetchMemberShowcases(
     const list = memberId
       ? store.memberShowcases.filter((s) => s.member_id === memberId)
       : store.memberShowcases;
-    // Enrich with latest member avatar/name/handle from store.members
     const memberMap = new Map(store.members.map((m) => [m.id, m]));
+    const commentCountMap = new Map<string, number>();
+    for (const c of store.memberShowcaseComments || []) {
+      commentCountMap.set(
+        c.showcase_id,
+        (commentCountMap.get(c.showcase_id) || 0) + 1
+      );
+    }
     return [...list]
       .sort(
         (a, b) =>
@@ -353,14 +360,17 @@ export async function fetchMemberShowcases(
       )
       .map((post) => {
         const fresh = memberMap.get(post.member_id);
-        return fresh
-          ? {
-              ...post,
-              member_name: fresh.full_name,
-              member_handle: fresh.instagram_username || post.member_handle,
-              member_avatar: fresh.avatar_url ?? post.member_avatar ?? null,
-            }
-          : post;
+        return {
+          ...post,
+          member_name: fresh ? fresh.full_name : post.member_name,
+          member_handle: fresh
+            ? fresh.instagram_username || post.member_handle
+            : post.member_handle,
+          member_avatar: fresh
+            ? fresh.avatar_url ?? post.member_avatar ?? null
+            : post.member_avatar ?? null,
+          comments_count: commentCountMap.get(post.id) || 0,
+        };
       });
   }
 
@@ -376,6 +386,37 @@ export async function fetchMemberShowcases(
     }
     const { data } = await query;
     return (data as MemberShowcasePost[]) || [];
+  } catch {
+    return [];
+  }
+}
+
+export async function fetchMemberShowcaseComments(
+  showcaseId?: string
+): Promise<MemberShowcaseComment[]> {
+  if (!isSupabaseConfigured()) {
+    const store = readLocalStore();
+    const list = showcaseId
+      ? store.memberShowcaseComments.filter((c) => c.showcase_id === showcaseId)
+      : store.memberShowcaseComments;
+    return [...list].sort(
+      (a, b) =>
+        new Date(a.created_at).getTime() - new Date(b.created_at).getTime()
+    );
+  }
+
+  try {
+    const supabase = await createServerSupabaseClient();
+    if (!supabase) return [];
+    let query = supabase
+      .from("member_showcase_comments")
+      .select("*")
+      .order("created_at", { ascending: true });
+    if (showcaseId) {
+      query = query.eq("showcase_id", showcaseId);
+    }
+    const { data } = await query;
+    return (data as MemberShowcaseComment[]) || [];
   } catch {
     return [];
   }

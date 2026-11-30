@@ -458,7 +458,7 @@ export function PortfolioFormModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-3 backdrop-blur-md sm:p-6">
-      <div className="flex max-h-[94vh] w-full max-w-5xl flex-col overflow-hidden rounded-[32px] bg-white shadow-2xl dark:border dark:border-white/10 dark:bg-[#141417]">
+      <div className="flex max-h-[94vh] w-full max-w-5xl flex-col overflow-hidden rounded-[32px] bg-white shadow-2xl dark:border dark:border-white/10 dark:bg-[#222224]">
         {/* Top Modal Header */}
         <div className="flex items-center justify-between border-b border-black/[0.06] px-5 py-4 dark:border-white/[0.08] sm:px-7">
           <div>
@@ -656,7 +656,7 @@ export function PortfolioFormModal({
                         }
                       }}
                       aria-label="Jumlah potongan custom"
-                      className="w-12 rounded-full border border-black/10 bg-white py-1 text-center text-xs font-bold text-[#1D1D1F] dark:border-white/15 dark:bg-[#141417] dark:text-white"
+                      className="w-12 rounded-full border border-black/10 bg-white py-1 text-center text-xs font-bold text-[#1D1D1F] dark:border-white/15 dark:bg-[#222224] dark:text-white"
                     />
                   </div>
                 </div>
@@ -747,7 +747,7 @@ export function PortfolioFormModal({
               {slides.length > 0 && (
                 <div className="mt-3.5 space-y-2.5">
                   {slides.length > 1 && (
-                    <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-black/[0.06] bg-[#F5F5F7] px-3.5 py-2.5 dark:border-sky-200/10 dark:bg-[#131D33]">
+                    <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-black/[0.06] bg-[#F5F5F7] px-3.5 py-2.5 dark:border-sky-200/10 dark:bg-[#242426]">
                       {isNumberOrderMode ? (
                         <>
                           <p className="text-xs font-semibold text-[#1D1D1F] dark:text-white">
@@ -804,7 +804,7 @@ export function PortfolioFormModal({
                               setIsNumberOrderMode(true);
                               setPickedOrderIds([]);
                             }}
-                            className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-white px-3 py-1 text-[11px] font-bold text-[#1D1D1F] shadow-sm ring-1 ring-black/[0.08] transition-all hover:bg-[#1D1D1F] hover:text-white dark:bg-sky-500/20 dark:text-sky-200 dark:ring-sky-400/30 dark:hover:bg-sky-400 dark:hover:text-[#081020]"
+                            className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-white px-3 py-1 text-[11px] font-bold text-[#1D1D1F] shadow-sm ring-1 ring-black/[0.08] transition-all hover:bg-[#1D1D1F] hover:text-white dark:bg-white/10 dark:text-zinc-100 dark:ring-white/15 dark:hover:bg-white dark:hover:text-[#1C1C1C]"
                           >
                             <ListOrdered className="h-3.5 w-3.5" />
                             Atur Urutan ala IG (1-2-3)
@@ -850,7 +850,7 @@ export function PortfolioFormModal({
                             }
                           }}
                           className={cn(
-                            "group relative overflow-hidden rounded-2xl border bg-[#0E1526] transition-all duration-200",
+                            "group relative overflow-hidden rounded-2xl border bg-[#161616] transition-all duration-200",
                             isNumberOrderMode
                               ? isPicked
                                 ? "cursor-pointer border-[#0095F6] ring-2 ring-[#0095F6]"
@@ -1107,7 +1107,7 @@ export function PortfolioFormModal({
                 </span>
               </div>
 
-              <div className="rounded-3xl border border-black/[0.06] bg-white p-3 shadow-sm dark:border-white/[0.08] dark:bg-[#141417]">
+              <div className="rounded-3xl border border-black/[0.06] bg-white p-3 shadow-sm dark:border-white/[0.08] dark:bg-[#222224]">
                 <div className="mb-2.5 flex items-center gap-2 px-1">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
@@ -1148,7 +1148,7 @@ export function PortfolioFormModal({
         </div>
 
         {/* Sticky Footer Action Bar */}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-black/[0.06] bg-[#FBFBFD] px-5 py-4 dark:border-white/[0.08] dark:bg-[#121215] sm:px-7">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-black/[0.06] bg-[#FBFBFD] px-5 py-4 dark:border-white/[0.08] dark:bg-[#1C1C1C] sm:px-7">
           <div className="text-xs font-semibold text-[#6E6E73] dark:text-zinc-400">
             {uploadProgress && (
               <span className="inline-flex items-center gap-2 text-[#1D1D1F] dark:text-white">

@@ -27,6 +27,7 @@ import {
 import {
   ACCENT_PRESETS,
   ClientOrder,
+  DARK_NEON_PRESETS,
   MemberPublic,
   MemberShowcasePost,
   PointTransaction,
@@ -90,6 +91,7 @@ export function AdminDashboardClient({
   const [toast, setToast] = useState<string>("");
   const [clientSearch, setClientSearch] = useState("");
   const [inspectMemberId, setInspectMemberId] = useState<string | null>(null);
+  const colorSaveTimerRef = React.useRef<number | null>(null);
 
   const rankedMembers = React.useMemo(() => {
     return [...initialMembers]
@@ -231,6 +233,44 @@ export function AdminDashboardClient({
     router.refresh();
   };
 
+  const persistQuickThemePatch = (
+    patch: Partial<SiteSettings>,
+    toastLabel: string,
+    debounceMs = 0
+  ) => {
+    const next = { ...settingsForm, ...patch };
+    setSettingsForm(next);
+    setGlobalSettings(next);
+
+    const runSave = async () => {
+      try {
+        const res = await fetch("/api/settings", {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(patch),
+        });
+        if (res.ok) {
+          const saved = (await res.json()) as SiteSettings;
+          setGlobalSettings(saved);
+          showToast(toastLabel);
+        }
+      } catch {
+        // Ignore transient network errors; full save button remains available
+      }
+    };
+
+    if (colorSaveTimerRef.current) {
+      window.clearTimeout(colorSaveTimerRef.current);
+      colorSaveTimerRef.current = null;
+    }
+
+    if (debounceMs > 0) {
+      colorSaveTimerRef.current = window.setTimeout(runSave, debounceMs);
+    } else {
+      void runSave();
+    }
+  };
+
   const handleSaveSettings = async (e: React.FormEvent) => {
     e.preventDefault();
     setSavingSettings(true);
@@ -246,8 +286,10 @@ export function AdminDashboardClient({
         throw new Error(data.error || "Gagal menyimpan pengaturan.");
       }
 
-      setGlobalSettings(settingsForm);
-      showToast("Pengaturan Harga, WhatsApp, Profil & Tema tersimpan! ✨");
+      const saved = (await res.json()) as SiteSettings;
+      setSettingsForm(saved);
+      setGlobalSettings(saved);
+      showToast("Pengaturan Harga, WhatsApp, Profil & Tema diterapkan ke semua halaman! ✨");
       router.refresh();
     } catch (err) {
       showToast(
@@ -317,9 +359,9 @@ export function AdminDashboardClient({
   const heroCount = portfolios.filter((p) => p.is_featured_hero).length;
 
   return (
-    <div className="min-h-screen bg-[#FBFBFD] pb-20 dark:bg-[#09090B]">
+    <div className="min-h-screen bg-transparent pb-20">
       {/* Sticky Admin Header */}
-      <header className="sticky top-0 z-30 border-b border-black/[0.06] bg-white/85 backdrop-blur-xl dark:border-white/[0.08] dark:bg-[#121215]/85">
+      <header className="sticky top-0 z-30 border-b border-black/[0.06] bg-white/80 backdrop-blur-xl dark:border-white/[0.08] dark:bg-[#1C1C1C]/85">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6 lg:px-8">
           <div className="flex items-center gap-3">
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -382,7 +424,7 @@ export function AdminDashboardClient({
 
       <main className="mx-auto max-w-6xl px-4 pt-8 sm:px-6 lg:px-8">
         {/* Top Action Hero Banner */}
-        <div className="flex flex-col items-start justify-between gap-4 rounded-[30px] border border-black/[0.06] bg-white p-6 shadow-apple-card dark:border-white/[0.08] dark:bg-[#141417] sm:flex-row sm:items-center sm:p-7">
+        <div className="flex flex-col items-start justify-between gap-4 rounded-[30px] border border-black/[0.06] bg-white p-6 shadow-apple-card dark:border-white/[0.08] dark:bg-[#222224] sm:flex-row sm:items-center sm:p-7">
           <div>
             <h2 className="text-2xl font-extrabold tracking-tight text-[#1D1D1F] dark:text-white">
               Dashboard Studio · ALAMDA CREACTIVE STUDIO
@@ -424,7 +466,7 @@ export function AdminDashboardClient({
 
         {/* Top Ranked Clients Spotlight (Nama & Peringkat langsung terlihat di Dashboard Admin) */}
         {rankedMembers.length > 0 && (
-          <section className="mt-5 rounded-[30px] border border-black/[0.06] bg-white p-5 shadow-apple-card dark:border-white/[0.08] dark:bg-[#141417] sm:p-6">
+          <section className="mt-5 rounded-[30px] border border-black/[0.06] bg-white p-5 shadow-apple-card dark:border-white/[0.08] dark:bg-[#222224] sm:p-6">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <div className="inline-flex items-center gap-1.5 rounded-full bg-amber-500/15 px-3 py-1 text-[11px] font-bold text-amber-700 dark:bg-amber-400/20 dark:text-amber-200">
@@ -555,7 +597,7 @@ export function AdminDashboardClient({
                   "inline-flex shrink-0 items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold transition-all",
                   active
                     ? "bg-[#1D1D1F] text-white shadow-sm dark:bg-white dark:text-[#1D1D1F]"
-                    : "border border-black/[0.08] bg-white text-[#6E6E73] hover:text-[#1D1D1F] dark:border-white/10 dark:bg-[#141417] dark:text-zinc-400 dark:hover:text-white"
+                    : "border border-black/[0.08] bg-white text-[#6E6E73] hover:text-[#1D1D1F] dark:border-white/10 dark:bg-[#222224] dark:text-zinc-400 dark:hover:text-white"
                 )}
               >
                 <Icon className="h-4 w-4" />
@@ -568,7 +610,7 @@ export function AdminDashboardClient({
         {/* TAB 2: DASHBOARD KLIEN & PERINGKAT */}
         {activeTab === "clients" && (
           <div className="mt-6 space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-3xl border border-black/[0.06] bg-white p-4 shadow-sm dark:border-white/[0.08] dark:bg-[#141417]">
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-3xl border border-black/[0.06] bg-white p-4 shadow-sm dark:border-white/[0.08] dark:bg-[#222224]">
               <div className="relative min-w-[240px] flex-1">
                 <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#86868B]" />
                 <input
@@ -589,7 +631,7 @@ export function AdminDashboardClient({
             </div>
 
             {rankedMembers.length === 0 ? (
-              <div className="rounded-3xl border border-black/[0.06] bg-white px-6 py-14 text-center dark:border-white/[0.08] dark:bg-[#141417]">
+              <div className="rounded-3xl border border-black/[0.06] bg-white px-6 py-14 text-center dark:border-white/[0.08] dark:bg-[#222224]">
                 <Users className="mx-auto h-10 w-10 text-[#86868B]" />
                 <p className="mt-3 text-sm font-bold text-[#1D1D1F] dark:text-white">
                   Belum ada member terdaftar.
@@ -622,7 +664,7 @@ export function AdminDashboardClient({
                     return (
                       <div
                         key={entry.member.id}
-                        className="flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-black/[0.06] bg-white p-5 shadow-sm transition-all hover:border-sky-500/35 dark:border-white/[0.08] dark:bg-[#141417]"
+                        className="flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-black/[0.06] bg-white p-5 shadow-sm transition-all hover:border-sky-500/35 dark:border-white/[0.08] dark:bg-[#222224]"
                       >
                         <div className="flex min-w-0 flex-1 items-center gap-3.5">
                           <span className="flex h-11 w-14 shrink-0 items-center justify-center rounded-2xl bg-amber-500/15 text-sm font-black text-amber-700 dark:bg-amber-400/20 dark:text-amber-200">
@@ -714,7 +756,7 @@ export function AdminDashboardClient({
               >
                 <div
                   className={cn(
-                    "relative w-full overflow-hidden bg-[#0E1526]",
+                    "relative w-full overflow-hidden bg-[#161616]",
                     isItemStory ? "aspect-[9/16]" : "aspect-[3/4]"
                   )}
                 >
@@ -855,7 +897,7 @@ export function AdminDashboardClient({
             className="mt-6 grid gap-6 lg:grid-cols-12"
           >
             {/* Pricing & WhatsApp */}
-            <div className="space-y-5 rounded-[30px] border border-black/[0.07] bg-white p-6 shadow-apple-card dark:border-white/[0.08] dark:bg-[#141417] sm:p-7 lg:col-span-7 [&_input]:dark:border-white/10 [&_input]:dark:bg-[#1C1C20] [&_input]:dark:text-white [&_label]:dark:text-zinc-200 [&_textarea]:dark:border-white/10 [&_textarea]:dark:bg-[#1C1C20] [&_textarea]:dark:text-white">
+            <div className="space-y-5 rounded-[30px] border border-black/[0.07] bg-white p-6 shadow-apple-card dark:border-white/[0.08] dark:bg-[#222224] sm:p-7 lg:col-span-7 [&_input]:dark:border-white/10 [&_input]:dark:bg-[#1C1C20] [&_input]:dark:text-white [&_label]:dark:text-zinc-200 [&_textarea]:dark:border-white/10 [&_textarea]:dark:bg-[#1C1C20] [&_textarea]:dark:text-white">
               <h3 className="text-lg font-extrabold text-[#1D1D1F] dark:text-white">
                 Harga Paket &amp; Kontak Admin 💸
               </h3>
@@ -1244,7 +1286,7 @@ export function AdminDashboardClient({
             </div>
 
             {/* Dynamic Accent Color Picker */}
-            <div className="space-y-5 rounded-[30px] border border-black/[0.07] bg-white p-6 shadow-apple-card dark:border-white/[0.08] dark:bg-[#141417] sm:p-7 lg:col-span-5">
+            <div className="space-y-5 rounded-[30px] border border-black/[0.07] bg-white p-6 shadow-apple-card dark:border-white/[0.08] dark:bg-[#222224] sm:p-7 lg:col-span-5">
               <div className="flex items-center gap-2">
                 <Palette className="h-5 w-5 text-[#1D1D1F] dark:text-white" />
                 <h3 className="text-lg font-extrabold text-[#1D1D1F] dark:text-white">
@@ -1266,16 +1308,16 @@ export function AdminDashboardClient({
                       key={preset.value}
                       type="button"
                       onClick={() =>
-                        setSettingsForm((s) => ({
-                          ...s,
-                          accent_color: preset.value,
-                        }))
+                        persistQuickThemePatch(
+                          { accent_color: preset.value },
+                          `Warna aksen ${preset.name} diterapkan ke semua halaman!`
+                        )
                       }
                       className={cn(
                         "flex items-center gap-2.5 rounded-2xl border p-3 text-left text-xs font-semibold transition-all",
                         selected
                           ? "border-[#1D1D1F] bg-[#F5F5F7] dark:border-white dark:bg-white/10"
-                          : "border-black/[0.08] bg-white hover:bg-[#FBFBFD] dark:border-white/10 dark:bg-[#1C1C20] dark:hover:bg-white/[0.06]"
+                          : "border-black/[0.08] bg-white hover:bg-[#FBFBFD] dark:border-white/10 dark:bg-[#222224] dark:hover:bg-white/[0.06]"
                       )}
                     >
                       <span
@@ -1295,10 +1337,11 @@ export function AdminDashboardClient({
                   type="color"
                   value={settingsForm.accent_color}
                   onChange={(e) =>
-                    setSettingsForm((s) => ({
-                      ...s,
-                      accent_color: e.target.value,
-                    }))
+                    persistQuickThemePatch(
+                      { accent_color: e.target.value },
+                      "Warna aksen custom diterapkan ke semua halaman!",
+                      350
+                    )
                   }
                   className="h-10 w-12 cursor-pointer rounded-xl border-0 bg-transparent"
                 />
@@ -1312,11 +1355,127 @@ export function AdminDashboardClient({
                 </div>
               </div>
 
+              {/* DARK MODE NEON SHADOW COLOR PICKER */}
+              <div className="border-t border-black/[0.06] pt-5 dark:border-white/10">
+                <div className="flex items-center gap-2">
+                  <Sparkles
+                    className="h-4 w-4"
+                    style={{
+                      color: settingsForm.dark_neon_color || "#A855F7",
+                    }}
+                  />
+                  <h4 className="text-sm font-extrabold text-[#1D1D1F] dark:text-white">
+                    Warna Neon Tema Gelap (Dark Mode)
+                  </h4>
+                </div>
+                <p className="mt-1 text-xs leading-relaxed text-[#6E6E73] dark:text-zinc-400">
+                  Atur warna shadow neon pada Mode Gelap (dasar hitam logo{" "}
+                  <code>#1C1C1C</code> — halus di halaman umum &amp; lebih
+                  menonjol di bagian Showcase).
+                </p>
+
+                {/* Live Mini Preview of Matte #1C1C1C + Neon Glow */}
+                <div
+                  className="relative mt-3 overflow-hidden rounded-2xl border bg-[#1C1C1C] p-3.5 text-white"
+                  style={{
+                    borderColor: `${settingsForm.dark_neon_color || "#A855F7"}55`,
+                    boxShadow: `0 12px 32px -12px ${settingsForm.dark_neon_color || "#A855F7"}66`,
+                  }}
+                >
+                  <div
+                    className="pointer-events-none absolute -right-6 -top-6 h-24 w-24 rounded-full opacity-40 blur-2xl"
+                    style={{
+                      backgroundColor:
+                        settingsForm.dark_neon_color || "#A855F7",
+                    }}
+                  />
+                  <div className="relative flex items-center justify-between gap-2">
+                    <div>
+                      <p className="text-[10px] font-bold uppercase tracking-widest text-zinc-400">
+                        Preview Showcase Gelap
+                      </p>
+                      <p className="mt-0.5 text-xs font-bold text-white">
+                        Hitam Logo #1C1C1C + Neon{" "}
+                        {(settingsForm.dark_neon_color || "#A855F7").toUpperCase()}
+                      </p>
+                    </div>
+                    <span
+                      className="h-7 w-7 shrink-0 rounded-full ring-2 ring-white/25"
+                      style={{
+                        backgroundColor:
+                          settingsForm.dark_neon_color || "#A855F7",
+                        boxShadow: `0 0 18px ${settingsForm.dark_neon_color || "#A855F7"}`,
+                      }}
+                    />
+                  </div>
+                </div>
+
+                <div className="mt-3 grid grid-cols-2 gap-2">
+                  {DARK_NEON_PRESETS.map((preset) => {
+                    const currentNeon = (
+                      settingsForm.dark_neon_color || "#A855F7"
+                    ).toLowerCase();
+                    const selected = currentNeon === preset.value.toLowerCase();
+                    return (
+                      <button
+                        key={preset.value}
+                        type="button"
+                        onClick={() =>
+                          persistQuickThemePatch(
+                            { dark_neon_color: preset.value },
+                            `Warna neon ${preset.name} diterapkan ke semua halaman!`
+                          )
+                        }
+                        className={cn(
+                          "flex items-center gap-2 rounded-2xl border p-2.5 text-left text-xs font-semibold transition-all",
+                          selected
+                            ? "border-[#1D1D1F] bg-[#F5F5F7] dark:border-white dark:bg-white/10"
+                            : "border-black/[0.08] bg-white hover:bg-[#FBFBFD] dark:border-white/10 dark:bg-[#222224] dark:hover:bg-white/[0.06]"
+                        )}
+                      >
+                        <span
+                          className="h-5 w-5 shrink-0 rounded-full"
+                          style={{
+                            backgroundColor: preset.value,
+                            boxShadow: `0 0 10px ${preset.value}88`,
+                          }}
+                        />
+                        <span className="truncate text-[#1D1D1F] dark:text-zinc-100">
+                          {preset.name}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <div className="mt-2.5 flex items-center gap-3 rounded-2xl bg-[#F5F5F7] p-3 dark:bg-white/[0.06]">
+                  <input
+                    type="color"
+                    value={settingsForm.dark_neon_color || "#A855F7"}
+                    onChange={(e) =>
+                      persistQuickThemePatch(
+                        { dark_neon_color: e.target.value },
+                        "Warna neon custom diterapkan ke semua halaman!",
+                        350
+                      )
+                    }
+                    className="h-9 w-11 cursor-pointer rounded-xl border-0 bg-transparent"
+                  />
+                  <div className="flex-1">
+                    <p className="text-xs font-bold text-[#1D1D1F] dark:text-white">
+                      Neon Custom Hex
+                    </p>
+                    <p className="font-mono text-xs text-[#6E6E73] dark:text-zinc-400">
+                      {(settingsForm.dark_neon_color || "#A855F7").toUpperCase()}
+                    </p>
+                  </div>
+                </div>
+              </div>
+
               <button
                 type="submit"
                 disabled={savingSettings}
-                className="flex w-full items-center justify-center gap-2 rounded-full py-4 text-sm font-bold text-white shadow-apple transition-all hover:brightness-110 active:scale-[0.98] disabled:opacity-60"
-                style={{ backgroundColor: settingsForm.accent_color }}
+                className="liquid-glass-btn-primary flex w-full items-center justify-center gap-2 rounded-full py-4 text-sm font-bold text-white transition-all hover:brightness-110 active:scale-[0.98] disabled:opacity-60"
               >
                 {savingSettings && <Loader2 className="h-4 w-4 animate-spin" />}
                 Simpan Semua Pengaturan ✨
@@ -1330,7 +1489,7 @@ export function AdminDashboardClient({
           <div className="mt-6 grid gap-6 lg:grid-cols-12">
             <form
               onSubmit={handleAddTestimonial}
-              className="space-y-4 rounded-[30px] border border-black/[0.07] bg-white p-6 shadow-apple-card dark:border-white/[0.08] dark:bg-[#141417] lg:col-span-5 [&_input]:dark:border-white/10 [&_input]:dark:bg-[#1C1C20] [&_input]:dark:text-white [&_textarea]:dark:border-white/10 [&_textarea]:dark:bg-[#1C1C20] [&_textarea]:dark:text-white"
+              className="space-y-4 rounded-[30px] border border-black/[0.07] bg-white p-6 shadow-apple-card dark:border-white/[0.08] dark:bg-[#222224] lg:col-span-5 [&_input]:dark:border-white/10 [&_input]:dark:bg-[#1C1C20] [&_input]:dark:text-white [&_textarea]:dark:border-white/10 [&_textarea]:dark:bg-[#1C1C20] [&_textarea]:dark:text-white"
             >
               <h3 className="text-lg font-extrabold text-[#1D1D1F] dark:text-white">
                 Tambah Testimoni Client 💖
@@ -1389,7 +1548,7 @@ export function AdminDashboardClient({
               {testimonials.map((t) => (
                 <div
                   key={t.id}
-                  className="flex items-start justify-between gap-4 rounded-3xl border border-black/[0.07] bg-white p-5 shadow-sm dark:border-white/[0.08] dark:bg-[#141417]"
+                  className="flex items-start justify-between gap-4 rounded-3xl border border-black/[0.07] bg-white p-5 shadow-sm dark:border-white/[0.08] dark:bg-[#222224]"
                 >
                   <div>
                     <p className="text-sm font-bold text-[#1D1D1F] dark:text-white">

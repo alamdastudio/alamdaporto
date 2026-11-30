@@ -462,7 +462,7 @@ export function AdminOrdersClient({
   return (
     <div className="min-h-screen bg-transparent pb-20">
       {/* Floating Liquid Glass Admin Top Bar */}
-      <header className="sticky top-0 z-30 border-b border-white/60 bg-white/75 backdrop-blur-2xl dark:border-sky-200/15 dark:bg-[#0B1429]/80">
+      <header className="sticky top-0 z-30 border-b border-white/60 bg-white/75 backdrop-blur-2xl dark:border-white/12 dark:bg-[#181818]/80">
         <div className="mx-auto flex min-h-16 max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-2.5 sm:px-6 lg:px-8">
           <div className="flex items-center gap-3">
             <Link
@@ -527,7 +527,7 @@ export function AdminOrdersClient({
 
       {/* Floating Toast */}
       {toast && (
-        <div className="fixed bottom-5 right-5 z-50 flex items-center gap-2 rounded-2xl bg-[#1D1D1F] px-5 py-3.5 text-sm font-semibold text-white shadow-2xl dark:border dark:border-sky-300/20 dark:bg-[#131D33]">
+        <div className="fixed bottom-5 right-5 z-50 flex items-center gap-2 rounded-2xl bg-[#1D1D1F] px-5 py-3.5 text-sm font-semibold text-white shadow-2xl dark:border dark:border-white/15 dark:bg-[#242426]">
           <Check className="h-4 w-4 text-emerald-400" />
           <span>{toast}</span>
         </div>
@@ -747,7 +747,7 @@ export function AdminOrdersClient({
                     key={entry.member.id}
                     type="button"
                     onClick={() => setInspectMemberId(entry.member.id)}
-                    className="group flex flex-col justify-between rounded-2xl border border-black/[0.06] bg-white/75 p-3.5 text-left transition-all hover:-translate-y-0.5 hover:border-sky-500/40 hover:shadow-md dark:border-white/10 dark:bg-[#0E1629]/80 dark:hover:border-sky-400/40"
+                    className="group flex flex-col justify-between rounded-2xl border border-black/[0.06] bg-white/75 p-3.5 text-left transition-all hover:-translate-y-0.5 hover:border-sky-500/40 hover:shadow-md dark:border-white/10 dark:bg-[#222224]/80 dark:hover:border-sky-400/40"
                   >
                     <div>
                       <div className="flex items-center justify-between gap-2">
@@ -839,7 +839,7 @@ export function AdminOrdersClient({
                   value={memberSearch}
                   onChange={(e) => setMemberSearch(e.target.value)}
                   placeholder="Cari nama member, kode member (DAO-...), email, atau @instagram..."
-                  className="w-full rounded-2xl border border-black/10 bg-white/90 py-2.5 pl-10 pr-4 text-sm text-[#1D1D1F] outline-none focus:border-sky-500/50 dark:border-sky-200/15 dark:bg-[#0E1629] dark:text-white dark:placeholder:text-slate-500"
+                  className="w-full rounded-2xl border border-black/10 bg-white/90 py-2.5 pl-10 pr-4 text-sm text-[#1D1D1F] outline-none focus:border-sky-500/50 dark:border-white/12 dark:bg-[#222224] dark:text-white dark:placeholder:text-slate-500"
                 />
               </div>
             </div>
@@ -1013,7 +1013,7 @@ export function AdminOrdersClient({
                               }))
                             }
                             placeholder="+/- Poin"
-                            className="w-24 rounded-xl border border-black/10 bg-white/90 px-2.5 py-1.5 text-xs font-bold text-[#1D1D1F] outline-none dark:border-sky-200/15 dark:bg-[#0E1629] dark:text-white"
+                            className="w-24 rounded-xl border border-black/10 bg-white/90 px-2.5 py-1.5 text-xs font-bold text-[#1D1D1F] outline-none dark:border-white/12 dark:bg-[#222224] dark:text-white"
                           />
                           <input
                             type="text"
@@ -1025,7 +1025,7 @@ export function AdminOrdersClient({
                               }))
                             }
                             placeholder="Alasan (mis. Bonus Promo / Giveaway)"
-                            className="min-w-[140px] flex-1 rounded-xl border border-black/10 bg-white/90 px-3 py-1.5 text-xs text-[#1D1D1F] outline-none dark:border-sky-200/15 dark:bg-[#0E1629] dark:text-white dark:placeholder:text-slate-500"
+                            className="min-w-[140px] flex-1 rounded-xl border border-black/10 bg-white/90 px-3 py-1.5 text-xs text-[#1D1D1F] outline-none dark:border-white/12 dark:bg-[#222224] dark:text-white dark:placeholder:text-slate-500"
                           />
                           <button
                             type="button"
@@ -1055,7 +1055,7 @@ export function AdminOrdersClient({
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Cari nama klien, @IG, kode order, gunung, kampus, pasangan..."
-                className="w-full rounded-2xl border border-black/10 bg-white/90 py-2.5 pl-10 pr-4 text-sm text-[#1D1D1F] outline-none focus:border-sky-500/50 dark:border-sky-200/15 dark:bg-[#0E1629] dark:text-white dark:placeholder:text-slate-500"
+                className="w-full rounded-2xl border border-black/10 bg-white/90 py-2.5 pl-10 pr-4 text-sm text-[#1D1D1F] outline-none focus:border-sky-500/50 dark:border-white/12 dark:bg-[#222224] dark:text-white dark:placeholder:text-slate-500"
               />
             </div>
 
@@ -1067,7 +1067,7 @@ export function AdminOrdersClient({
                     e.target.value as "Semua" | PortfolioCategory
                   )
                 }
-                className="w-full rounded-2xl border border-black/10 bg-white/90 px-3.5 py-2.5 text-sm font-semibold text-[#1D1D1F] outline-none dark:border-sky-200/15 dark:bg-[#0E1629] dark:text-white"
+                className="w-full rounded-2xl border border-black/10 bg-white/90 px-3.5 py-2.5 text-sm font-semibold text-[#1D1D1F] outline-none dark:border-white/12 dark:bg-[#222224] dark:text-white"
               >
                 <option value="Semua">Semua Kategori Momen</option>
                 {PORTFOLIO_CATEGORY_OPTIONS.map((c) => (
@@ -1084,7 +1084,7 @@ export function AdminOrdersClient({
                 onChange={(e) =>
                   setStatusFilter(e.target.value as "semua" | OrderStatus)
                 }
-                className="w-full rounded-2xl border border-black/10 bg-white/90 px-3.5 py-2.5 text-sm font-semibold text-[#1D1D1F] outline-none dark:border-sky-200/15 dark:bg-[#0E1629] dark:text-white"
+                className="w-full rounded-2xl border border-black/10 bg-white/90 px-3.5 py-2.5 text-sm font-semibold text-[#1D1D1F] outline-none dark:border-white/12 dark:bg-[#222224] dark:text-white"
               >
                 <option value="semua">Semua Status</option>
                 {ORDER_STATUS_OPTIONS.map((s) => (
@@ -1103,7 +1103,7 @@ export function AdminOrdersClient({
                   "flex w-full items-center justify-center gap-1.5 rounded-2xl border py-2.5 text-xs font-bold transition-all",
                   onlyFastTrack
                     ? "border-amber-400 bg-amber-500 text-white shadow-sm"
-                    : "border-black/10 bg-white/90 text-[#1D1D1F] hover:bg-amber-50 dark:border-sky-200/15 dark:bg-[#0E1629] dark:text-amber-300"
+                    : "border-black/10 bg-white/90 text-[#1D1D1F] hover:bg-amber-50 dark:border-white/12 dark:bg-[#222224] dark:text-amber-300"
                 )}
               >
                 <Zap className="h-3.5 w-3.5" />
@@ -1226,7 +1226,7 @@ export function AdminOrdersClient({
                               e.target.value as OrderStatus
                             )
                           }
-                          className="rounded-full border border-black/10 bg-white px-3.5 py-1.5 text-xs font-bold text-[#1D1D1F] outline-none dark:border-sky-200/20 dark:bg-[#0E1629] dark:text-white"
+                          className="rounded-full border border-black/10 bg-white px-3.5 py-1.5 text-xs font-bold text-[#1D1D1F] outline-none dark:border-sky-200/20 dark:bg-[#222224] dark:text-white"
                         >
                           {ORDER_STATUS_OPTIONS.map((opt) => (
                             <option key={opt.value} value={opt.value}>
@@ -1299,7 +1299,7 @@ export function AdminOrdersClient({
                         <p className="text-[11px] font-bold uppercase tracking-wider text-[#86868B] dark:text-slate-400">
                           Kategori &amp; Detail Momen
                         </p>
-                        <div className="rounded-2xl border border-black/[0.06] bg-white/75 p-3.5 dark:border-sky-200/10 dark:bg-[#0E1629]/80">
+                        <div className="rounded-2xl border border-black/[0.06] bg-white/75 p-3.5 dark:border-sky-200/10 dark:bg-[#222224]/80">
                           <p className="text-sm font-bold text-[#1D1D1F] dark:text-white">
                             {getCategoryEmoji(order.moment_category)}{" "}
                             {order.moment_category}
@@ -1371,7 +1371,7 @@ export function AdminOrdersClient({
                               }))
                             }
                             placeholder="Tambah catatan internal admin (mis. antrean #3, sudah WA)..."
-                            className="flex-1 rounded-xl border border-black/10 bg-white/90 px-3 py-2 text-xs text-[#1D1D1F] outline-none focus:border-sky-500/50 dark:border-sky-200/15 dark:bg-[#0E1629] dark:text-white dark:placeholder:text-slate-500"
+                            className="flex-1 rounded-xl border border-black/10 bg-white/90 px-3 py-2 text-xs text-[#1D1D1F] outline-none focus:border-sky-500/50 dark:border-white/12 dark:bg-[#222224] dark:text-white dark:placeholder:text-slate-500"
                           />
                           <button
                             type="button"

@@ -279,7 +279,7 @@ export function DarkShowcaseCarousel({
       {/* Section Header inside Showcase Stage */}
       <div className="relative z-20 mx-auto mb-10 max-w-6xl px-4 text-center sm:mb-12 sm:px-6">
         <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#6E6E73] dark:text-sky-300/85">
-          Highlighted Showcase · DaoFeed Studio
+          Highlighted Showcase · ALAMDA CREACTIVE STUDIO
         </p>
         <h2 className="mt-2 text-2xl font-bold tracking-tight text-[#1D1D1F] dark:text-white sm:text-3xl">
           Karya Unggulan dalam Sorotan.

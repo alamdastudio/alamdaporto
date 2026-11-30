@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   X,
@@ -14,14 +15,24 @@ import {
   Music2,
   Zap,
   ShieldCheck,
+  Loader2,
+  CheckCircle2,
+  ExternalLink,
+  Sparkles,
+  Gift,
+  Ticket,
+  User,
 } from "lucide-react";
 import { useSiteSettings } from "@/components/providers/SiteThemeProvider";
 import { SelectedOrderPreset } from "@/components/sections/PricingSection";
 import { calculateOrderPrice, OrderServiceType } from "@/lib/pricing";
+import { calculateOrderPoints, WELCOME_BONUS_POINTS } from "@/lib/loyalty";
 import {
+  CATEGORY_FOLLOWUP_FIELDS,
   CUSTOM_CONCEPT_VALUE,
   DESIGN_CONCEPT_OPTIONS,
   getCategoryEmoji,
+  MemberPublic,
   PORTFOLIO_CATEGORY_OPTIONS,
   PortfolioCategory,
 } from "@/types/database";
@@ -30,6 +41,8 @@ import { buildWhatsAppUrl, cn, formatRupiah } from "@/lib/utils";
 interface OrderFormModalProps {
   isOpen: boolean;
   selectedPreset: SelectedOrderPreset;
+  member?: MemberPublic | null;
+  initialVoucherCode?: string;
   onClose: () => void;
 }
 
@@ -38,6 +51,8 @@ const QUICK_SLIDE_PRESETS = [5, 10, 15, 20];
 export function OrderFormModal({
   isOpen,
   selectedPreset,
+  member = null,
+  initialVoucherCode = "",
   onClose,
 }: OrderFormModalProps) {
   const { settings } = useSiteSettings();
@@ -46,7 +61,9 @@ export function OrderFormModal({
   const [tiktokUsername, setTiktokUsername] = useState("");
   const [momentCategory, setMomentCategory] =
     useState<PortfolioCategory>("Pendakian Gunung");
-  const [customMoment, setCustomMoment] = useState("");
+  const [momentDetails, setMomentDetails] = useState<Record<string, string>>(
+    {}
+  );
   const [designConcept, setDesignConcept] = useState<string>(
     DESIGN_CONCEPT_OPTIONS[0].value
   );
@@ -62,9 +79,25 @@ export function OrderFormModal({
     Boolean(selectedPreset.includeAddon)
   );
   const [useFastTrack, setUseFastTrack] = useState<boolean>(false);
+  const [selectedVoucherCode, setSelectedVoucherCode] = useState<string>(
+    initialVoucherCode
+  );
   const [driveLink, setDriveLink] = useState("");
   const [catatan, setCatatan] = useState("");
   const [errorMsg, setErrorMsg] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const [submittedInfo, setSubmittedInfo] = useState<{
+    orderCode: string;
+    waUrl: string;
+    pointsEarned: number;
+  } | null>(null);
+
+  const activeMemberVouchers = (member?.vouchers || []).filter(
+    (v) => v.status === "active"
+  );
+  const selectedVoucher = activeMemberVouchers.find(
+    (v) => v.code === selectedVoucherCode
+  );
 
   useEffect(() => {
     setServiceType(selectedPreset.serviceType);
@@ -73,7 +106,19 @@ export function OrderFormModal({
     if (typeof selectedPreset.includeAddon === "boolean") {
       setIncludeAddon(selectedPreset.includeAddon);
     }
-  }, [selectedPreset, isOpen]);
+    if (isOpen) {
+      setSubmittedInfo(null);
+      setErrorMsg("");
+      setSelectedVoucherCode(initialVoucherCode || "");
+      if (member) {
+        setNama((prev) => prev || member.full_name);
+        setInstagramUsername((prev) => prev || member.instagram_username);
+        if (member.tiktok_username) {
+          setTiktokUsername((prev) => prev || member.tiktok_username || "");
+        }
+      }
+    }
+  }, [selectedPreset, isOpen, member, initialVoucherCode]);
 
   // Lock page scroll & allow Escape key to close while pop-up is open
   useEffect(() => {
@@ -92,6 +137,14 @@ export function OrderFormModal({
     };
   }, [isOpen, onClose]);
 
+  const activeFollowupFields = CATEGORY_FOLLOWUP_FIELDS[momentCategory] || [];
+
+  const handleCategoryChange = (nextCategory: PortfolioCategory) => {
+    setMomentCategory(nextCategory);
+    setMomentDetails({});
+    setErrorMsg("");
+  };
+
   const maxQty = serviceType === "feed" ? 50 : 20;
   const setSyncedQuantity = (val: number) => {
     const next = Math.max(1, Math.min(maxQty, val));
@@ -107,12 +160,20 @@ export function OrderFormModal({
     includeAddon,
     settings
   );
+  const estimatedPoints = calculateOrderPoints(
+    priceCalc.total,
+    includeAddon,
+    useFastTrack,
+    member?.lifetime_points || 0
+  );
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (submitting) return;
+
     if (!nama.trim()) {
       setErrorMsg(
-        "Yuk isi nama lengkap kamu dulu supaya admin Daooo bisa menyapa dengan akrab."
+        "Yuk isi nama lengkap kamu dulu supaya Mindaooo bisa menyapa dengan akrab."
       );
       return;
     }
@@ -122,13 +183,26 @@ export function OrderFormModal({
       );
       return;
     }
+
+    // Validate required dynamic follow-up fields for the selected category
+    for (const field of activeFollowupFields) {
+      if (field.required && !(momentDetails[field.key] || "").trim()) {
+        setErrorMsg(
+          `Mohon lengkapi kolom "${field.label}" untuk kategori ${momentCategory} ya.`
+        );
+        return;
+      }
+    }
+
     if (designConcept === CUSTOM_CONCEPT_VALUE && !customConcept.trim()) {
       setErrorMsg(
         "Yuk tuliskan konsep desain yang kamu inginkan di kolom konsep custom."
       );
       return;
     }
+
     setErrorMsg("");
+    setSubmitting(true);
 
     const formatHandle = (val: string) => {
       const cleaned = val.trim();
@@ -136,31 +210,91 @@ export function OrderFormModal({
       return cleaned.startsWith("@") ? cleaned : `@${cleaned}`;
     };
 
-    const momentEmoji = getCategoryEmoji(momentCategory);
-    const momentDisplay =
-      momentCategory === "Other (Lainnya)" && customMoment.trim()
-        ? `${momentEmoji} Other (${customMoment.trim()})`
-        : `${momentEmoji} ${momentCategory}`;
+    const cleanedMomentDetails: Record<string, string> = {};
+    for (const field of activeFollowupFields) {
+      const val = (momentDetails[field.key] || "").trim();
+      if (val) cleanedMomentDetails[field.key] = val;
+    }
 
+    const momentEmoji = getCategoryEmoji(momentCategory);
     const conceptDisplay =
       designConcept === CUSTOM_CONCEPT_VALUE
         ? `✍️ Custom: ${customConcept.trim()}`
         : designConcept;
 
+    // 1. Save client order into Admin Database (/api/orders)
+    let orderCode = `DF-${Date.now().toString().slice(-6)}`;
+    let savedPointsEarned = member ? estimatedPoints : 0;
+    try {
+      const res = await fetch("/api/orders", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          client_name: nama.trim(),
+          instagram_username: instagramUsername.trim(),
+          tiktok_username: tiktokUsername.trim() || null,
+          moment_category: momentCategory,
+          moment_details: cleanedMomentDetails,
+          design_concept: conceptDisplay,
+          service_type: serviceType,
+          quantity: clampedQty,
+          unit_price: priceCalc.unitPrice,
+          include_addon: includeAddon,
+          addon_price: includeAddon ? priceCalc.addonPrice : 0,
+          use_fast_track: useFastTrack,
+          estimated_total: priceCalc.total,
+          drive_link: driveLink.trim() || null,
+          notes: catatan.trim() || null,
+          voucher_code: selectedVoucher?.code || null,
+        }),
+      });
+      if (res.ok) {
+        const saved = (await res.json()) as {
+          order_code?: string;
+          points_earned?: number;
+        };
+        if (saved.order_code) orderCode = saved.order_code;
+        if (typeof saved.points_earned === "number") {
+          savedPointsEarned = saved.points_earned;
+        }
+      }
+    } catch {
+      // Even if offline, proceed to WhatsApp gracefully
+    }
+
+    // 2. Build complete WhatsApp message including category-specific follow-up details & voucher
     const unitLabel = serviceType === "feed" ? "Slide" : "Story";
     const serviceLabel =
       serviceType === "feed"
         ? `Feed Carousel (${clampedQty} Slide — ${priceCalc.tierLabel})`
         : `Instastory Kekinian (${clampedQty} Story)`;
 
+    const detailLines = Object.entries(cleanedMomentDetails).map(
+      ([k, v]) => `  - ${k}: ${v}`
+    );
+
+    const voucherLine = selectedVoucher
+      ? [
+          `• Voucher Member Dipakai: 🎟️ ${selectedVoucher.code} (${selectedVoucher.title})`,
+        ]
+      : [];
+
+    const memberLine = member
+      ? [
+          `• Status Akun: 👤 Member ALAMDA CREACTIVE STUDIO (${member.member_code} · Estimasi +${savedPointsEarned} Poin)`,
+        ]
+      : [];
+
     const message = [
-      `Halo Admin ${settings.brand_name || "DaoFeed"} (Daooo)! ✨`,
-      `Saya mau order desain premium:`,
+      `Halo Mindaooo (${settings.brand_name || "ALAMDA CREACTIVE STUDIO"})! ✨`,
+      `Saya mau order desain premium (Kode: ${orderCode}):`,
       ``,
       `• Nama Lengkap: ${nama.trim()}`,
       `• Akun Instagram: ${formatHandle(instagramUsername)}`,
       `• Akun TikTok: ${formatHandle(tiktokUsername)}`,
-      `• Kategori Momen / Acara: ${momentDisplay}`,
+      ...memberLine,
+      `• Kategori Momen / Acara: ${momentEmoji} ${momentCategory}`,
+      ...detailLines,
       `• Tema & Konsep Desain: ${conceptDisplay}`,
       `• Layanan: ${serviceLabel}`,
       `• Tarif Satuan: ${formatRupiah(priceCalc.unitPrice)} / ${unitLabel.toLowerCase()}`,
@@ -172,17 +306,25 @@ export function OrderFormModal({
           ? "⚡ Fast Track (Prioritas Pengerjaan Cepat — mohon info biaya prioritasnya)"
           : "Reguler (Menyesuaikan antrean studio)"
       }`,
+      ...voucherLine,
       `• Estimasi Total: ${formatRupiah(priceCalc.total)}${
-        useFastTrack ? " (+ Fast Track sesuai konfirmasi admin)" : ""
-      }`,
+        selectedVoucher ? ` (sebelum potongan voucher ${selectedVoucher.code})` : ""
+      }${useFastTrack ? " (+ Fast Track sesuai konfirmasi admin)" : ""}`,
       `• Link Google Drive Foto: ${driveLink.trim() || "(Menyusul via chat)"}`,
       `• Catatan / Referensi: ${catatan.trim() || "-"}`,
       ``,
       `Saya siap kirim foto untuk mulai proses desain (Tanpa DP — bayar setelah desain disetujui ya!) 🚀`,
     ].join("\n");
 
-    const url = buildWhatsAppUrl(settings.whatsapp_number, message);
-    window.open(url, "_blank", "noopener,noreferrer");
+    const waUrl = buildWhatsAppUrl(settings.whatsapp_number, message);
+    setSubmittedInfo({
+      orderCode,
+      waUrl,
+      pointsEarned: savedPointsEarned,
+    });
+    setSubmitting(false);
+
+    window.open(waUrl, "_blank", "noopener,noreferrer");
   };
 
   return (
@@ -226,8 +368,8 @@ export function OrderFormModal({
                   Form Order &amp; Kalkulator Harga 🚀
                 </h2>
                 <p className="mt-0.5 text-xs text-[#6E6E73] dark:text-slate-400">
-                  Hitung estimasi otomatis &amp; kirim detail order langsung ke
-                  WhatsApp Admin Daooo.
+                  Data otomatis tercatat rapi di sistem studio &amp; langsung
+                  terhubung ke WhatsApp.
                 </p>
               </div>
 
@@ -243,7 +385,88 @@ export function OrderFormModal({
 
             {/* Scrollable Form Body */}
             <div className="flex-1 overflow-y-auto px-5 py-5 sm:px-7 sm:py-6">
-              <form id="daofeed-order-form" onSubmit={handleSubmit} className="space-y-5">
+              {/* Member Loyalty Status OR Optional Guest Reminder */}
+              {member ? (
+                <div className="mb-5 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-sky-500/25 bg-sky-500/10 px-4 py-3 text-xs dark:bg-sky-500/15">
+                  <div className="flex items-center gap-2.5">
+                    <span className="flex h-8 w-8 items-center justify-center rounded-full bg-sky-500 text-white">
+                      <User className="h-4 w-4" />
+                    </span>
+                    <div>
+                      <p className="font-bold text-[#1D1D1F] dark:text-white">
+                        {member.full_name} · Saldo {member.points_balance} Poin
+                      </p>
+                      <p className="text-[11px] text-sky-800 dark:text-sky-200">
+                        Estimasi <strong>+{estimatedPoints} Poin</strong> masuk
+                        otomatis saat order ini selesai!
+                      </p>
+                    </div>
+                  </div>
+                  <Link
+                    href="/member"
+                    onClick={onClose}
+                    className="rounded-full bg-white/80 px-3 py-1 text-[11px] font-bold text-[#1D1D1F] hover:bg-white dark:bg-white/10 dark:text-sky-200"
+                  >
+                    Tukar Poin →
+                  </Link>
+                </div>
+              ) : (
+                <div className="mb-5 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-black/[0.08] bg-white/80 px-4 py-3 text-xs dark:border-sky-200/15 dark:bg-[#0E1629]/80">
+                  <div className="flex items-center gap-2 text-[#424245] dark:text-slate-300">
+                    <Gift className="h-4 w-4 shrink-0 text-sky-500" />
+                    <span>
+                      <strong>Bisa order langsung tanpa daftar!</strong> Atau
+                      daftar Member untuk dapat{" "}
+                      <strong>+{WELCOME_BONUS_POINTS} Poin</strong> &amp;{" "}
+                      <strong>+{estimatedPoints} Poin</strong> dari order ini.
+                    </span>
+                  </div>
+                  <Link
+                    href="/login?tab=register"
+                    onClick={onClose}
+                    className="shrink-0 font-bold hover:underline"
+                    style={{ color: "var(--accent-color)" }}
+                  >
+                    Masuk / Daftar →
+                  </Link>
+                </div>
+              )}
+
+              {submittedInfo && (
+                <div className="mb-5 rounded-3xl border border-emerald-500/30 bg-emerald-50/90 p-4 dark:bg-emerald-500/15">
+                  <div className="flex items-start gap-3">
+                    <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-emerald-600 dark:text-emerald-400" />
+                    <div className="flex-1">
+                      <p className="text-sm font-extrabold text-emerald-950 dark:text-emerald-200">
+                        Order Tercatat! Kode: {submittedInfo.orderCode}
+                      </p>
+                      <p className="mt-0.5 text-xs text-emerald-800 dark:text-emerald-300/90">
+                        Data pesananmu sudah masuk ke sistem ALAMDA CREACTIVE STUDIO
+                        {submittedInfo.pointsEarned > 0
+                          ? ` (+${submittedInfo.pointsEarned} Poin akan masuk otomatis saat order selesai)`
+                          : ""}
+                        . Jika tab WhatsApp belum terbuka otomatis, klik tombol
+                        di bawah ini:
+                      </p>
+                      <a
+                        href={submittedInfo.waUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="mt-2.5 inline-flex items-center gap-1.5 rounded-full bg-emerald-600 px-4 py-2 text-xs font-bold text-white shadow-sm hover:bg-emerald-700"
+                      >
+                        <ExternalLink className="h-3.5 w-3.5" />
+                        Lanjut Chat WhatsApp Mindaooo
+                      </a>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              <form
+                id="daofeed-order-form"
+                onSubmit={handleSubmit}
+                className="space-y-5"
+              >
                 {/* 1. Nama Lengkap */}
                 <div>
                   <label
@@ -308,7 +531,7 @@ export function OrderFormModal({
                   </div>
                 </div>
 
-                {/* 4. Kategori Momen / Acara * */}
+                {/* 4. Kategori Momen / Acara * + Dynamic Follow-Up Fields */}
                 <div>
                   <label
                     htmlFor="modal-order-moment"
@@ -322,7 +545,7 @@ export function OrderFormModal({
                     required
                     value={momentCategory}
                     onChange={(e) =>
-                      setMomentCategory(e.target.value as PortfolioCategory)
+                      handleCategoryChange(e.target.value as PortfolioCategory)
                     }
                     className="w-full rounded-2xl border border-black/10 bg-white px-4 py-3 text-sm font-semibold text-[#1D1D1F] outline-none transition-all focus:border-black/30 dark:border-sky-200/15 dark:bg-[#0E1629] dark:text-white"
                   >
@@ -333,15 +556,59 @@ export function OrderFormModal({
                     ))}
                   </select>
 
-                  {momentCategory === "Other (Lainnya)" && (
-                    <input
-                      type="text"
-                      value={customMoment}
-                      onChange={(e) => setCustomMoment(e.target.value)}
-                      placeholder="Tulis jenis momen / acara kamu (mis. Liburan Keluarga, Katalog Produk)..."
-                      className="mt-2.5 w-full rounded-2xl border border-black/10 bg-white px-4 py-3 text-sm text-[#1D1D1F] outline-none transition-all focus:border-black/30 dark:border-sky-200/15 dark:bg-[#0E1629] dark:text-white dark:placeholder:text-slate-500"
-                    />
-                  )}
+                  {/* Dynamic Category-Specific Detail Fields */}
+                  <motion.div
+                    key={momentCategory}
+                    initial={{ opacity: 0, y: -6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.22 }}
+                    className="mt-3 space-y-3 rounded-2xl border border-sky-500/20 bg-sky-50/60 p-4 dark:border-sky-400/20 dark:bg-sky-500/[0.08]"
+                  >
+                    <div className="flex items-center gap-1.5 text-xs font-bold text-sky-800 dark:text-sky-200">
+                      <Sparkles className="h-3.5 w-3.5" />
+                      <span>
+                        Detail Khusus {getCategoryEmoji(momentCategory)}{" "}
+                        {momentCategory}
+                      </span>
+                    </div>
+
+                    <div className="grid gap-3 sm:grid-cols-2">
+                      {activeFollowupFields.map((field, idx) => {
+                        const isFullWidth =
+                          activeFollowupFields.length === 3 && idx === 2;
+                        return (
+                          <div
+                            key={field.key}
+                            className={cn(isFullWidth && "sm:col-span-2")}
+                          >
+                            <label
+                              htmlFor={`detail-${field.key}`}
+                              className="mb-1 block text-xs font-semibold text-[#1D1D1F] dark:text-slate-200"
+                            >
+                              {field.label}{" "}
+                              {field.required && (
+                                <span className="text-rose-500">*</span>
+                              )}
+                            </label>
+                            <input
+                              id={`detail-${field.key}`}
+                              type="text"
+                              required={Boolean(field.required)}
+                              value={momentDetails[field.key] || ""}
+                              onChange={(e) =>
+                                setMomentDetails((prev) => ({
+                                  ...prev,
+                                  [field.key]: e.target.value,
+                                }))
+                              }
+                              placeholder={field.placeholder}
+                              className="w-full rounded-xl border border-black/10 bg-white px-3.5 py-2.5 text-xs text-[#1D1D1F] outline-none transition-all focus:border-sky-500/50 dark:border-sky-200/15 dark:bg-[#0E1629] dark:text-white dark:placeholder:text-slate-500 sm:text-sm"
+                            />
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </motion.div>
                 </div>
 
                 {/* 5. Tema & Konsep Desain yang Diinginkan * */}
@@ -616,6 +883,34 @@ export function OrderFormModal({
                   </div>
                 </label>
 
+                {/* Optional Member Voucher Picker */}
+                {member && activeMemberVouchers.length > 0 && (
+                  <div className="rounded-2xl border border-emerald-500/25 bg-emerald-500/[0.08] p-4">
+                    <label
+                      htmlFor="modal-order-voucher"
+                      className="mb-1.5 flex items-center gap-1.5 text-xs font-bold text-emerald-800 dark:text-emerald-200"
+                    >
+                      <Ticket className="h-4 w-4" />
+                      Gunakan Voucher Hadiah Poin Kamu (Opsional)
+                    </label>
+                    <select
+                      id="modal-order-voucher"
+                      value={selectedVoucherCode}
+                      onChange={(e) => setSelectedVoucherCode(e.target.value)}
+                      className="w-full rounded-xl border border-emerald-500/25 bg-white px-3.5 py-2.5 text-xs font-semibold text-[#1D1D1F] outline-none dark:bg-[#0E1629] dark:text-white"
+                    >
+                      <option value="">
+                        — Tidak pakai voucher (simpan untuk nanti) —
+                      </option>
+                      {activeMemberVouchers.map((v) => (
+                        <option key={v.code} value={v.code}>
+                          🎟️ {v.code} — {v.title}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                )}
+
                 {/* Google Drive Link */}
                 <div>
                   <label
@@ -695,10 +990,20 @@ export function OrderFormModal({
                 <button
                   type="submit"
                   form="daofeed-order-form"
-                  className="liquid-glass-btn-primary inline-flex w-full shrink-0 items-center justify-center gap-2 rounded-full px-6 py-3.5 text-sm font-bold text-white transition-all hover:scale-[1.01] active:scale-[0.98] sm:w-auto"
+                  disabled={submitting}
+                  className="liquid-glass-btn-primary inline-flex w-full shrink-0 items-center justify-center gap-2 rounded-full px-6 py-3.5 text-sm font-bold text-white transition-all hover:scale-[1.01] active:scale-[0.98] disabled:opacity-60 sm:w-auto"
                 >
-                  <Send className="h-4 w-4" />
-                  Kirim ke WhatsApp ✨
+                  {submitting ? (
+                    <>
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                      Menyimpan Order...
+                    </>
+                  ) : (
+                    <>
+                      <Send className="h-4 w-4" />
+                      Kirim ke WhatsApp ✨
+                    </>
+                  )}
                 </button>
               </div>
             </div>

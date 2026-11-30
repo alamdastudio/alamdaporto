@@ -246,8 +246,8 @@ export function PortfolioGridSection({
             className={cn(
               "mt-8 grid items-start gap-3 sm:gap-5",
               activeFormat === "instastory"
-                ? "grid-cols-2 sm:grid-cols-3 lg:grid-cols-3 lg:gap-7"
-                : "grid-cols-2 lg:grid-cols-3 lg:gap-7"
+                ? "grid-cols-2 md:grid-cols-3 lg:grid-cols-3 lg:gap-7"
+                : "grid-cols-2 md:grid-cols-3 lg:grid-cols-3 lg:gap-7"
             )}
           >
             <AnimatePresence mode="popLayout">

@@ -2,16 +2,17 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { SiteThemeProvider } from "@/components/providers/SiteThemeProvider";
 import { LiquidGlassBackground } from "@/components/ui/LiquidGlassBackground";
+import { DevicePreviewSwitcher } from "@/components/ui/DevicePreviewSwitcher";
+import { SecretAdminGateTrigger } from "@/components/ui/SecretAdminGateTrigger";
 import { fetchSettings } from "@/lib/data";
 
 export const metadata: Metadata = {
   title:
-    "DaoFeed (Daooo | Aesthetic Visuals Studio) — Jasa Desain Feed Carousel & Instastory Estetik",
+    "ALAMDA CREACTIVE STUDIO — Jasa Desain Feed Carousel & Instastory Estetik",
   description:
-    "Turning your moments into aesthetic digital masterpieces. Jasa desain feed Instagram & Instastory kekinian — seamless carousel, editorial typography, moody cinematic, hingga magazine layout oleh Daooo | Aesthetic Visuals Studio (PT Alamda Creactive Studio, Yogyakarta).",
+    "Turning your moments into aesthetic digital masterpieces. Jasa desain feed Instagram & Instastory kekinian — seamless carousel, editorial typography, moody cinematic, hingga magazine layout oleh ALAMDA CREACTIVE STUDIO (PT Alamda Creactive Studio, Yogyakarta).",
   keywords: [
-    "DaoFeed",
-    "Daooo Aesthetic Visuals Studio",
+    "ALAMDA CREACTIVE STUDIO",
     "PT Alamda Creactive Studio",
     "jasa desain feed instagram",
     "jasa desain instastory",
@@ -65,6 +66,8 @@ export default async function RootLayout({
         <SiteThemeProvider initialSettings={initialSettings}>
           <LiquidGlassBackground />
           <div className="relative z-10">{children}</div>
+          <DevicePreviewSwitcher />
+          <SecretAdminGateTrigger />
         </SiteThemeProvider>
       </body>
     </html>

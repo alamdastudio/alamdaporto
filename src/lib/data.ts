@@ -7,11 +7,20 @@ import { readLocalStore } from "@/lib/local-store";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import {
+  ClientOrder,
+  MemberAccount,
+  MemberLeaderboardData,
+  MemberLeaderboardEntry,
+  MemberPublic,
+  MemberShowcasePost,
+  PointTransaction,
   Portfolio,
   PortfolioComment,
   SiteSettings,
   Testimonial,
 } from "@/types/database";
+import { toPublicMember } from "@/lib/member-auth";
+import { getMemberTier } from "@/lib/loyalty";
 
 function normalizeSlides(raw: unknown): string[] {
   if (Array.isArray(raw)) {
@@ -218,4 +227,287 @@ export async function fetchTestimonials(): Promise<Testimonial[]> {
   } catch {
     return DUMMY_TESTIMONIALS;
   }
+}
+
+export async function fetchAllOrdersAdmin(): Promise<ClientOrder[]> {
+  if (!isSupabaseConfigured()) {
+    const store = readLocalStore();
+    return [...store.orders].sort(
+      (a, b) =>
+        new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+    );
+  }
+
+  try {
+    const supabase = await createServerSupabaseClient();
+    if (!supabase) return [];
+
+    const { data, error } = await supabase
+      .from("client_orders")
+      .select("*")
+      .order("created_at", { ascending: false });
+
+    if (error || !data) {
+      return [];
+    }
+
+    return data as ClientOrder[];
+  } catch {
+    return [];
+  }
+}
+
+export async function fetchAllMembersAdmin(): Promise<MemberPublic[]> {
+  if (!isSupabaseConfigured()) {
+    const store = readLocalStore();
+    return [...store.members]
+      .sort(
+        (a, b) =>
+          new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+      )
+      .map(toPublicMember);
+  }
+
+  try {
+    const supabase = await createServerSupabaseClient();
+    if (!supabase) return [];
+    const { data, error } = await supabase
+      .from("members")
+      .select("*")
+      .order("created_at", { ascending: false });
+    if (error || !data) return [];
+    return (data as MemberAccount[]).map(toPublicMember);
+  } catch {
+    return [];
+  }
+}
+
+export async function fetchMemberOrders(
+  memberId: string
+): Promise<ClientOrder[]> {
+  if (!isSupabaseConfigured()) {
+    const store = readLocalStore();
+    return store.orders
+      .filter((o) => o.member_id === memberId)
+      .sort(
+        (a, b) =>
+          new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+      );
+  }
+
+  try {
+    const supabase = await createServerSupabaseClient();
+    if (!supabase) return [];
+    const { data } = await supabase
+      .from("client_orders")
+      .select("*")
+      .eq("member_id", memberId)
+      .order("created_at", { ascending: false });
+    return (data as ClientOrder[]) || [];
+  } catch {
+    return [];
+  }
+}
+
+export async function fetchMemberPointTransactions(
+  memberId: string
+): Promise<PointTransaction[]> {
+  if (!isSupabaseConfigured()) {
+    const store = readLocalStore();
+    return store.pointTransactions
+      .filter((t) => t.member_id === memberId)
+      .sort(
+        (a, b) =>
+          new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+      );
+  }
+
+  try {
+    const supabase = await createServerSupabaseClient();
+    if (!supabase) return [];
+    const { data } = await supabase
+      .from("point_transactions")
+      .select("*")
+      .eq("member_id", memberId)
+      .order("created_at", { ascending: false });
+    return (data as PointTransaction[]) || [];
+  } catch {
+    return [];
+  }
+}
+
+export async function fetchMemberShowcases(
+  memberId?: string
+): Promise<MemberShowcasePost[]> {
+  if (!isSupabaseConfigured()) {
+    const store = readLocalStore();
+    const list = memberId
+      ? store.memberShowcases.filter((s) => s.member_id === memberId)
+      : store.memberShowcases;
+    // Enrich with latest member avatar/name/handle from store.members
+    const memberMap = new Map(store.members.map((m) => [m.id, m]));
+    return [...list]
+      .sort(
+        (a, b) =>
+          new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+      )
+      .map((post) => {
+        const fresh = memberMap.get(post.member_id);
+        return fresh
+          ? {
+              ...post,
+              member_name: fresh.full_name,
+              member_handle: fresh.instagram_username || post.member_handle,
+              member_avatar: fresh.avatar_url ?? post.member_avatar ?? null,
+            }
+          : post;
+      });
+  }
+
+  try {
+    const supabase = await createServerSupabaseClient();
+    if (!supabase) return [];
+    let query = supabase
+      .from("member_showcases")
+      .select("*")
+      .order("created_at", { ascending: false });
+    if (memberId) {
+      query = query.eq("member_id", memberId);
+    }
+    const { data } = await query;
+    return (data as MemberShowcasePost[]) || [];
+  } catch {
+    return [];
+  }
+}
+
+export async function fetchAllPointTransactionsAdmin(): Promise<
+  PointTransaction[]
+> {
+  if (!isSupabaseConfigured()) {
+    const store = readLocalStore();
+    return [...store.pointTransactions].sort(
+      (a, b) =>
+        new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+    );
+  }
+
+  try {
+    const supabase = await createServerSupabaseClient();
+    if (!supabase) return [];
+    const { data } = await supabase
+      .from("point_transactions")
+      .select("*")
+      .order("created_at", { ascending: false });
+    return (data as PointTransaction[]) || [];
+  } catch {
+    return [];
+  }
+}
+
+export async function fetchMemberLeaderboard(
+  currentMemberId?: string
+): Promise<MemberLeaderboardData> {
+  let members: MemberPublic[] = [];
+  let orders: ClientOrder[] = [];
+  let showcases: MemberShowcasePost[] = [];
+
+  if (!isSupabaseConfigured()) {
+    const store = readLocalStore();
+    members = store.members.map(toPublicMember);
+    orders = store.orders;
+    showcases = store.memberShowcases;
+  } else {
+    try {
+      const supabase = await createServerSupabaseClient();
+      if (supabase) {
+        const [{ data: memData }, { data: ordData }, { data: showData }] =
+          await Promise.all([
+            supabase.from("members").select("*"),
+            supabase.from("client_orders").select("member_id, status"),
+            supabase.from("member_showcases").select("id, member_id"),
+          ]);
+        members = ((memData as MemberAccount[]) || []).map(toPublicMember);
+        orders = (ordData as ClientOrder[]) || [];
+        showcases = (showData as MemberShowcasePost[]) || [];
+      }
+    } catch {
+      members = [];
+      orders = [];
+      showcases = [];
+    }
+  }
+
+  // Count total active orders (excluding cancelled) & completed orders per member
+  const orderStats = new Map<string, { total: number; completed: number }>();
+  for (const ord of orders) {
+    if (!ord.member_id || ord.status === "dibatalkan") continue;
+    const prev = orderStats.get(ord.member_id) || { total: 0, completed: 0 };
+    prev.total += 1;
+    if (ord.status === "selesai") {
+      prev.completed += 1;
+    }
+    orderStats.set(ord.member_id, prev);
+  }
+
+  const showcaseCountByMember = new Map<string, number>();
+  for (const s of showcases) {
+    if (!s.member_id) continue;
+    showcaseCountByMember.set(
+      s.member_id,
+      (showcaseCountByMember.get(s.member_id) || 0) + 1
+    );
+  }
+
+  // Rank primarily by frequency of orders ("member tersering"), then completed orders, then lifetime points, then join date
+  const ranked: MemberLeaderboardEntry[] = members
+    .map((m) => {
+      const stats = orderStats.get(m.id) || { total: 0, completed: 0 };
+      const tier = getMemberTier(m.lifetime_points || 0);
+      return {
+        rank: 0,
+        member_id: m.id,
+        member_code: m.member_code,
+        full_name: m.full_name,
+        instagram_username: m.instagram_username,
+        bio: m.bio || null,
+        avatar_url: m.avatar_url || null,
+        total_orders: stats.total,
+        completed_orders: stats.completed,
+        lifetime_points: m.lifetime_points || 0,
+        portfolio_uploads_count: showcaseCountByMember.get(m.id) || 0,
+        tier_id: tier.id,
+        is_current_member: currentMemberId ? m.id === currentMemberId : false,
+        _joinedMs: new Date(m.created_at).getTime() || 0,
+      };
+    })
+    .sort((a, b) => {
+      if (b.total_orders !== a.total_orders) return b.total_orders - a.total_orders;
+      if (b.completed_orders !== a.completed_orders)
+        return b.completed_orders - a.completed_orders;
+      if (b.lifetime_points !== a.lifetime_points)
+        return b.lifetime_points - a.lifetime_points;
+      return a._joinedMs - b._joinedMs;
+    })
+    .map((entry, idx) => {
+      const { _joinedMs: _ignored, ...clean } = entry;
+      void _ignored;
+      return {
+        ...clean,
+        rank: idx + 1,
+      };
+    });
+
+  const currentIdx = currentMemberId
+    ? ranked.findIndex((r) => r.member_id === currentMemberId)
+    : -1;
+  const currentRank = currentIdx >= 0 ? ranked[currentIdx] : null;
+  const nextAbove = currentIdx > 0 ? ranked[currentIdx - 1] : null;
+
+  return {
+    leaderboard: ranked.slice(0, 15),
+    currentRank,
+    nextAbove,
+    totalMembers: ranked.length,
+  };
 }

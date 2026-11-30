@@ -1112,7 +1112,7 @@ export function PortfolioFormModal({
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src="/images/logo/daofeed-avatar.webp"
-                    alt="Logo DaoFeed"
+                    alt="Logo ALAMDA CREACTIVE STUDIO"
                     className="h-7 w-7 rounded-full object-cover ring-1 ring-black/10 dark:ring-white/15"
                   />
                   <div className="flex items-center gap-1 text-xs font-bold text-[#1D1D1F] dark:text-white">

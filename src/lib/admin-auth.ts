@@ -4,12 +4,62 @@ import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 
 const LOCAL_COOKIE_NAME = "daofeed_admin_session";
+const ADMIN_GATE_COOKIE_NAME = "daofeed_admin_gate";
 
 function getLocalAdminCredentials() {
   return {
     email: (process.env.ADMIN_EMAIL || "admin@daofeed.id").trim().toLowerCase(),
     password: process.env.ADMIN_PASSWORD || "daofeed123",
   };
+}
+
+export function getAdminAccessCode(): string {
+  return (process.env.ADMIN_ACCESS_CODE || "ALAMDA2026").trim();
+}
+
+export function verifyAdminAccessCode(input: string): boolean {
+  const expected = getAdminAccessCode().toUpperCase();
+  const actual = (input || "").trim().toUpperCase();
+  if (!expected || actual.length !== expected.length) return false;
+  return crypto.timingSafeEqual(
+    Buffer.from(actual, "utf8"),
+    Buffer.from(expected, "utf8")
+  );
+}
+
+function createGateToken(): string {
+  const sig = crypto
+    .createHmac("sha256", getSigningSecret())
+    .update(`gate:${getAdminAccessCode().toUpperCase()}`)
+    .digest("hex");
+  return sig;
+}
+
+export async function setAdminGateCookie(): Promise<void> {
+  const cookieStore = await cookies();
+  cookieStore.set(ADMIN_GATE_COOKIE_NAME, createGateToken(), {
+    httpOnly: true,
+    sameSite: "lax",
+    path: "/",
+    maxAge: 60 * 30, // 30 minutes
+  });
+}
+
+export async function clearAdminGateCookie(): Promise<void> {
+  const cookieStore = await cookies();
+  cookieStore.delete(ADMIN_GATE_COOKIE_NAME);
+}
+
+export async function hasValidAdminGate(): Promise<boolean> {
+  const cookieStore = await cookies();
+  const token = cookieStore.get(ADMIN_GATE_COOKIE_NAME)?.value;
+  if (!token) return false;
+  const expected = createGateToken();
+  if (token.length !== expected.length) return false;
+  return crypto.timingSafeEqual(
+    Buffer.from(token, "utf8"),
+    Buffer.from(expected, "utf8")
+  );
 }
 
 function getSigningSecret(): string {

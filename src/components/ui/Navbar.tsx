@@ -2,15 +2,17 @@
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
-import { Menu, X } from "lucide-react";
+import { Menu, X, User, Sparkles } from "lucide-react";
 import {
   ThemeModeToggle,
   useSiteSettings,
 } from "@/components/providers/SiteThemeProvider";
+import { MemberPublic } from "@/types/database";
 import { cn } from "@/lib/utils";
 
 const NAV_LINKS = [
   { label: "Portfolio", href: "/#portfolio" },
+  { label: "Member Area", href: "/member-area" },
   { label: "Cara Order", href: "/#cara-order" },
   { label: "Harga", href: "/#harga" },
   { label: "Tentang Kami", href: "/#tentang-kami" },
@@ -19,12 +21,15 @@ const NAV_LINKS = [
 
 export function Navbar({
   isAdmin: _isAdmin = false,
+  member = null,
   onOpenOrder,
 }: {
   isAdmin?: boolean;
+  member?: MemberPublic | null;
   onOpenOrder?: () => void;
 }) {
   void _isAdmin;
+  const firstName = member?.full_name.split(" ")[0] || "";
   const { settings } = useSiteSettings();
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -45,57 +50,93 @@ export function Navbar({
           scrolled ? "scale-[0.995]" : "scale-100"
         )}
       >
-        {/* Official DaoFeed Logo (auto-adapts Light & Dark) */}
+        {/* Official Studio Logo (auto-adapts Light & Dark) */}
         <Link
           href="/"
           className="group flex items-center pl-1 focus:outline-none"
-          aria-label={settings.brand_name || "DaoFeed"}
+          aria-label={settings.brand_name || "ALAMDA CREACTIVE STUDIO"}
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src="/images/logo/daofeed-wordmark-dark.png"
-            alt="daofeed.in — Aesthetic Visuals Studio"
+            alt="ALAMDA CREACTIVE STUDIO"
             className="h-8 w-auto object-contain transition-transform duration-300 group-hover:scale-[1.03] dark:hidden sm:h-9"
           />
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src="/images/logo/daofeed-wordmark-light.png"
-            alt="daofeed.in — Aesthetic Visuals Studio"
+            alt="ALAMDA CREACTIVE STUDIO"
             className="hidden h-8 w-auto object-contain transition-transform duration-300 group-hover:scale-[1.03] dark:block sm:h-9"
           />
         </Link>
 
-        {/* Center Minimalist Apple Liquid Glass Nav Pills */}
-        <nav className="hidden items-center gap-0.5 md:flex" aria-label="Utama">
+        {/* Center Minimalist Apple Liquid Glass Nav Pills (clean spacing on iPad & PC) */}
+        <nav
+          className="hidden items-center gap-0.5 md:flex"
+          aria-label="Utama"
+        >
           {NAV_LINKS.map((item) => (
             <Link
               key={item.href}
               href={item.href}
-              className="rounded-full px-3.5 py-2 text-[13.5px] font-medium text-[#1D1D1F]/80 transition-all duration-200 hover:bg-white/65 hover:text-[#1D1D1F] hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.9)] dark:text-slate-200/85 dark:hover:bg-white/[0.12] dark:hover:text-white dark:hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.2)]"
+              className="whitespace-nowrap rounded-full px-2.5 py-2 text-[12.5px] font-medium text-[#1D1D1F]/80 transition-all duration-200 hover:bg-white/65 hover:text-[#1D1D1F] hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.9)] dark:text-slate-200/85 dark:hover:bg-white/[0.12] dark:hover:text-white dark:hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.2)] lg:px-3.5 lg:text-[13.5px]"
             >
               {item.label}
             </Link>
           ))}
         </nav>
 
-        {/* Right Controls: Liquid Glass Theme Toggle + Tinted Liquid Glass Primary CTA */}
-        <div className="flex items-center gap-2">
-          <div className="hidden sm:block">
+        {/* Right Controls: Liquid Glass Theme Toggle + Member/Login Pill + Order CTA */}
+        <div className="flex items-center gap-1.5 sm:gap-2">
+          <div className="hidden lg:block">
             <ThemeModeToggle compact />
           </div>
+
+          {member ? (
+            <Link
+              href="/member"
+              title="Buka Member Dashboard & Poin"
+              className="liquid-glass-pill hidden items-center gap-1.5 rounded-full py-1 pl-1.5 pr-3 text-xs font-bold text-[#1D1D1F] transition-all hover:scale-[1.02] dark:text-sky-100 sm:inline-flex"
+            >
+              {member.avatar_url ? (
+                /* eslint-disable-next-line @next/next/no-img-element */
+                <img
+                  src={member.avatar_url}
+                  alt={member.full_name}
+                  className="h-6 w-6 rounded-full object-cover ring-1 ring-black/10 dark:ring-white/25"
+                />
+              ) : (
+                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-sky-500/20 text-sky-600 dark:text-sky-300">
+                  <Sparkles className="h-3.5 w-3.5" />
+                </span>
+              )}
+              <span className="max-w-[80px] truncate">{firstName}</span>
+              <span className="rounded-full bg-sky-500/15 px-1.5 py-0.5 text-[10px] font-black text-sky-700 dark:bg-sky-400/25 dark:text-sky-200">
+                {member.points_balance} Poin
+              </span>
+            </Link>
+          ) : (
+            <Link
+              href="/login"
+              className="liquid-glass-pill hidden items-center gap-1.5 rounded-full px-3.5 py-2 text-[12.5px] font-semibold text-[#1D1D1F] transition-all hover:scale-[1.02] dark:text-slate-100 sm:inline-flex"
+            >
+              <User className="h-3.5 w-3.5" />
+              <span>Masuk</span>
+            </Link>
+          )}
 
           {onOpenOrder ? (
             <button
               type="button"
               onClick={onOpenOrder}
-              className="liquid-glass-btn-primary hidden rounded-full px-5 py-2 text-[13px] font-semibold text-white transition-all active:scale-95 sm:inline-flex"
+              className="liquid-glass-btn-primary hidden rounded-full px-4 py-2 text-[12.5px] font-semibold text-white transition-all active:scale-95 sm:inline-flex lg:px-5 lg:text-[13px]"
             >
               Order Sekarang
             </button>
           ) : (
             <Link
               href="/?order=1"
-              className="liquid-glass-btn-primary hidden rounded-full px-5 py-2 text-[13px] font-semibold text-white transition-all active:scale-95 sm:inline-flex"
+              className="liquid-glass-btn-primary hidden rounded-full px-4 py-2 text-[12.5px] font-semibold text-white transition-all active:scale-95 sm:inline-flex lg:px-5 lg:text-[13px]"
             >
               Order Sekarang
             </Link>
@@ -138,7 +179,37 @@ export function Navbar({
               <ThemeModeToggle />
             </div>
 
-            <div className="mt-3">
+            <div className="mt-2 grid grid-cols-2 gap-2">
+              {member ? (
+                <Link
+                  href="/member"
+                  onClick={() => setMobileOpen(false)}
+                  className="liquid-glass-pill flex items-center justify-center gap-1.5 rounded-full py-2.5 text-center text-xs font-bold text-[#1D1D1F] dark:text-sky-100"
+                >
+                  {member.avatar_url ? (
+                    /* eslint-disable-next-line @next/next/no-img-element */
+                    <img
+                      src={member.avatar_url}
+                      alt={member.full_name}
+                      className="h-5 w-5 rounded-full object-cover"
+                    />
+                  ) : (
+                    <Sparkles className="h-3.5 w-3.5 text-sky-500" />
+                  )}
+                  <span className="truncate">{firstName}</span> ·{" "}
+                  {member.points_balance} Poin
+                </Link>
+              ) : (
+                <Link
+                  href="/login"
+                  onClick={() => setMobileOpen(false)}
+                  className="liquid-glass-pill flex items-center justify-center gap-1.5 rounded-full py-3 text-center text-xs font-bold text-[#1D1D1F] dark:text-white"
+                >
+                  <User className="h-3.5 w-3.5" />
+                  Masuk / Daftar
+                </Link>
+              )}
+
               {onOpenOrder ? (
                 <button
                   type="button"
@@ -146,7 +217,7 @@ export function Navbar({
                     setMobileOpen(false);
                     onOpenOrder();
                   }}
-                  className="liquid-glass-btn-primary block w-full rounded-full py-3.5 text-center text-sm font-semibold text-white"
+                  className="liquid-glass-btn-primary block w-full rounded-full py-3 text-center text-xs font-bold text-white"
                 >
                   Order Sekarang
                 </button>
@@ -154,7 +225,7 @@ export function Navbar({
                 <Link
                   href="/?order=1"
                   onClick={() => setMobileOpen(false)}
-                  className="liquid-glass-btn-primary block w-full rounded-full py-3.5 text-center text-sm font-semibold text-white"
+                  className="liquid-glass-btn-primary block w-full rounded-full py-3 text-center text-xs font-bold text-white"
                 >
                   Order Sekarang
                 </Link>

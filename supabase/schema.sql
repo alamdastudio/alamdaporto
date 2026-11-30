@@ -39,6 +39,30 @@ alter table public.portfolios add column if not exists media_type text not null 
 alter table public.portfolios add column if not exists design_concept text default 'Seamless Carousel Aesthetic (Nyambung & Rapi)';
 alter table public.portfolios add column if not exists likes_count integer not null default 0;
 
+-- 2e. Tabel MEMBER_SHOWCASES (Galeri Khusus Member Area — Terpisah dari Portofolio Utama Studio)
+create table if not exists public.member_showcases (
+  id uuid primary key default gen_random_uuid(),
+  member_id text not null,
+  member_name text not null,
+  member_handle text not null default '',
+  member_avatar text,
+  member_code text not null default '',
+  order_code text not null,
+  title text not null,
+  category text not null default 'Pendakian Gunung',
+  media_type text not null default 'feed' check (media_type in ('feed', 'instastory')),
+  caption text not null default '',
+  cover_image text not null,
+  slides jsonb not null default '[]'::jsonb,
+  slide_count integer not null default 1 check (slide_count >= 1),
+  instagram_url text,
+  likes_count integer not null default 0 check (likes_count >= 0),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+create index if not exists idx_member_showcases_created on public.member_showcases (created_at desc);
+create index if not exists idx_member_showcases_member on public.member_showcases (member_id);
+
 -- 2b. Tabel PORTFOLIO_COMMENTS (Fitur Komentar Pengunjung seperti Instagram)
 create table if not exists public.portfolio_comments (
   id uuid primary key default gen_random_uuid(),
@@ -65,6 +89,116 @@ create policy "Publik kirim komentar"
 drop policy if exists "Admin hapus komentar" on public.portfolio_comments;
 create policy "Admin hapus komentar"
   on public.portfolio_comments for delete
+  to authenticated
+  using (true);
+
+-- 2c. Tabel CLIENT_ORDERS (Database Klien & Pesanan — Hanya Admin dapat membaca & mengelola)
+create table if not exists public.client_orders (
+  id uuid primary key default gen_random_uuid(),
+  order_code text unique not null,
+  client_name text not null,
+  instagram_username text not null,
+  tiktok_username text,
+  moment_category text not null,
+  moment_details jsonb not null default '{}'::jsonb,
+  design_concept text not null default '',
+  service_type text not null default 'feed' check (service_type in ('feed', 'instastory')),
+  quantity integer not null default 5 check (quantity >= 1),
+  unit_price integer not null default 15000,
+  include_addon boolean not null default false,
+  addon_price integer not null default 0,
+  use_fast_track boolean not null default false,
+  estimated_total integer not null default 0,
+  drive_link text,
+  notes text,
+  status text not null default 'baru' check (status in (
+    'baru',
+    'diproses',
+    'revisi',
+    'acc_menunggu_bayar',
+    'selesai',
+    'dibatalkan'
+  )),
+  admin_notes text,
+  member_id text,
+  points_earned integer not null default 0,
+  points_awarded boolean not null default false,
+  voucher_code text,
+  voucher_title text,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+alter table public.client_orders add column if not exists member_id text;
+alter table public.client_orders add column if not exists points_earned integer not null default 0;
+alter table public.client_orders add column if not exists points_awarded boolean not null default false;
+alter table public.client_orders add column if not exists voucher_code text;
+alter table public.client_orders add column if not exists voucher_title text;
+
+-- 2d. Tabel MEMBERS & POINT_TRANSACTIONS (DaoFeed Member Club & Sistem Poin Loyalitas)
+create table if not exists public.members (
+  id uuid primary key default gen_random_uuid(),
+  member_code text unique not null,
+  full_name text not null,
+  email text unique not null,
+  instagram_username text not null default '',
+  tiktok_username text,
+  whatsapp_number text,
+  bio text,
+  avatar_url text,
+  auth_provider text not null default 'email' check (auth_provider in ('email', 'google')),
+  google_sub text,
+  password_hash text not null,
+  points_balance integer not null default 20 check (points_balance >= 0),
+  lifetime_points integer not null default 20 check (lifetime_points >= 0),
+  vouchers jsonb not null default '[]'::jsonb,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+alter table public.members add column if not exists bio text;
+alter table public.members add column if not exists avatar_url text;
+alter table public.members add column if not exists auth_provider text not null default 'email';
+alter table public.members add column if not exists google_sub text;
+
+create table if not exists public.point_transactions (
+  id uuid primary key default gen_random_uuid(),
+  member_id uuid not null references public.members(id) on delete cascade,
+  type text not null check (type in ('earn', 'redeem', 'bonus', 'adjust')),
+  points integer not null,
+  description text not null,
+  order_code text,
+  created_at timestamptz not null default now()
+);
+
+create index if not exists idx_point_tx_member on public.point_transactions (member_id, created_at desc);
+
+create index if not exists idx_client_orders_created on public.client_orders (created_at desc);
+create index if not exists idx_client_orders_status on public.client_orders (status);
+
+alter table public.client_orders enable row level security;
+
+drop policy if exists "Publik kirim order klien" on public.client_orders;
+create policy "Publik kirim order klien"
+  on public.client_orders for insert
+  with check (char_length(trim(client_name)) > 0 and char_length(trim(instagram_username)) > 0);
+
+drop policy if exists "Admin baca order klien" on public.client_orders;
+create policy "Admin baca order klien"
+  on public.client_orders for select
+  to authenticated
+  using (true);
+
+drop policy if exists "Admin ubah order klien" on public.client_orders;
+create policy "Admin ubah order klien"
+  on public.client_orders for update
+  to authenticated
+  using (true)
+  with check (true);
+
+drop policy if exists "Admin hapus order klien" on public.client_orders;
+create policy "Admin hapus order klien"
+  on public.client_orders for delete
   to authenticated
   using (true);
 

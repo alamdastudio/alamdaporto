@@ -2,8 +2,8 @@ import { Portfolio, SiteSettings, Testimonial } from "@/types/database";
 
 export const DEFAULT_SETTINGS: SiteSettings = {
   id: 1,
-  brand_name: "DaoFeed",
-  studio_subtitle: "Daooo | Aesthetic Visuals Studio",
+  brand_name: "ALAMDA CREACTIVE STUDIO",
+  studio_subtitle: "ALAMDA CREACTIVE STUDIO",
   tagline:
     "Turning your mountain memories into aesthetic digital masterpieces.",
   accent_color: "#0071E3",
@@ -26,9 +26,9 @@ export const DEFAULT_SETTINGS: SiteSettings = {
   price_instastory: 15000,
   price_addon_footage: 15000,
   profile_image: "/images/daofeed-profile.webp",
-  about_title: "Daooo | Aesthetic Visuals Studio",
+  about_title: "ALAMDA CREACTIVE STUDIO",
   about_description:
-    "Daooo | Aesthetic Visuals Studio adalah studio kreatif yang berfokus pada Jasa Desain Feed & Carousel Premium, khususnya untuk konten pendakian gunung dan petualangan luar ruang. Kami membantu para pendaki, komunitas petualang, dan brand outdoor untuk mendokumentasikan perjalanan mereka ke dalam bentuk visual yang artistik, informatif, dan berkelas.",
+    "ALAMDA CREACTIVE STUDIO adalah studio kreatif yang berfokus pada Jasa Desain Feed & Carousel Premium, khususnya untuk konten pendakian gunung, wisuda, pernikahan, acara, dan petualangan luar ruang. Kami membantu para pendaki, komunitas petualang, dan brand untuk mendokumentasikan perjalanan mereka ke dalam bentuk visual yang artistik, informatif, dan berkelas.",
   vision:
     "Menjadi partner kreatif utama dalam mentransformasi dokumentasi perjalanan gunung menjadi karya seni digital yang inspiratif.",
   mission:

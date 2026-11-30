@@ -47,7 +47,7 @@ export function HeroSection({ featuredPortfolios }: HeroSectionProps) {
             style={{ backgroundColor: "var(--accent-color)" }}
           />
           <span>
-            {settings.studio_subtitle || "Daooo | Aesthetic Visuals Studio"} ·
+            {settings.brand_name || "ALAMDA CREACTIVE STUDIO"} ·
             Custom Feed &amp; Instastory
           </span>
         </motion.div>

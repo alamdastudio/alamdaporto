@@ -19,14 +19,24 @@ import {
   Loader2,
   Sparkles,
   Star,
+  Database,
+  Trophy,
+  Users,
+  Search,
 } from "lucide-react";
 import {
   ACCENT_PRESETS,
+  ClientOrder,
+  MemberPublic,
+  MemberShowcasePost,
+  PointTransaction,
   Portfolio,
   SiteSettings,
   Testimonial,
 } from "@/types/database";
+import { getMemberTier } from "@/lib/loyalty";
 import { PortfolioFormModal } from "@/components/admin/PortfolioFormModal";
+import { AdminClientDashboardModal } from "@/components/admin/AdminClientDashboardModal";
 import {
   ThemeModeToggle,
   useSiteSettings,
@@ -37,16 +47,28 @@ interface AdminDashboardClientProps {
   initialPortfolios: Portfolio[];
   initialSettings: SiteSettings;
   initialTestimonials: Testimonial[];
+  initialOrders?: ClientOrder[];
+  initialMembers?: MemberPublic[];
+  initialPointTransactions?: PointTransaction[];
+  initialMemberShowcases?: MemberShowcasePost[];
+  totalOrdersCount?: number;
+  newOrdersCount?: number;
   adminEmail?: string;
   storageMode?: "supabase" | "local";
 }
 
-type AdminTab = "portfolios" | "settings" | "testimonials";
+type AdminTab = "portfolios" | "clients" | "settings" | "testimonials";
 
 export function AdminDashboardClient({
   initialPortfolios,
   initialSettings,
   initialTestimonials,
+  initialOrders = [],
+  initialMembers = [],
+  initialPointTransactions = [],
+  initialMemberShowcases = [],
+  totalOrdersCount = 0,
+  newOrdersCount = 0,
   adminEmail,
   storageMode = "local",
 }: AdminDashboardClientProps) {
@@ -66,6 +88,40 @@ export function AdminDashboardClient({
   );
   const [savingSettings, setSavingSettings] = useState(false);
   const [toast, setToast] = useState<string>("");
+  const [clientSearch, setClientSearch] = useState("");
+  const [inspectMemberId, setInspectMemberId] = useState<string | null>(null);
+
+  const rankedMembers = React.useMemo(() => {
+    return [...initialMembers]
+      .map((m) => {
+        const memOrders = initialOrders.filter(
+          (o) => o.member_id === m.id && o.status !== "dibatalkan"
+        );
+        const completedCount = memOrders.filter(
+          (o) => o.status === "selesai"
+        ).length;
+        const uploadsCount = initialMemberShowcases.filter(
+          (s) => s.member_id === m.id
+        ).length;
+        return {
+          member: m,
+          totalOrders: memOrders.length,
+          completedOrders: completedCount,
+          uploadsCount,
+        };
+      })
+      .sort((a, b) => {
+        if (b.totalOrders !== a.totalOrders) return b.totalOrders - a.totalOrders;
+        if (b.completedOrders !== a.completedOrders)
+          return b.completedOrders - a.completedOrders;
+        return (b.member.lifetime_points || 0) - (a.member.lifetime_points || 0);
+      })
+      .map((item, idx) => ({ ...item, rank: idx + 1 }));
+  }, [initialMembers, initialOrders, initialMemberShowcases]);
+
+  const inspectedClient = inspectMemberId
+    ? rankedMembers.find((r) => r.member.id === inspectMemberId) || null
+    : null;
 
   // Quick Add Testimonial Form state
   const [newTestiName, setNewTestiName] = useState("");
@@ -214,7 +270,7 @@ export function AdminDashboardClient({
         body: JSON.stringify({
           client_name: newTestiName.trim(),
           client_handle: newTestiHandle.trim() || null,
-          role_or_category: newTestiRole.trim() || "Client DaoFeed",
+          role_or_category: newTestiRole.trim() || "Client ALAMDA CREACTIVE STUDIO",
           content: newTestiContent.trim(),
           chat_reply: newTestiReply.trim() || null,
           rating: 5,
@@ -269,23 +325,33 @@ export function AdminDashboardClient({
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src="/images/logo/daofeed-avatar.webp"
-              alt="Logo DaoFeed"
+              alt="Logo ALAMDA CREACTIVE STUDIO"
               className="h-9 w-9 rounded-xl object-cover shadow-sm ring-1 ring-black/10 dark:ring-white/15"
             />
             <div>
               <h1 className="text-base font-extrabold leading-tight text-[#1D1D1F] dark:text-white">
-                DaoFeed Admin
+                ALAMDA CREACTIVE STUDIO · Admin
               </h1>
               <p className="text-[11px] text-[#86868B] dark:text-zinc-400">
                 {storageMode === "supabase"
-                  ? adminEmail || "Terhubung ke Supabase Cloud"
-                  : `${adminEmail || "Admin"} · Penyimpanan Lokal Aktif`}
+                  ? adminEmail || "Administrator · Supabase Cloud"
+                  : `${adminEmail || "Administrator"} · Penyimpanan Lokal Aktif`}
               </p>
             </div>
           </div>
 
           <div className="flex items-center gap-2">
             <ThemeModeToggle compact />
+            <Link
+              href="/admin/orders"
+              className="liquid-glass-pill inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-bold text-[#1D1D1F] transition-all hover:scale-[1.02] dark:text-sky-200"
+            >
+              <Database className="h-3.5 w-3.5 text-sky-500" />
+              <span className="hidden sm:inline">Database Klien</span>
+              <span className="rounded-full bg-sky-500/15 px-1.5 py-0.5 text-[10px] font-black text-sky-600 dark:bg-sky-400/25 dark:text-sky-200">
+                {totalOrdersCount}
+              </span>
+            </Link>
             <Link
               href="/"
               target="_blank"
@@ -319,7 +385,7 @@ export function AdminDashboardClient({
         <div className="flex flex-col items-start justify-between gap-4 rounded-[30px] border border-black/[0.06] bg-white p-6 shadow-apple-card dark:border-white/[0.08] dark:bg-[#141417] sm:flex-row sm:items-center sm:p-7">
           <div>
             <h2 className="text-2xl font-extrabold tracking-tight text-[#1D1D1F] dark:text-white">
-              Halo Admin! Mau Upload Karya Baru? ✨
+              Dashboard Studio · ALAMDA CREACTIVE STUDIO
             </h2>
             <p className="mt-1 text-sm text-[#6E6E73] dark:text-zinc-400">
               Total <strong className="text-[#1D1D1F] dark:text-white">{portfolios.length}</strong> portfolio (
@@ -329,19 +395,130 @@ export function AdminDashboardClient({
             </p>
           </div>
 
-          <button
-            type="button"
-            onClick={() => {
-              setEditingPortfolio(null);
-              setModalOpen(true);
-            }}
-            className="inline-flex w-full items-center justify-center gap-2 rounded-full px-6 py-3.5 text-sm font-bold text-white shadow-apple transition-all hover:scale-[1.02] hover:brightness-110 active:scale-[0.98] sm:w-auto"
-            style={{ backgroundColor: settingsForm.accent_color }}
-          >
-            <Plus className="h-5 w-5" />
-            Tambah Portfolio Baru
-          </button>
+          <div className="flex w-full flex-col gap-2.5 sm:w-auto sm:flex-row">
+            <Link
+              href="/admin/orders"
+              className="liquid-glass-pill inline-flex w-full items-center justify-center gap-2 rounded-full px-5 py-3.5 text-sm font-bold text-[#1D1D1F] transition-all hover:scale-[1.02] dark:text-white sm:w-auto"
+            >
+              <Database className="h-4 w-4 text-sky-500" />
+              <span>Database Klien ({totalOrdersCount})</span>
+              {newOrdersCount > 0 && (
+                <span className="rounded-full bg-sky-500 px-2 py-0.5 text-[10px] font-black text-white">
+                  {newOrdersCount} Baru
+                </span>
+              )}
+            </Link>
+            <button
+              type="button"
+              onClick={() => {
+                setEditingPortfolio(null);
+                setModalOpen(true);
+              }}
+              className="liquid-glass-btn-primary inline-flex w-full items-center justify-center gap-2 rounded-full px-6 py-3.5 text-sm font-bold text-white transition-all hover:scale-[1.02] active:scale-[0.98] sm:w-auto"
+            >
+              <Plus className="h-5 w-5" />
+              Tambah Portfolio Baru
+            </button>
+          </div>
         </div>
+
+        {/* Top Ranked Clients Spotlight (Nama & Peringkat langsung terlihat di Dashboard Admin) */}
+        {rankedMembers.length > 0 && (
+          <section className="mt-5 rounded-[30px] border border-black/[0.06] bg-white p-5 shadow-apple-card dark:border-white/[0.08] dark:bg-[#141417] sm:p-6">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <div className="inline-flex items-center gap-1.5 rounded-full bg-amber-500/15 px-3 py-1 text-[11px] font-bold text-amber-700 dark:bg-amber-400/20 dark:text-amber-200">
+                  <Trophy className="h-3.5 w-3.5" />
+                  <span>Peringkat Member Tersering ({rankedMembers.length} Member)</span>
+                </div>
+                <h3 className="mt-1.5 text-base font-extrabold text-[#1D1D1F] dark:text-white sm:text-lg">
+                  Dashboard Klien Teratas — Nama, Peringkat &amp; Aktivitas
+                </h3>
+              </div>
+
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setActiveTab("clients")}
+                  className="rounded-full bg-black/[0.05] px-3.5 py-2 text-xs font-bold text-[#1D1D1F] transition-colors hover:bg-black/10 dark:bg-white/10 dark:text-white dark:hover:bg-white/20"
+                >
+                  Lihat Semua Member
+                </button>
+                <Link
+                  href="/admin/orders"
+                  className="rounded-full bg-sky-500/15 px-3.5 py-2 text-xs font-bold text-sky-700 transition-colors hover:bg-sky-500/25 dark:bg-sky-400/20 dark:text-sky-200"
+                >
+                  Kelola Order &amp; Poin →
+                </Link>
+              </div>
+            </div>
+
+            <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+              {rankedMembers.slice(0, 5).map((entry) => {
+                const tier = getMemberTier(entry.member.lifetime_points || 0);
+                const medal =
+                  entry.rank === 1
+                    ? "🥇 #1"
+                    : entry.rank === 2
+                    ? "🥈 #2"
+                    : entry.rank === 3
+                    ? "🥉 #3"
+                    : `#${entry.rank}`;
+                return (
+                  <button
+                    key={entry.member.id}
+                    type="button"
+                    onClick={() => setInspectMemberId(entry.member.id)}
+                    className="group flex flex-col justify-between rounded-2xl border border-black/[0.06] bg-[#FBFBFD] p-3.5 text-left transition-all hover:-translate-y-0.5 hover:border-sky-500/40 hover:shadow-md dark:border-white/10 dark:bg-[#1B1B20] dark:hover:border-sky-400/40"
+                  >
+                    <div>
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="rounded-full bg-amber-500/15 px-2 py-0.5 text-[10px] font-black text-amber-700 dark:bg-amber-400/20 dark:text-amber-200">
+                          {medal}
+                        </span>
+                        <span className="text-[10px] font-bold text-sky-600 dark:text-sky-300">
+                          {entry.totalOrders}x Order
+                        </span>
+                      </div>
+
+                      <div className="mt-2.5 flex items-center gap-2.5">
+                        {entry.member.avatar_url ? (
+                          /* eslint-disable-next-line @next/next/no-img-element */
+                          <img
+                            src={entry.member.avatar_url}
+                            alt={entry.member.full_name}
+                            className="h-9 w-9 shrink-0 rounded-full object-cover ring-1 ring-black/10 dark:ring-white/20"
+                          />
+                        ) : (
+                          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-sky-400 to-indigo-600 text-xs font-black text-white">
+                            {entry.member.full_name.slice(0, 2).toUpperCase()}
+                          </div>
+                        )}
+                        <div className="min-w-0">
+                          <p className="truncate text-xs font-extrabold text-[#1D1D1F] dark:text-white">
+                            {entry.member.full_name}
+                          </p>
+                          <p className="truncate text-[10px] text-[#6E6E73] dark:text-zinc-400">
+                            {entry.member.instagram_username || entry.member.member_code}
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="mt-3 flex items-center justify-between border-t border-black/[0.06] pt-2 text-[10px] font-bold dark:border-white/10">
+                      <span className="text-[#6E6E73] dark:text-zinc-300">
+                        {tier.emoji} {entry.member.points_balance} Poin
+                      </span>
+                      <span className="text-sky-600 group-hover:underline dark:text-sky-300">
+                        Buka →
+                      </span>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </section>
+        )}
 
         {/* Navigation Tabs */}
         <div className="no-scrollbar mt-6 flex items-center gap-2 overflow-x-auto pb-1">
@@ -350,6 +527,11 @@ export function AdminDashboardClient({
               id: "portfolios" as const,
               label: `Semua Portfolio (${portfolios.length})`,
               icon: Layers,
+            },
+            {
+              id: "clients" as const,
+              label: `Dashboard Klien & Peringkat (${rankedMembers.length})`,
+              icon: Users,
             },
             {
               id: "settings" as const,
@@ -382,6 +564,143 @@ export function AdminDashboardClient({
             );
           })}
         </div>
+
+        {/* TAB 2: DASHBOARD KLIEN & PERINGKAT */}
+        {activeTab === "clients" && (
+          <div className="mt-6 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-3xl border border-black/[0.06] bg-white p-4 shadow-sm dark:border-white/[0.08] dark:bg-[#141417]">
+              <div className="relative min-w-[240px] flex-1">
+                <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#86868B]" />
+                <input
+                  type="text"
+                  value={clientSearch}
+                  onChange={(e) => setClientSearch(e.target.value)}
+                  placeholder="Cari nama klien, @instagram, email, atau bio..."
+                  className="w-full rounded-2xl border border-black/10 bg-[#FBFBFD] py-2.5 pl-10 pr-4 text-sm text-[#1D1D1F] outline-none focus:border-sky-500/50 dark:border-white/10 dark:bg-[#1C1C20] dark:text-white"
+                />
+              </div>
+              <Link
+                href="/admin/orders"
+                className="liquid-glass-btn-primary inline-flex items-center gap-1.5 rounded-full px-5 py-2.5 text-xs font-bold text-white"
+              >
+                <Database className="h-3.5 w-3.5" />
+                Buka Portal Order &amp; Adjust Poin
+              </Link>
+            </div>
+
+            {rankedMembers.length === 0 ? (
+              <div className="rounded-3xl border border-black/[0.06] bg-white px-6 py-14 text-center dark:border-white/[0.08] dark:bg-[#141417]">
+                <Users className="mx-auto h-10 w-10 text-[#86868B]" />
+                <p className="mt-3 text-sm font-bold text-[#1D1D1F] dark:text-white">
+                  Belum ada member terdaftar.
+                </p>
+              </div>
+            ) : (
+              <div className="space-y-3">
+                {rankedMembers
+                  .filter((r) => {
+                    const q = clientSearch.trim().toLowerCase();
+                    if (!q) return true;
+                    return (
+                      r.member.full_name.toLowerCase().includes(q) ||
+                      r.member.email.toLowerCase().includes(q) ||
+                      r.member.instagram_username.toLowerCase().includes(q) ||
+                      r.member.member_code.toLowerCase().includes(q) ||
+                      (r.member.bio || "").toLowerCase().includes(q)
+                    );
+                  })
+                  .map((entry) => {
+                    const tier = getMemberTier(entry.member.lifetime_points || 0);
+                    const medal =
+                      entry.rank === 1
+                        ? "🥇 #1"
+                        : entry.rank === 2
+                        ? "🥈 #2"
+                        : entry.rank === 3
+                        ? "🥉 #3"
+                        : `#${entry.rank}`;
+                    return (
+                      <div
+                        key={entry.member.id}
+                        className="flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-black/[0.06] bg-white p-5 shadow-sm transition-all hover:border-sky-500/35 dark:border-white/[0.08] dark:bg-[#141417]"
+                      >
+                        <div className="flex min-w-0 flex-1 items-center gap-3.5">
+                          <span className="flex h-11 w-14 shrink-0 items-center justify-center rounded-2xl bg-amber-500/15 text-sm font-black text-amber-700 dark:bg-amber-400/20 dark:text-amber-200">
+                            {medal}
+                          </span>
+                          {entry.member.avatar_url ? (
+                            /* eslint-disable-next-line @next/next/no-img-element */
+                            <img
+                              src={entry.member.avatar_url}
+                              alt={entry.member.full_name}
+                              className="h-12 w-12 shrink-0 rounded-full object-cover ring-1 ring-black/10 dark:ring-white/20"
+                            />
+                          ) : (
+                            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-sky-400 to-indigo-600 text-sm font-black text-white">
+                              {entry.member.full_name.slice(0, 2).toUpperCase()}
+                            </div>
+                          )}
+                          <div className="min-w-0 flex-1">
+                            <div className="flex flex-wrap items-center gap-1.5">
+                              <h4 className="truncate text-base font-extrabold text-[#1D1D1F] dark:text-white">
+                                {entry.member.full_name}
+                              </h4>
+                              <span className="rounded-full bg-indigo-500/15 px-2.5 py-0.5 text-[10px] font-bold text-indigo-700 dark:text-indigo-200">
+                                {tier.emoji} {tier.name}
+                              </span>
+                              <span className="rounded-full bg-black/[0.05] px-2 py-0.5 font-mono text-[10px] font-bold text-[#6E6E73] dark:bg-white/10 dark:text-zinc-300">
+                                {entry.member.member_code}
+                              </span>
+                            </div>
+                            <p className="mt-0.5 truncate text-xs text-[#6E6E73] dark:text-zinc-400">
+                              {entry.member.instagram_username} ·{" "}
+                              {entry.member.email}
+                              {entry.member.bio ? ` · "${entry.member.bio}"` : ""}
+                            </p>
+                          </div>
+                        </div>
+
+                        <div className="flex flex-wrap items-center gap-2.5">
+                          <div className="rounded-2xl bg-[#F5F5F7] px-3 py-1.5 text-center dark:bg-white/[0.06]">
+                            <p className="text-sm font-black text-[#1D1D1F] dark:text-white">
+                              {entry.totalOrders}x
+                            </p>
+                            <p className="text-[10px] text-[#6E6E73] dark:text-zinc-400">
+                              Order
+                            </p>
+                          </div>
+                          <div className="rounded-2xl bg-sky-500/15 px-3 py-1.5 text-center">
+                            <p className="text-sm font-black text-sky-700 dark:text-sky-200">
+                              {entry.member.points_balance}
+                            </p>
+                            <p className="text-[10px] text-sky-700/80 dark:text-sky-300">
+                              Poin
+                            </p>
+                          </div>
+                          <div className="rounded-2xl bg-emerald-500/15 px-3 py-1.5 text-center">
+                            <p className="text-sm font-black text-emerald-700 dark:text-emerald-300">
+                              {entry.uploadsCount}
+                            </p>
+                            <p className="text-[10px] text-emerald-700/80 dark:text-emerald-300">
+                              Karya
+                            </p>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => setInspectMemberId(entry.member.id)}
+                            className="liquid-glass-btn-primary inline-flex items-center gap-1.5 rounded-full px-4 py-2.5 text-xs font-bold text-white"
+                          >
+                            <Eye className="h-3.5 w-3.5" />
+                            Lihat Dashboard Klien
+                          </button>
+                        </div>
+                      </div>
+                    );
+                  })}
+              </div>
+            )}
+          </div>
+        )}
 
         {/* TAB 1: PORTFOLIO LIST */}
         {activeTab === "portfolios" && (
@@ -934,7 +1253,7 @@ export function AdminDashboardClient({
               </div>
               <p className="text-xs leading-relaxed text-[#6E6E73] dark:text-zinc-400">
                 Ubah warna aksen tombol, badge, indikator slide, dan highlight
-                seluruh website DaoFeed kapan saja.
+                seluruh website ALAMDA CREACTIVE STUDIO kapan saja.
               </p>
 
               <div className="grid grid-cols-2 gap-2.5">
@@ -1084,7 +1403,7 @@ export function AdminDashboardClient({
                     </p>
                     {t.chat_reply && (
                       <p className="mt-1.5 text-xs text-emerald-700 dark:text-emerald-400">
-                        Balasan DaoFeed: {t.chat_reply}
+                        Balasan Studio: {t.chat_reply}
                       </p>
                     )}
                   </div>
@@ -1114,6 +1433,35 @@ export function AdminDashboardClient({
           onSaved={handlePortfolioSaved}
         />
       )}
+
+      {/* Admin Client Dashboard Inspector Modal */}
+      <AdminClientDashboardModal
+        member={inspectedClient?.member || null}
+        rank={inspectedClient?.rank || 1}
+        totalMembers={rankedMembers.length}
+        orders={
+          inspectedClient
+            ? initialOrders.filter(
+                (o) => o.member_id === inspectedClient.member.id
+              )
+            : []
+        }
+        showcases={
+          inspectedClient
+            ? initialMemberShowcases.filter(
+                (s) => s.member_id === inspectedClient.member.id
+              )
+            : []
+        }
+        transactions={
+          inspectedClient
+            ? initialPointTransactions.filter(
+                (t) => t.member_id === inspectedClient.member.id
+              )
+            : []
+        }
+        onClose={() => setInspectMemberId(null)}
+      />
     </div>
   );
 }

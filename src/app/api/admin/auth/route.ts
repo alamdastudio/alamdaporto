@@ -1,8 +1,11 @@
 import { NextResponse } from "next/server";
 import {
+  clearAdminGateCookie,
   getAdminSession,
+  hasValidAdminGate,
   loginLocalAdmin,
   logoutLocalAdmin,
+  verifyAdminAccessCode,
 } from "@/lib/admin-auth";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
@@ -14,9 +17,24 @@ export async function GET() {
 
 export async function POST(req: Request) {
   try {
-    const body = (await req.json()) as { email?: string; password?: string };
+    const body = (await req.json()) as {
+      email?: string;
+      password?: string;
+      accessCode?: string;
+    };
     const email = (body.email || "").trim();
     const password = body.password || "";
+
+    const gateUnlocked =
+      (await hasValidAdminGate()) ||
+      Boolean(body.accessCode && verifyAdminAccessCode(body.accessCode));
+
+    if (!gateUnlocked) {
+      return NextResponse.json(
+        { error: "Kode akses khusus diperlukan untuk masuk sebagai Administrator." },
+        { status: 403 }
+      );
+    }
 
     if (!email || !password) {
       return NextResponse.json(
@@ -43,7 +61,7 @@ export async function POST(req: Request) {
         return NextResponse.json(
           {
             error:
-              "Email atau password salah. Pastikan akun admin sudah terdaftar di Supabase Auth.",
+              "Email atau password salah. Pastikan akun administrator sudah terdaftar di Supabase Auth.",
           },
           { status: 401 }
         );
@@ -81,5 +99,6 @@ export async function DELETE() {
   } else {
     await logoutLocalAdmin();
   }
+  await clearAdminGateCookie();
   return NextResponse.json({ ok: true });
 }

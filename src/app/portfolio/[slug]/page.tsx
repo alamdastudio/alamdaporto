@@ -20,11 +20,11 @@ export async function generateMetadata({
   const portfolio = await fetchPortfolioBySlugOrId(slug);
   if (!portfolio) {
     return {
-      title: "Portfolio — DaoFeed",
+      title: "Portfolio — ALAMDA CREACTIVE STUDIO",
     };
   }
   return {
-    title: `${portfolio.title} — DaoFeed Seamless Carousel`,
+    title: `${portfolio.title} — ALAMDA CREACTIVE STUDIO`,
     description: portfolio.caption.slice(0, 155),
   };
 }

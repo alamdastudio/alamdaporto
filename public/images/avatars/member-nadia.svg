@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#EC4899"/>
+      <stop offset="55%" stop-color="#8B5CF6"/>
+      <stop offset="100%" stop-color="#312E81"/>
+    </linearGradient>
+  </defs>
+  <rect width="256" height="256" fill="url(#bg)"/>
+  <circle cx="64" cy="64" r="56" fill="rgba(255,255,255,0.14)"/>
+  <circle cx="206" cy="204" r="64" fill="rgba(255,255,255,0.12)"/>
+  <text x="128" y="148" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,Inter,sans-serif" font-size="84" font-weight="800" fill="#FFFFFF" letter-spacing="-2">NK</text>
+</svg>

@@ -150,7 +150,7 @@ export function PricingSection({
         {/* Section Heading */}
         <div className="mx-auto max-w-3xl text-center">
           <div className="liquid-glass-pill inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-xs font-bold text-[#1D1D1F] dark:text-sky-200">
-            <span>✨ PRICELIST RESMI DAOOO</span>
+            <span>✨ PRICELIST RESMI ALAMDA CREACTIVE STUDIO</span>
           </div>
           <h2 className="mt-4 text-3xl font-extrabold tracking-tight text-[#1D1D1F] dark:text-white sm:text-5xl sm:leading-[1.08]">
             Jasa Desain Feed &amp; Story Instagram Premium.

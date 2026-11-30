@@ -6,7 +6,11 @@ import {
   DUMMY_TESTIMONIALS,
 } from "@/data/dummy-data";
 import {
+  ClientOrder,
+  MemberAccount,
+  MemberShowcasePost,
   normalizePortfolioCategory,
+  PointTransaction,
   Portfolio,
   PortfolioComment,
   SiteSettings,
@@ -18,6 +22,10 @@ export interface LocalStoreData {
   settings: SiteSettings;
   testimonials: Testimonial[];
   comments: PortfolioComment[];
+  orders: ClientOrder[];
+  members: MemberAccount[];
+  pointTransactions: PointTransaction[];
+  memberShowcases: MemberShowcasePost[];
 }
 
 const DATA_DIR = path.join(process.cwd(), "data");
@@ -35,6 +43,10 @@ function defaultStore(): LocalStoreData {
     settings: { ...DEFAULT_SETTINGS },
     testimonials: [...DUMMY_TESTIMONIALS],
     comments: [],
+    orders: [],
+    members: [],
+    pointTransactions: [],
+    memberShowcases: [],
   };
 }
 
@@ -93,6 +105,14 @@ export function readLocalStore(): LocalStoreData {
         ? parsed.testimonials
         : [...DUMMY_TESTIMONIALS],
       comments,
+      orders: Array.isArray(parsed.orders) ? parsed.orders : [],
+      members: Array.isArray(parsed.members) ? parsed.members : [],
+      pointTransactions: Array.isArray(parsed.pointTransactions)
+        ? parsed.pointTransactions
+        : [],
+      memberShowcases: Array.isArray(parsed.memberShowcases)
+        ? parsed.memberShowcases
+        : [],
     };
   } catch {
     const fallback = defaultStore();

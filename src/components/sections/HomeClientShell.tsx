@@ -3,7 +3,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Check } from "lucide-react";
-import { Portfolio, Testimonial } from "@/types/database";
+import { MemberPublic, Portfolio, Testimonial } from "@/types/database";
 import { Navbar } from "@/components/ui/Navbar";
 import { Footer } from "@/components/ui/Footer";
 import { HeroSection } from "@/components/sections/HeroSection";
@@ -22,12 +22,14 @@ interface HomeClientShellProps {
   initialPortfolios: Portfolio[];
   initialTestimonials: Testimonial[];
   initialIsAdmin?: boolean;
+  initialMember?: MemberPublic | null;
 }
 
 export function HomeClientShell({
   initialPortfolios,
   initialTestimonials,
   initialIsAdmin = false,
+  initialMember = null,
 }: HomeClientShellProps) {
   const router = useRouter();
   const [portfolios, setPortfolios] = useState<Portfolio[]>(initialPortfolios);
@@ -132,6 +134,7 @@ export function HomeClientShell({
     <div className="min-h-screen bg-transparent">
       <Navbar
         isAdmin={isAdmin}
+        member={initialMember}
         onOpenOrder={() => handleOpenOrderModal()}
       />
       <main>
@@ -151,6 +154,7 @@ export function HomeClientShell({
         />
         <HowToOrderSection
           selectedPreset={selectedOrderPreset}
+          member={initialMember}
           onOpenOrderModal={() => handleOpenOrderModal()}
         />
         <PricingSection
@@ -166,6 +170,7 @@ export function HomeClientShell({
       <OrderFormModal
         isOpen={orderModalOpen}
         selectedPreset={selectedOrderPreset}
+        member={initialMember}
         onClose={() => setOrderModalOpen(false)}
       />
 

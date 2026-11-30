@@ -50,6 +50,362 @@ export interface PortfolioComment {
   created_at: string;
 }
 
+export type OrderStatus =
+  | "baru"
+  | "diproses"
+  | "revisi"
+  | "acc_menunggu_bayar"
+  | "selesai"
+  | "dibatalkan";
+
+export interface OrderStatusMeta {
+  value: OrderStatus;
+  label: string;
+  shortLabel: string;
+  badgeClass: string;
+}
+
+export const ORDER_STATUS_OPTIONS: OrderStatusMeta[] = [
+  {
+    value: "baru",
+    label: "Order Baru",
+    shortLabel: "Baru",
+    badgeClass:
+      "bg-sky-500/15 text-sky-700 ring-1 ring-sky-500/25 dark:bg-sky-400/20 dark:text-sky-300",
+  },
+  {
+    value: "diproses",
+    label: "Sedang Dikerjakan",
+    shortLabel: "Diproses",
+    badgeClass:
+      "bg-indigo-500/15 text-indigo-700 ring-1 ring-indigo-500/25 dark:bg-indigo-400/20 dark:text-indigo-300",
+  },
+  {
+    value: "revisi",
+    label: "Proses Revisi",
+    shortLabel: "Revisi",
+    badgeClass:
+      "bg-amber-500/15 text-amber-700 ring-1 ring-amber-500/25 dark:bg-amber-400/20 dark:text-amber-300",
+  },
+  {
+    value: "acc_menunggu_bayar",
+    label: "ACC · Menunggu Pembayaran",
+    shortLabel: "Menunggu Bayar",
+    badgeClass:
+      "bg-purple-500/15 text-purple-700 ring-1 ring-purple-500/25 dark:bg-purple-400/20 dark:text-purple-300",
+  },
+  {
+    value: "selesai",
+    label: "Selesai & Lunas",
+    shortLabel: "Selesai",
+    badgeClass:
+      "bg-emerald-500/15 text-emerald-700 ring-1 ring-emerald-500/25 dark:bg-emerald-400/20 dark:text-emerald-300",
+  },
+  {
+    value: "dibatalkan",
+    label: "Dibatalkan",
+    shortLabel: "Batal",
+    badgeClass:
+      "bg-rose-500/15 text-rose-700 ring-1 ring-rose-500/25 dark:bg-rose-400/20 dark:text-rose-300",
+  },
+];
+
+export interface ClientOrder {
+  id: string;
+  order_code: string;
+  client_name: string;
+  instagram_username: string;
+  tiktok_username?: string | null;
+  moment_category: PortfolioCategory;
+  moment_details: Record<string, string>;
+  design_concept: string;
+  service_type: "feed" | "instastory";
+  quantity: number;
+  unit_price: number;
+  include_addon: boolean;
+  addon_price: number;
+  use_fast_track: boolean;
+  estimated_total: number;
+  drive_link?: string | null;
+  notes?: string | null;
+  status: OrderStatus;
+  admin_notes?: string | null;
+  member_id?: string | null;
+  points_earned?: number;
+  points_awarded?: boolean;
+  voucher_code?: string | null;
+  voucher_title?: string | null;
+  created_at: string;
+  updated_at?: string;
+}
+
+export type MemberTierId = "explorer" | "summit" | "peak_vip";
+
+export interface MemberVoucher {
+  code: string;
+  reward_id: string;
+  title: string;
+  description: string;
+  points_cost: number;
+  status: "active" | "used";
+  created_at: string;
+  used_at?: string | null;
+  used_order_code?: string | null;
+}
+
+export interface MemberAccount {
+  id: string;
+  member_code: string;
+  full_name: string;
+  email: string;
+  instagram_username: string;
+  tiktok_username?: string | null;
+  whatsapp_number?: string | null;
+  bio?: string | null;
+  avatar_url?: string | null;
+  auth_provider?: "email" | "google";
+  google_sub?: string | null;
+  password_hash: string;
+  points_balance: number;
+  lifetime_points: number;
+  vouchers: MemberVoucher[];
+  created_at: string;
+  updated_at?: string;
+}
+
+export type MemberPublic = Omit<MemberAccount, "password_hash">;
+
+export interface MemberLeaderboardEntry {
+  rank: number;
+  member_id: string;
+  member_code: string;
+  full_name: string;
+  instagram_username: string;
+  bio: string | null;
+  avatar_url: string | null;
+  total_orders: number;
+  completed_orders: number;
+  lifetime_points: number;
+  portfolio_uploads_count?: number;
+  tier_id: MemberTierId;
+  is_current_member?: boolean;
+}
+
+export interface MemberLeaderboardData {
+  leaderboard: MemberLeaderboardEntry[];
+  currentRank: MemberLeaderboardEntry | null;
+  nextAbove: MemberLeaderboardEntry | null;
+  totalMembers: number;
+}
+
+export interface PointTransaction {
+  id: string;
+  member_id: string;
+  type: "earn" | "redeem" | "bonus" | "adjust";
+  points: number; // positive for earn/bonus, negative for redeem
+  description: string;
+  order_code?: string | null;
+  created_at: string;
+}
+
+export interface RewardOption {
+  id: string;
+  title: string;
+  shortTitle: string;
+  description: string;
+  pointsCost: number;
+  valueLabel: string;
+  emoji: string;
+  badge?: string;
+}
+
+export const REWARD_CATALOG: RewardOption[] = [
+  {
+    id: "free-addon",
+    title: "Gratis Add-On Footage Color Grading",
+    shortTitle: "Gratis Add-On Grading",
+    description:
+      "Dapatkan semua file foto mentah yang sudah di-color grading secara gratis (Flat Fee untuk 1 order).",
+    pointsCost: 50,
+    valueLabel: "Senilai Rp 15.000",
+    emoji: "🎞️",
+  },
+  {
+    id: "free-story",
+    title: "Gratis 1 Desain Instastory Kekinian",
+    shortTitle: "Gratis 1 Instastory",
+    description:
+      "Tukar poinmu untuk 1 frame desain Instastory premium 9:16 siap upload tanpa biaya.",
+    pointsCost: 75,
+    valueLabel: "Senilai Rp 15.000",
+    emoji: "📱",
+  },
+  {
+    id: "discount-25k",
+    title: "Voucher Potongan Harga Rp 25.000",
+    shortTitle: "Diskon Rp 25.000",
+    description:
+      "Potongan langsung Rp 25.000 untuk pemesanan Feed Carousel atau Instastory paket apa saja.",
+    pointsCost: 100,
+    valueLabel: "Hemat Rp 25.000",
+    emoji: "🎟️",
+    badge: "Favorit",
+  },
+  {
+    id: "free-3-slides",
+    title: "Gratis 3 Slide Desain Feed Carousel",
+    shortTitle: "Gratis 3 Slide Feed",
+    description:
+      "Klaim 3 slide desain Feed Carousel custom dari nol gratis (bisa dipakai sendiri atau dipotong dari paket lebih besar).",
+    pointsCost: 150,
+    valueLabel: "Senilai Rp 45.000",
+    emoji: "✨",
+  },
+  {
+    id: "free-5-slides",
+    title: "Gratis 1 Paket Feed 5 Slide Lengkap",
+    shortTitle: "Gratis Paket 5 Slide",
+    description:
+      "Hadiah spesial member setia! Desain Feed Carousel 5 slide lengkap termasuk color grading, cleanup & revisi tanpa batas.",
+    pointsCost: 250,
+    valueLabel: "Senilai Rp 75.000",
+    emoji: "🏆",
+    badge: "Best Value",
+  },
+];
+
+export interface CategoryDetailField {
+  key: string;
+  label: string;
+  placeholder: string;
+  required?: boolean;
+}
+
+export const CATEGORY_FOLLOWUP_FIELDS: Record<
+  PortfolioCategory,
+  CategoryDetailField[]
+> = {
+  "Pendakian Gunung": [
+    {
+      key: "Nama Gunung",
+      label: "Gunung Apa?",
+      placeholder: "Contoh: MT. Merbabu / MT. Rinjani / MT. Slamet",
+      required: true,
+    },
+    {
+      key: "Via Jalur Pendakian",
+      label: "Via Jalur Mana?",
+      placeholder: "Contoh: Via Selo / Via Suwanting / Via Bambangan",
+      required: true,
+    },
+    {
+      key: "Tanggal / Elevasi",
+      label: "Tanggal Pendakian / Elevasi (Opsional)",
+      placeholder: "Contoh: 24–25 Nov 2026 · 3.142 MDPL",
+    },
+  ],
+  "Wedding / Pre-wedding": [
+    {
+      key: "Nama Pasangan",
+      label: "Wedding / Pre-wedding Siapa?",
+      placeholder: "Contoh: Rizki & Dania",
+      required: true,
+    },
+    {
+      key: "Jenis Momen",
+      label: "Jenis Momen",
+      placeholder: "Contoh: Pre-wedding / Lamaran / Akad & Resepsi",
+      required: true,
+    },
+    {
+      key: "Tanggal / Lokasi Acara",
+      label: "Tanggal & Lokasi Acara (Opsional)",
+      placeholder: "Contoh: Yogyakarta, 15 Des 2026",
+    },
+  ],
+  "Graduation / Wisuda": [
+    {
+      key: "Nama Kampus",
+      label: "Graduation di Kampus Mana?",
+      placeholder: "Contoh: Universitas Ahmad Dahlan / UGM / UII",
+      required: true,
+    },
+    {
+      key: "Jurusan / Fakultas",
+      label: "Jurusan / Fakultas & Gelar",
+      placeholder: "Contoh: Pendidikan Dokter / Informatika (S.Kom)",
+      required: true,
+    },
+    {
+      key: "Nama Wisudawan",
+      label: "Nama Wisudawan di Desain (Opsional)",
+      placeholder: "Contoh: Ellyta Putri, S.Pd (kosongkan jika sama)",
+    },
+  ],
+  "Canyoning / Outdoor": [
+    {
+      key: "Lokasi / Destinasi",
+      label: "Lokasi / Nama Destinasi Outdoor",
+      placeholder: "Contoh: Kali Kebo / Curug Cikaso / Goa Jomblang",
+      required: true,
+    },
+    {
+      key: "Jenis Aktivitas",
+      label: "Jenis Aktivitas Outdoor",
+      placeholder: "Contoh: Canyoning / Rafting / Trekking / Camping",
+      required: true,
+    },
+  ],
+  "Event / Acara": [
+    {
+      key: "Nama Event / Acara",
+      label: "Nama Event / Acara",
+      placeholder: "Contoh: CERMAS PK FK UAD / Gathering XBI Kendal",
+      required: true,
+    },
+    {
+      key: "Penyelenggara & Lokasi",
+      label: "Penyelenggara / Lokasi & Tanggal",
+      placeholder: "Contoh: BEM FK UAD · Yogyakarta, Nov 2026",
+      required: true,
+    },
+  ],
+  "Other (Lainnya)": [
+    {
+      key: "Jenis Momen / Kebutuhan",
+      label: "Jenis Momen / Kebutuhan Desain",
+      placeholder: "Contoh: Katalog Merchandise, Liburan Keluarga, Personal Brand",
+      required: true,
+    },
+    {
+      key: "Judul / Detail Tambahan",
+      label: "Judul / Nama Brand / Detail Utama",
+      placeholder: "Contoh: Official Merchandise XBI Kendal",
+    },
+  ],
+};
+
+export interface MemberShowcasePost {
+  id: string;
+  member_id: string;
+  member_name: string;
+  member_handle: string;
+  member_avatar?: string | null;
+  member_code: string;
+  order_code: string;
+  title: string;
+  category: PortfolioCategory;
+  media_type: PortfolioMediaType;
+  caption: string;
+  cover_image: string;
+  slides: string[];
+  slide_count: number;
+  instagram_url?: string | null;
+  likes_count: number;
+  created_at: string;
+  updated_at?: string;
+}
+
 export interface Portfolio {
   id: string;
   title: string;

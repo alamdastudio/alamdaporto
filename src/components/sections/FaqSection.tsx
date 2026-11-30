@@ -62,7 +62,7 @@ export function FaqSection() {
 
   const waAskUrl = buildWhatsAppUrl(
     settings.whatsapp_number,
-    `Halo Admin ${settings.brand_name || "DaoFeed"} (Daooo)! Saya mau tanya-tanya dulu sebelum order desain ✨`
+    `Halo Mindaooo (${settings.brand_name || "ALAMDA CREACTIVE STUDIO"})! Saya mau tanya-tanya dulu sebelum order desain ✨`
   );
 
   return (
@@ -148,7 +148,7 @@ export function FaqSection() {
             </h3>
             <p className="mt-1 text-xs text-[#6E6E73] dark:text-slate-300 sm:text-sm">
               Konsultasi gratis dulu soal konsep, jumlah slide, atau kebutuhan
-              khususmu langsung dengan admin Daooo.
+              khususmu langsung dengan Mindaooo.
             </p>
           </div>
           <a
@@ -158,7 +158,7 @@ export function FaqSection() {
             className="liquid-glass-btn-primary inline-flex shrink-0 items-center gap-2 rounded-full px-5 py-3 text-xs font-bold text-white transition-all hover:scale-[1.02] active:scale-95 sm:text-sm"
           >
             <MessageCircle className="h-4 w-4" />
-            Tanya Admin di WhatsApp
+            Tanya Mindaooo di WhatsApp
           </a>
         </div>
       </div>

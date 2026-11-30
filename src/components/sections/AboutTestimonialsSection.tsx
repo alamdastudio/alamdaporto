@@ -110,7 +110,7 @@ export function AboutTestimonialsSection({
 
   const waCustomUrl = buildWhatsAppUrl(
     settings.whatsapp_number,
-    `Halo ${settings.studio_subtitle || "Daooo | Aesthetic Visuals Studio"}! Saya ingin konsultasi pemesanan kustom / kerjasama bisnis ✨`
+    `Halo Mindaooo (${settings.brand_name || "ALAMDA CREACTIVE STUDIO"})! Saya ingin konsultasi pemesanan kustom / kerjasama bisnis ✨`
   );
 
   const displayPhone =
@@ -133,21 +133,20 @@ export function AboutTestimonialsSection({
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src="/images/logo/daofeed-wordmark-dark.png"
-                  alt={`Logo ${settings.studio_subtitle || "Daooo | Aesthetic Visuals Studio"}`}
+                  alt="Logo ALAMDA CREACTIVE STUDIO"
                   className="h-auto w-[80%] max-w-[270px] object-contain dark:hidden"
                 />
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src="/images/logo/daofeed-wordmark-light.png"
-                  alt={`Logo ${settings.studio_subtitle || "Daooo | Aesthetic Visuals Studio"}`}
+                  alt="Logo ALAMDA CREACTIVE STUDIO"
                   className="hidden h-auto w-[80%] max-w-[270px] object-contain dark:block"
                 />
               </div>
               <div className="mt-3 flex items-center justify-between gap-2 px-2 pb-1">
                 <div>
                   <p className="text-sm font-bold text-[#1D1D1F] dark:text-white">
-                    {settings.studio_subtitle ||
-                      "Daooo | Aesthetic Visuals Studio"}
+                    {settings.brand_name || "ALAMDA CREACTIVE STUDIO"}
                   </p>
                   <p className="text-xs text-[#86868B] dark:text-zinc-400">
                     {settings.company_name || "PT Alamda Creactive Studio"} ·
@@ -169,7 +168,7 @@ export function AboutTestimonialsSection({
             </div>
 
             <h2 className="mt-4 text-3xl font-extrabold tracking-tight text-[#1D1D1F] dark:text-white sm:text-4xl lg:text-[42px] lg:leading-[1.12]">
-              {settings.about_title || "Daooo | Aesthetic Visuals Studio"}
+              {settings.about_title || "ALAMDA CREACTIVE STUDIO"}
             </h2>
 
             <blockquote className="liquid-glass-card mt-4 rounded-2xl border-l-4 border-l-[var(--accent-color)] px-4 py-3 text-sm font-semibold italic text-[#1D1D1F] dark:text-slate-100 sm:text-base">
@@ -466,7 +465,7 @@ export function AboutTestimonialsSection({
                         <p className="text-[11px] text-[#86868B] dark:text-zinc-400">
                           {t.client_handle ||
                             t.role_or_category ||
-                            "Client DaoFeed"}
+                            "Client ALAMDA CREACTIVE STUDIO"}
                         </p>
                       </div>
                     </div>
@@ -500,7 +499,7 @@ export function AboutTestimonialsSection({
                         <div className="ml-auto max-w-[88%] rounded-2xl rounded-tr-md bg-[#E7F8ED] px-3.5 py-2.5 text-xs leading-relaxed text-[#14532D] shadow-sm dark:bg-emerald-950/80 dark:text-emerald-200">
                           <p>{t.chat_reply}</p>
                           <div className="mt-1 flex items-center justify-end gap-1 text-[10px] text-emerald-700/70 dark:text-emerald-300/70">
-                            <span>DaoFeed</span>
+                            <span>Mindaooo</span>
                             <CheckCheck className="h-3 w-3 text-sky-500" />
                           </div>
                         </div>

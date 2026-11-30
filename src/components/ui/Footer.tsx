@@ -1,43 +1,62 @@
 "use client";
 
-import React from "react";
+import React, { useRef } from "react";
 import Link from "next/link";
 import {
   Instagram,
   MessageCircle,
   Music2,
-  Lock,
   Globe,
   Mail,
   MapPin,
 } from "lucide-react";
 import { useSiteSettings } from "@/components/providers/SiteThemeProvider";
+import { OPEN_ADMIN_GATE_EVENT } from "@/components/ui/SecretAdminGateTrigger";
 import { buildWhatsAppUrl } from "@/lib/utils";
 
 export function Footer() {
   const { settings } = useSiteSettings();
+  const tapCountRef = useRef(0);
+  const tapTimerRef = useRef<number | null>(null);
+
   const waUrl = buildWhatsAppUrl(
     settings.whatsapp_number,
-    `Halo ${settings.brand_name || "DaoFeed"} (${settings.studio_subtitle || "Daooo | Aesthetic Visuals Studio"})! Saya ingin tanya-tanya soal jasa desain feed & Instastory ✨`
+    `Halo Mindaooo (${settings.brand_name || "ALAMDA CREACTIVE STUDIO"})! Saya ingin tanya-tanya soal jasa desain feed & Instastory ✨`
   );
+
+  // Discreet 5-tap trigger on copyright text (zero visible Admin link on public web!)
+  const handleSecretCopyrightTap = () => {
+    tapCountRef.current += 1;
+    if (tapTimerRef.current) {
+      window.clearTimeout(tapTimerRef.current);
+    }
+    if (tapCountRef.current >= 5) {
+      tapCountRef.current = 0;
+      window.dispatchEvent(new Event(OPEN_ADMIN_GATE_EVENT));
+      return;
+    }
+    tapTimerRef.current = window.setTimeout(() => {
+      tapCountRef.current = 0;
+    }, 1800);
+  };
 
   return (
     <footer className="border-t border-white/75 bg-white/55 backdrop-blur-2xl dark:border-sky-300/15 dark:bg-[#0B1429]/65">
       <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
         <div className="flex flex-col items-start justify-between gap-8 lg:flex-row lg:items-start">
-          {/* Brand & Official Studio Identity */}
+          {/* Brand & Official Studio Logo */}
           <div className="max-w-md space-y-3">
             <Link href="/" className="inline-flex items-center">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src="/images/logo/daofeed-wordmark-dark.png"
-                alt={`${settings.brand_name || "DaoFeed"} — Aesthetic Visuals Studio`}
+                alt="Logo ALAMDA CREACTIVE STUDIO"
                 className="h-12 w-auto object-contain dark:hidden"
               />
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src="/images/logo/daofeed-wordmark-light.png"
-                alt={`${settings.brand_name || "DaoFeed"} — Aesthetic Visuals Studio`}
+                alt="Logo ALAMDA CREACTIVE STUDIO"
                 className="hidden h-12 w-auto object-contain dark:block"
               />
             </Link>
@@ -108,23 +127,32 @@ export function Footer() {
               className="inline-flex items-center gap-2 rounded-full border border-emerald-500/20 bg-emerald-50 px-4 py-2.5 text-sm font-semibold text-emerald-700 shadow-sm transition-all hover:-translate-y-0.5 hover:bg-emerald-100 dark:bg-emerald-500/15 dark:text-emerald-300 dark:hover:bg-emerald-500/25"
             >
               <MessageCircle className="h-4 w-4" />
-              WhatsApp
+              Chat Mindaooo
             </a>
           </div>
         </div>
 
         <div className="mt-10 flex flex-col items-start justify-between gap-4 border-t border-black/[0.06] pt-6 text-xs text-[#86868B] dark:border-white/[0.08] dark:text-zinc-400 sm:flex-row sm:items-center">
-          <p>
-            © {new Date().getFullYear()} {settings.brand_name || "DaoFeed"} ·{" "}
+          <p
+            onClick={handleSecretCopyrightTap}
+            className="select-none"
+          >
+            © {new Date().getFullYear()} ALAMDA CREACTIVE STUDIO ·{" "}
             {settings.company_name || "PT Alamda Creactive Studio"}. Seluruh hak
             cipta dilindungi.
           </p>
-          <div className="flex items-center gap-4">
+          <div className="flex flex-wrap items-center gap-4">
             <Link
               href="/#portfolio"
               className="hover:text-[#1D1D1F] dark:hover:text-white"
             >
               Portfolio
+            </Link>
+            <Link
+              href="/member-area"
+              className="hover:text-[#1D1D1F] dark:hover:text-white"
+            >
+              Member Area
             </Link>
             <Link
               href="/#cara-order"
@@ -145,11 +173,10 @@ export function Footer() {
               Q&amp;A
             </Link>
             <Link
-              href="/admin"
-              className="inline-flex items-center gap-1 hover:text-[#1D1D1F] dark:hover:text-white"
+              href="/member"
+              className="hover:text-[#1D1D1F] dark:hover:text-white"
             >
-              <Lock className="h-3 w-3" />
-              Admin
+              Member
             </Link>
           </div>
         </div>

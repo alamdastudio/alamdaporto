@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import Link from "next/link";
 import { motion } from "framer-motion";
 import {
   ShieldCheck,
@@ -11,15 +12,19 @@ import {
   ArrowRight,
   Calculator,
   Zap,
+  Gift,
 } from "lucide-react";
 import { MotionSection } from "@/components/ui/MotionSection";
 import { useSiteSettings } from "@/components/providers/SiteThemeProvider";
 import { SelectedOrderPreset } from "@/components/sections/PricingSection";
 import { calculateOrderPrice } from "@/lib/pricing";
+import { WELCOME_BONUS_POINTS } from "@/lib/loyalty";
+import { MemberPublic } from "@/types/database";
 import { formatRupiah } from "@/lib/utils";
 
 interface HowToOrderSectionProps {
   selectedPreset: SelectedOrderPreset;
+  member?: MemberPublic | null;
   onOpenOrderModal: () => void;
 }
 
@@ -46,6 +51,7 @@ const STEPS = [
 
 export function HowToOrderSection({
   selectedPreset,
+  member = null,
   onOpenOrderModal,
 }: HowToOrderSectionProps) {
   const { settings } = useSiteSettings();
@@ -220,6 +226,68 @@ export function HowToOrderSection({
                 Masih bingung pilih konsep? Lihat referensi di Portfolio →
               </a>
             </div>
+          </div>
+        </div>
+
+        {/* ALAMDA CREACTIVE STUDIO Member Club & Member Area Strip */}
+        <div className="liquid-glass-card mt-6 flex flex-col items-start justify-between gap-5 rounded-[30px] p-6 sm:flex-row sm:items-center sm:px-8">
+          <div className="flex items-start gap-4">
+            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-sky-500/15 text-sky-600 dark:bg-sky-400/20 dark:text-sky-300">
+              <Gift className="h-6 w-6" />
+            </span>
+            <div>
+              <p className="text-[11px] font-bold uppercase tracking-widest text-sky-600 dark:text-sky-300">
+                ALAMDA CREACTIVE STUDIO · Member Club &amp; Member Area 🎁
+              </p>
+              <h4 className="mt-1 text-base font-extrabold text-[#1D1D1F] dark:text-white sm:text-lg">
+                {member
+                  ? `Halo ${member.full_name}! Saldo kamu saat ini ${member.points_balance} Poin.`
+                  : `Order Tanpa Daftar Tetap Bisa — atau Daftar Member & Klaim +${WELCOME_BONUS_POINTS} Poin!`}
+              </h4>
+              <p className="mt-1 text-xs leading-relaxed text-[#6E6E73] dark:text-slate-300">
+                Setiap order selesai &amp; upload karya di{" "}
+                <strong>Member Area</strong> otomatis menambah poin. Kumpulkan
+                50–250 poin untuk tukar{" "}
+                <strong>
+                  Gratis Add-On Grading, Gratis Instastory, Diskon Rp 25.000,
+                  hingga Gratis Paket 5 Slide Feed!
+                </strong>
+              </p>
+            </div>
+          </div>
+
+          <div className="flex w-full shrink-0 flex-wrap items-center gap-2 sm:w-auto">
+            {member ? (
+              <>
+                <Link
+                  href="/member-area"
+                  className="liquid-glass-pill inline-flex flex-1 items-center justify-center gap-1.5 rounded-full px-4 py-3 text-xs font-bold text-[#1D1D1F] dark:text-sky-200 sm:flex-none"
+                >
+                  Member Area ✨
+                </Link>
+                <Link
+                  href="/member"
+                  className="liquid-glass-btn-primary inline-flex flex-1 items-center justify-center gap-1.5 rounded-full px-5 py-3 text-xs font-bold text-white sm:flex-none"
+                >
+                  Buka Kartu Member &amp; Poin →
+                </Link>
+              </>
+            ) : (
+              <>
+                <Link
+                  href="/login?tab=register"
+                  className="liquid-glass-btn-primary inline-flex flex-1 items-center justify-center gap-1.5 rounded-full px-5 py-3 text-xs font-bold text-white sm:flex-none"
+                >
+                  Daftar Member (+{WELCOME_BONUS_POINTS} Poin) ✨
+                </Link>
+                <Link
+                  href="/member-area"
+                  className="liquid-glass-pill inline-flex items-center justify-center rounded-full px-4 py-3 text-xs font-bold text-[#1D1D1F] dark:text-white"
+                >
+                  Member Area
+                </Link>
+              </>
+            )}
           </div>
         </div>
       </div>

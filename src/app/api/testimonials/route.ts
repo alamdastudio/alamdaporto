@@ -17,7 +17,7 @@ export async function POST(req: Request) {
     const payload = {
       client_name: (body.client_name || "").trim(),
       client_handle: body.client_handle?.trim() || null,
-      role_or_category: body.role_or_category?.trim() || "Client DaoFeed",
+      role_or_category: body.role_or_category?.trim() || "Client ALAMDA CREACTIVE STUDIO",
       content: (body.content || "").trim(),
       chat_reply: body.chat_reply?.trim() || null,
       chat_time:

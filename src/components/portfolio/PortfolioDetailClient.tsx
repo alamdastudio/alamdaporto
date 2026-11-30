@@ -369,7 +369,7 @@ export function PortfolioDetailClient({
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src="/images/logo/daofeed-avatar.webp"
-                      alt="Logo DaoFeed"
+                      alt="Logo ALAMDA CREACTIVE STUDIO"
                       className="h-11 w-11 rounded-full object-cover shadow-sm ring-1 ring-black/10 dark:ring-white/15"
                     />
                     <div>

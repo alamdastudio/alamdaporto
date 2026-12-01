@@ -433,7 +433,7 @@ export function AutoPlayShowcaseIntro({
   return (
     <MotionSection className="bg-transparent py-16 sm:py-24">
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-        {/* Section Heading */}
+        {/* Section Pill */}
         <div className="mx-auto max-w-3xl text-center">
           <div className="liquid-glass-pill inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-xs font-bold text-[#1D1D1F] dark:text-zinc-200">
             <span
@@ -442,15 +442,12 @@ export function AutoPlayShowcaseIntro({
             />
             <span>STUDIO LIVE PREVIEW · AUTO-SLIDE CAROUSEL</span>
           </div>
-          <h2 className="mt-4 text-3xl font-extrabold tracking-tight text-[#1D1D1F] dark:text-white sm:text-5xl sm:leading-[1.08]">
-            Lihat Langsung 1 Postingan Bergerak Utuh.
-          </h2>
         </div>
 
         {/* 3 Auto-Playing Instagram Feed Post Mockups (compact 3-column studio reel) */}
         <div
           className={cn(
-            "mx-auto mt-10 grid gap-5 sm:mt-12 lg:gap-6",
+            "mx-auto mt-7 grid gap-5 sm:mt-8 lg:gap-6",
             featuredPosts.length === 1
               ? "max-w-md grid-cols-1"
               : featuredPosts.length === 2

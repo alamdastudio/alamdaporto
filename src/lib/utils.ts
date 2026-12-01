@@ -54,6 +54,15 @@ export function buildWhatsAppUrl(phoneNumber: string, message: string): string {
   return `https://wa.me/${normalized}?text=${encodeURIComponent(message)}`;
 }
 
+/** Ensures pasted links (e.g. drive.google.com/...) always open as valid https:// URLs */
+export function normalizeExternalUrl(raw?: string | null): string | null {
+  if (!raw) return null;
+  const trimmed = raw.trim();
+  if (!trimmed) return null;
+  if (/^https?:\/\//i.test(trimmed)) return trimmed;
+  return `https://${trimmed.replace(/^\/+/, "")}`;
+}
+
 export function hexToRgba(hex: string, alpha: number): string {
   const cleaned = hex.replace("#", "");
   if (cleaned.length !== 6) return `rgba(0, 113, 227, ${alpha})`;

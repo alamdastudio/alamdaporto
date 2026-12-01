@@ -269,8 +269,8 @@
     "brand_name": "ALAMDA CREACTIVE STUDIO",
     "studio_subtitle": "ALAMDA CREACTIVE STUDIO",
     "tagline": "Turning your mountain memories into aesthetic digital masterpieces.",
-    "accent_color": "#4F46E5",
-    "dark_neon_color": "#8B5CF6",
+    "accent_color": "#1D1D1F",
+    "dark_neon_color": "#A855F7",
     "whatsapp_number": "6285855179986",
     "instagram_handle": "@daofeed.in",
     "instagram_url": "https://instagram.com/daofeed.in",
@@ -292,7 +292,7 @@
     "about_description": "ALAMDA CREACTIVE STUDIO adalah studio kreatif yang berfokus pada Jasa Desain Feed & Carousel Premium, khususnya untuk konten pendakian gunung, wisuda, pernikahan, acara, dan petualangan luar ruang. Kami membantu para pendaki, komunitas petualang, dan brand untuk mendokumentasikan perjalanan mereka ke dalam bentuk visual yang artistik, informatif, dan berkelas.",
     "vision": "Menjadi partner kreatif utama dalam mentransformasi dokumentasi perjalanan gunung menjadi karya seni digital yang inspiratif.",
     "mission": "Memberikan solusi desain dengan tipografi modern, layout seamless, dan palet warna alam yang mampu meningkatkan engagement serta estetika profil media sosial klien.",
-    "updated_at": "2026-11-30T12:40:27.944Z"
+    "updated_at": "2026-12-01T11:42:36.295Z"
   },
   "testimonials": [
     {
@@ -370,15 +370,19 @@
       "estimated_total": 155000,
       "drive_link": "https://drive.google.com/drive/folders/sample-raka-prau",
       "notes": "Tone golden sunrise hangat, tipografi editorial bersih.",
-      "status": "diproses",
+      "status": "selesai",
       "admin_notes": "Antrean #1 sedang color grading",
       "member_id": "mem-sample-raka",
       "points_earned": 25,
-      "points_awarded": false,
+      "points_awarded": true,
       "voucher_code": null,
       "voucher_title": null,
       "created_at": "2026-11-28T09:15:00.000Z",
-      "updated_at": "2026-11-28T10:30:00.000Z"
+      "updated_at": "2026-12-01T12:38:42.481Z",
+      "client_whatsapp": "081234560001",
+      "invoice_number": "INV/ACS/202612/9105",
+      "invoice_issued_at": "2026-12-01T12:03:54.214Z",
+      "payment_status": "lunas"
     },
     {
       "id": "ord-sample-raka-4",
@@ -527,7 +531,7 @@
       "estimated_total": 155000,
       "drive_link": "https://drive.google.com/drive/folders/sample-nadia-prewed",
       "notes": "Nuansa film lembut & romantis.",
-      "status": "acc_menunggu_bayar",
+      "status": "revisi",
       "admin_notes": "Desain sudah di-ACC klien, menunggu pelunasan",
       "member_id": "mem-sample-nadia",
       "points_earned": 24,
@@ -535,7 +539,11 @@
       "voucher_code": null,
       "voucher_title": null,
       "created_at": "2026-11-27T11:00:00.000Z",
-      "updated_at": "2026-11-27T18:00:00.000Z"
+      "updated_at": "2026-12-01T12:37:10.345Z",
+      "client_whatsapp": "081234560002",
+      "invoice_number": "INV-2026-204",
+      "invoice_issued_at": "2026-12-01T12:36:42.024Z",
+      "payment_status": "belum_bayar"
     },
     {
       "id": "ord-sample-nadia-3",
@@ -866,8 +874,8 @@
       "auth_provider": "google",
       "google_sub": "sample-google-raka",
       "password_hash": "21e9dbcdcb577a42c271f9dae789ae7f:558156181185844ade22486a219e3e5b8eaef5d7fb4f4a1a44f4b2a7ba8ba6e22f8c844ac5fd9e35024ee3ed5172698b67c40c9b16adcb19b059cd8c1bbf6441",
-      "points_balance": 135,
-      "lifetime_points": 185,
+      "points_balance": 160,
+      "lifetime_points": 210,
       "vouchers": [
         {
           "code": "VCR-FREEAD-RK01",
@@ -882,7 +890,7 @@
         }
       ],
       "created_at": "2026-10-05T08:00:00.000Z",
-      "updated_at": "2026-11-28T10:00:00.000Z"
+      "updated_at": "2026-12-01T12:38:42.481Z"
     },
     {
       "id": "mem-sample-nadia",
@@ -962,6 +970,15 @@
     }
   ],
   "pointTransactions": [
+    {
+      "id": "ptx-1796128722481-ixmj",
+      "member_id": "mem-sample-raka",
+      "type": "earn",
+      "points": 25,
+      "description": "✨ Poin dari order selesai DF-20261128-9105",
+      "order_code": "DF-20261128-9105",
+      "created_at": "2026-12-01T12:38:42.481Z"
+    },
     {
       "id": "ptx-1796037711553-jh3m",
       "member_id": "mem-1796037711516-56nh",

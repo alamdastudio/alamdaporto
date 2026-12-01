@@ -596,3 +596,11 @@ select * from (values
   ('Bima Sakti', '@bimasakti_mt', 'Outdoor Enthusiast', 'Awalnya cuma iseng main game Seamless Puzzle di web, eh menang diskon 10% terus langsung order paket 9 slide Bromo & Sindoro. Worth it parah sih ini! 🥳', 'Hahaha congrats juara puzzle Kak Bima! Ditunggu dokumentasi puncak berikutnya 🏔️🔥', '20:05', 5)
 ) as seed(client_name, client_handle, role_or_category, content, chat_reply, chat_time, rating)
 where not exists (select 1 from public.testimonials limit 1);
+
+-- Timeline & Invoice fields on client_orders
+alter table public.client_orders
+  add column if not exists client_whatsapp text,
+  add column if not exists due_date text,
+  add column if not exists invoice_number text,
+  add column if not exists invoice_issued_at text,
+  add column if not exists payment_status text not null default 'belum_bayar';

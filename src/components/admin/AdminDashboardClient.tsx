@@ -23,6 +23,7 @@ import {
   Trophy,
   Users,
   Search,
+  Clock,
 } from "lucide-react";
 import {
   ACCENT_PRESETS,
@@ -38,6 +39,9 @@ import {
 import { getMemberTier } from "@/lib/loyalty";
 import { PortfolioFormModal } from "@/components/admin/PortfolioFormModal";
 import { AdminClientDashboardModal } from "@/components/admin/AdminClientDashboardModal";
+import { AdminProductionTimeline } from "@/components/admin/AdminProductionTimeline";
+import { AdminInvoiceModal } from "@/components/admin/AdminInvoiceModal";
+import { AdminManualOrderModal } from "@/components/admin/AdminManualOrderModal";
 import {
   ThemeModeToggle,
   useSiteSettings,
@@ -58,7 +62,12 @@ interface AdminDashboardClientProps {
   storageMode?: "supabase" | "local";
 }
 
-type AdminTab = "portfolios" | "clients" | "settings" | "testimonials";
+type AdminTab =
+  | "timeline"
+  | "portfolios"
+  | "clients"
+  | "settings"
+  | "testimonials";
 
 export function AdminDashboardClient({
   initialPortfolios,
@@ -76,8 +85,10 @@ export function AdminDashboardClient({
   const router = useRouter();
   const { setSettings: setGlobalSettings } = useSiteSettings();
 
-  const [activeTab, setActiveTab] = useState<AdminTab>("portfolios");
+  const [activeTab, setActiveTab] = useState<AdminTab>("timeline");
   const [portfolios, setPortfolios] = useState<Portfolio[]>(initialPortfolios);
+  const [orders, setOrders] = useState<ClientOrder[]>(initialOrders);
+  const [members, setMembers] = useState<MemberPublic[]>(initialMembers);
   const [settingsForm, setSettingsForm] =
     useState<SiteSettings>(initialSettings);
   const [testimonials, setTestimonials] =
@@ -87,6 +98,8 @@ export function AdminDashboardClient({
   const [editingPortfolio, setEditingPortfolio] = useState<Portfolio | null>(
     null
   );
+  const [manualOrderOpen, setManualOrderOpen] = useState(false);
+  const [invoiceOrder, setInvoiceOrder] = useState<ClientOrder | null>(null);
   const [savingSettings, setSavingSettings] = useState(false);
   const [toast, setToast] = useState<string>("");
   const [clientSearch, setClientSearch] = useState("");
@@ -94,9 +107,9 @@ export function AdminDashboardClient({
   const colorSaveTimerRef = React.useRef<number | null>(null);
 
   const rankedMembers = React.useMemo(() => {
-    return [...initialMembers]
+    return [...members]
       .map((m) => {
-        const memOrders = initialOrders.filter(
+        const memOrders = orders.filter(
           (o) => o.member_id === m.id && o.status !== "dibatalkan"
         );
         const completedCount = memOrders.filter(
@@ -119,7 +132,7 @@ export function AdminDashboardClient({
         return (b.member.lifetime_points || 0) - (a.member.lifetime_points || 0);
       })
       .map((item, idx) => ({ ...item, rank: idx + 1 }));
-  }, [initialMembers, initialOrders, initialMemberShowcases]);
+  }, [members, orders, initialMemberShowcases]);
 
   const inspectedClient = inspectMemberId
     ? rankedMembers.find((r) => r.member.id === inspectMemberId) || null
@@ -427,7 +440,7 @@ export function AdminDashboardClient({
         <div className="flex flex-col items-start justify-between gap-4 rounded-[30px] border border-black/[0.06] bg-white p-6 shadow-apple-card dark:border-white/[0.08] dark:bg-[#222224] sm:flex-row sm:items-center sm:p-7">
           <div>
             <h2 className="text-2xl font-extrabold tracking-tight text-[#1D1D1F] dark:text-white">
-              Dashboard Studio · ALAMDA CREACTIVE STUDIO
+              Dashboard Studio
             </h2>
             <p className="mt-1 text-sm text-[#6E6E73] dark:text-zinc-400">
               Total <strong className="text-[#1D1D1F] dark:text-white">{portfolios.length}</strong> portfolio (
@@ -438,6 +451,14 @@ export function AdminDashboardClient({
           </div>
 
           <div className="flex w-full flex-col gap-2.5 sm:w-auto sm:flex-row">
+            <button
+              type="button"
+              onClick={() => setManualOrderOpen(true)}
+              className="liquid-glass-pill inline-flex w-full items-center justify-center gap-1.5 rounded-full px-4 py-3.5 text-sm font-bold text-[#1D1D1F] transition-all hover:scale-[1.02] dark:text-white sm:w-auto"
+            >
+              <Plus className="h-4 w-4 text-emerald-500" />
+              <span>Tambah Pesanan</span>
+            </button>
             <Link
               href="/admin/orders"
               className="liquid-glass-pill inline-flex w-full items-center justify-center gap-2 rounded-full px-5 py-3.5 text-sm font-bold text-[#1D1D1F] transition-all hover:scale-[1.02] dark:text-white sm:w-auto"
@@ -566,6 +587,11 @@ export function AdminDashboardClient({
         <div className="no-scrollbar mt-6 flex items-center gap-2 overflow-x-auto pb-1">
           {[
             {
+              id: "timeline" as const,
+              label: `Timeline & Invoice (${orders.filter((o) => o.status !== "selesai" && o.status !== "dibatalkan").length} Aktif)`,
+              icon: Clock,
+            },
+            {
               id: "portfolios" as const,
               label: `Semua Portfolio (${portfolios.length})`,
               icon: Layers,
@@ -606,6 +632,24 @@ export function AdminDashboardClient({
             );
           })}
         </div>
+
+        {/* TAB 1: TIMELINE PENGERJAAN DESAIN & INVOICE */}
+        {activeTab === "timeline" && (
+          <div className="mt-6">
+            <AdminProductionTimeline
+              orders={orders}
+              onOrderUpdated={(updated) => {
+                setOrders((prev) =>
+                  prev.map((o) => (o.id === updated.id ? updated : o))
+                );
+                showToast(`Progres pesanan ${updated.order_code} diperbarui.`);
+                router.refresh();
+              }}
+              onOpenInvoice={(order) => setInvoiceOrder(order)}
+              onOpenAddOrder={() => setManualOrderOpen(true)}
+            />
+          </div>
+        )}
 
         {/* TAB 2: DASHBOARD KLIEN & PERINGKAT */}
         {activeTab === "clients" && (
@@ -1600,9 +1644,7 @@ export function AdminDashboardClient({
         totalMembers={rankedMembers.length}
         orders={
           inspectedClient
-            ? initialOrders.filter(
-                (o) => o.member_id === inspectedClient.member.id
-              )
+            ? orders.filter((o) => o.member_id === inspectedClient.member.id)
             : []
         }
         showcases={
@@ -1620,6 +1662,61 @@ export function AdminDashboardClient({
             : []
         }
         onClose={() => setInspectMemberId(null)}
+      />
+
+      {/* Admin Manual Order Modal */}
+      <AdminManualOrderModal
+        isOpen={manualOrderOpen}
+        settings={settingsForm}
+        members={members}
+        onClose={() => setManualOrderOpen(false)}
+        onCreated={(created) => {
+          setOrders((prev) => [created, ...prev]);
+          if (
+            created.member_id &&
+            created.points_awarded &&
+            (created.points_earned || 0) > 0
+          ) {
+            const pts = created.points_earned || 0;
+            setMembers((prev) =>
+              prev.map((m) =>
+                m.id === created.member_id
+                  ? {
+                      ...m,
+                      points_balance: m.points_balance + pts,
+                      lifetime_points: (m.lifetime_points || 0) + pts,
+                    }
+                  : m
+              )
+            );
+          }
+          setManualOrderOpen(false);
+          setActiveTab("timeline");
+          showToast(
+            `Pesanan ${created.order_code} (${created.client_name}) berhasil dicatat.`
+          );
+          router.refresh();
+        }}
+      />
+
+      {/* Official Studio Invoice Generator & Direct WhatsApp Modal */}
+      <AdminInvoiceModal
+        order={invoiceOrder}
+        linkedMember={
+          invoiceOrder?.member_id
+            ? members.find((m) => m.id === invoiceOrder.member_id) || null
+            : null
+        }
+        settings={settingsForm}
+        onClose={() => setInvoiceOrder(null)}
+        onUpdated={(updated) => {
+          setOrders((prev) =>
+            prev.map((o) => (o.id === updated.id ? updated : o))
+          );
+          setInvoiceOrder(updated);
+          showToast(`Invoice ${updated.invoice_number} tersimpan.`);
+          router.refresh();
+        }}
       />
     </div>
   );

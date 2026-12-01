@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -33,6 +33,7 @@ import {
   Plus,
   Trophy,
   Eye,
+  FileText,
 } from "lucide-react";
 import {
   ClientOrder,
@@ -48,8 +49,10 @@ import {
 } from "@/types/database";
 import { getMemberTier } from "@/lib/loyalty";
 import { AdminClientDashboardModal } from "@/components/admin/AdminClientDashboardModal";
+import { AdminManualOrderModal } from "@/components/admin/AdminManualOrderModal";
+import { AdminInvoiceModal } from "@/components/admin/AdminInvoiceModal";
 import { ThemeModeToggle } from "@/components/providers/SiteThemeProvider";
-import { cn, formatRupiah } from "@/lib/utils";
+import { cn, formatRupiah, normalizeExternalUrl } from "@/lib/utils";
 
 interface AdminOrdersClientProps {
   initialOrders: ClientOrder[];
@@ -85,6 +88,7 @@ export function AdminOrdersClient({
   initialMembers = [],
   initialMemberShowcases = [],
   initialPointTransactions = [],
+  settings,
   adminEmail,
   storageMode = "local",
 }: AdminOrdersClientProps) {
@@ -93,6 +97,21 @@ export function AdminOrdersClient({
   const [orders, setOrders] = useState<ClientOrder[]>(initialOrders);
   const [members, setMembers] = useState<MemberPublic[]>(initialMembers);
   const [inspectMemberId, setInspectMemberId] = useState<string | null>(null);
+  const [manualOrderOpen, setManualOrderOpen] = useState(false);
+  const [invoiceOrder, setInvoiceOrder] = useState<ClientOrder | null>(null);
+
+  // Auto-open Manual Order modal when navigated via /admin/orders?new=1
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("new") === "1") {
+      setManualOrderOpen(true);
+      params.delete("new");
+      const nextUrl =
+        window.location.pathname +
+        (params.toString() ? `?${params.toString()}` : "");
+      window.history.replaceState({}, "", nextUrl);
+    }
+  }, []);
 
   const rankedMembers = useMemo(() => {
     return [...members]
@@ -506,12 +525,20 @@ export function AdminOrdersClient({
             </button>
             <button
               type="button"
+              onClick={() => setManualOrderOpen(true)}
+              className="liquid-glass-btn-primary inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-bold text-white transition-transform hover:scale-[1.02] active:scale-95"
+            >
+              <Plus className="h-3.5 w-3.5" />
+              <span>Tambah Pesanan</span>
+            </button>
+            <button
+              type="button"
               onClick={handleExportCsv}
               disabled={filteredOrders.length === 0}
-              className="liquid-glass-btn-primary inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-bold text-white disabled:opacity-45"
+              className="liquid-glass-pill inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-bold text-[#1D1D1F] disabled:opacity-45 dark:text-white"
             >
               <Download className="h-3.5 w-3.5" />
-              <span>Export CSV</span>
+              <span className="hidden sm:inline">Export CSV</span>
             </button>
             <button
               type="button"
@@ -1280,9 +1307,9 @@ export function AdminOrdersClient({
                           )}
                         </div>
 
-                        {order.drive_link && (
+                        {normalizeExternalUrl(order.drive_link) && (
                           <a
-                            href={order.drive_link}
+                            href={normalizeExternalUrl(order.drive_link)!}
                             target="_blank"
                             rel="noopener noreferrer"
                             className="inline-flex items-center gap-1.5 rounded-xl border border-sky-500/25 bg-sky-500/10 px-3 py-2 text-xs font-bold text-sky-700 hover:bg-sky-500/20 dark:text-sky-300"
@@ -1360,6 +1387,19 @@ export function AdminOrdersClient({
                           </span>
                         </div>
 
+                        <button
+                          type="button"
+                          onClick={() => setInvoiceOrder(order)}
+                          className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 py-2 text-xs font-bold text-white shadow-sm transition-colors hover:bg-emerald-500 active:scale-[0.98]"
+                        >
+                          <FileText className="h-3.5 w-3.5" />
+                          <span>
+                            {order.invoice_number
+                              ? `Invoice ${order.invoice_number} · Kirim WA`
+                              : "Terbitkan Invoice & Kirim WA"}
+                          </span>
+                        </button>
+
                         <div className="flex items-center gap-2">
                           <input
                             type="text"
@@ -1421,6 +1461,61 @@ export function AdminOrdersClient({
             : []
         }
         onClose={() => setInspectMemberId(null)}
+      />
+
+      {/* Admin Manual WhatsApp Order Modal */}
+      <AdminManualOrderModal
+        isOpen={manualOrderOpen}
+        settings={settings}
+        members={members}
+        onClose={() => setManualOrderOpen(false)}
+        onCreated={(created) => {
+          setOrders((prev) => [created, ...prev]);
+          if (
+            created.member_id &&
+            created.points_awarded &&
+            (created.points_earned || 0) > 0
+          ) {
+            const pts = created.points_earned || 0;
+            setMembers((prev) =>
+              prev.map((m) =>
+                m.id === created.member_id
+                  ? {
+                      ...m,
+                      points_balance: m.points_balance + pts,
+                      lifetime_points: (m.lifetime_points || 0) + pts,
+                    }
+                  : m
+              )
+            );
+          }
+          setManualOrderOpen(false);
+          setActiveView("orders");
+          showToast(
+            `Pesanan ${created.order_code} (${created.client_name}) berhasil dicatat.`
+          );
+          router.refresh();
+        }}
+      />
+
+      {/* Official Studio Invoice Generator & Direct WhatsApp Modal */}
+      <AdminInvoiceModal
+        order={invoiceOrder}
+        linkedMember={
+          invoiceOrder?.member_id
+            ? members.find((m) => m.id === invoiceOrder.member_id) || null
+            : null
+        }
+        settings={settings}
+        onClose={() => setInvoiceOrder(null)}
+        onUpdated={(updated) => {
+          setOrders((prev) =>
+            prev.map((o) => (o.id === updated.id ? updated : o))
+          );
+          setInvoiceOrder(updated);
+          showToast(`Invoice ${updated.invoice_number} tersimpan.`);
+          router.refresh();
+        }}
       />
     </div>
   );

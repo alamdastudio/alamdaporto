@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
 import { getAdminSession } from "@/lib/admin-auth";
+import { normalizeExternalUrl } from "@/lib/utils";
 import { readLocalStore, writeLocalStore } from "@/lib/local-store";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
@@ -31,12 +32,24 @@ export async function PATCH(
     const body = (await req.json()) as {
       status?: OrderStatus;
       admin_notes?: string | null;
+      client_whatsapp?: string | null;
+      drive_link?: string | null;
+      due_date?: string | null;
+      invoice_number?: string | null;
+      invoice_issued_at?: string | null;
+      payment_status?: "belum_bayar" | "lunas";
     };
 
     const nowIso = new Date().toISOString();
     const updates: {
       status?: OrderStatus;
       admin_notes?: string | null;
+      client_whatsapp?: string | null;
+      drive_link?: string | null;
+      due_date?: string | null;
+      invoice_number?: string | null;
+      invoice_issued_at?: string | null;
+      payment_status?: "belum_bayar" | "lunas";
       points_awarded?: boolean;
       updated_at: string;
     } = {
@@ -50,6 +63,36 @@ export async function PATCH(
       updates.admin_notes = body.admin_notes.trim().slice(0, 1000) || null;
     } else if (body.admin_notes === null) {
       updates.admin_notes = null;
+    }
+    if (typeof body.client_whatsapp === "string") {
+      updates.client_whatsapp = body.client_whatsapp.trim().slice(0, 32) || null;
+    } else if (body.client_whatsapp === null) {
+      updates.client_whatsapp = null;
+    }
+    if (typeof body.drive_link === "string") {
+      updates.drive_link =
+        normalizeExternalUrl(body.drive_link)?.slice(0, 500) || null;
+    } else if (body.drive_link === null) {
+      updates.drive_link = null;
+    }
+    if (typeof body.due_date === "string") {
+      updates.due_date = body.due_date.trim().slice(0, 20) || null;
+    } else if (body.due_date === null) {
+      updates.due_date = null;
+    }
+    if (typeof body.invoice_number === "string") {
+      updates.invoice_number = body.invoice_number.trim().slice(0, 60) || null;
+    }
+    if (typeof body.invoice_issued_at === "string") {
+      updates.invoice_issued_at = body.invoice_issued_at.trim().slice(0, 40) || null;
+    }
+    if (
+      body.payment_status === "belum_bayar" ||
+      body.payment_status === "lunas"
+    ) {
+      updates.payment_status = body.payment_status;
+    } else if (updates.status === "selesai") {
+      updates.payment_status = "lunas";
     }
 
     if (isSupabaseConfigured()) {

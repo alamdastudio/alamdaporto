@@ -3,14 +3,22 @@ import { revalidatePath } from "next/cache";
 import { getAdminSession } from "@/lib/admin-auth";
 import { getMemberSession } from "@/lib/member-auth";
 import { calculateOrderPoints } from "@/lib/loyalty";
+import { normalizeExternalUrl } from "@/lib/utils";
 import { readLocalStore, writeLocalStore } from "@/lib/local-store";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import {
   ClientOrder,
   MemberAccount,
+  ORDER_STATUS_OPTIONS,
+  OrderStatus,
+  PointTransaction,
   normalizePortfolioCategory,
 } from "@/types/database";
+
+const VALID_STATUSES = new Set<OrderStatus>(
+  ORDER_STATUS_OPTIONS.map((o) => o.value)
+);
 
 function generateOrderCode(): string {
   const now = new Date();
@@ -51,15 +59,27 @@ export async function GET() {
 
 export async function POST(req: Request) {
   try {
-    const body = (await req.json()) as Partial<ClientOrder>;
+    const body = (await req.json()) as Partial<ClientOrder> & {
+      is_admin_manual?: boolean;
+    };
+    const [adminSession, memberSession] = await Promise.all([
+      getAdminSession(),
+      getMemberSession(),
+    ]);
+    const isAdminManual = Boolean(body.is_admin_manual) && adminSession.isAdmin;
+
     const clientName = (body.client_name || "").trim().slice(0, 120);
-    const instagramUsername = (body.instagram_username || "")
-      .trim()
-      .slice(0, 80);
+    const rawIg = (body.instagram_username || "").trim().slice(0, 80);
+    const instagramUsername =
+      rawIg || (isAdminManual ? "-" : "");
 
     if (!clientName || !instagramUsername) {
       return NextResponse.json(
-        { error: "Nama lengkap dan username Instagram wajib diisi." },
+        {
+          error: isAdminManual
+            ? "Nama lengkap klien wajib diisi."
+            : "Nama lengkap dan username Instagram wajib diisi.",
+        },
         { status: 400 }
       );
     }
@@ -88,23 +108,68 @@ export async function POST(req: Request) {
       Number(body.estimated_total) || quantity * unitPrice + addonPrice
     );
 
-    // Check if client is currently logged in as a Member (guests stay null — guest order always allowed!)
-    const memberSession = await getMemberSession();
-    const memberId = memberSession?.id || null;
-    const pointsEarned = memberSession
+    // Determine Member linkage:
+    // - Regular visitors: use logged-in memberSession (or null for guest)
+    // - Admin manual WA order: allow linking to any existing member_id (or null for non-member WA client)
+    let memberId: string | null = null;
+    let memberLifetimePoints = 0;
+
+    if (isAdminManual) {
+      const requestedMemberId =
+        typeof body.member_id === "string" && body.member_id.trim()
+          ? body.member_id.trim()
+          : null;
+      if (requestedMemberId) {
+        if (isSupabaseConfigured()) {
+          const supabase = await createServerSupabaseClient();
+          const { data: memRow } = (await supabase
+            ?.from("members")
+            .select("id, lifetime_points")
+            .eq("id", requestedMemberId)
+            .maybeSingle()) || { data: null };
+          if (memRow) {
+            memberId = String(memRow.id);
+            memberLifetimePoints = Number(memRow.lifetime_points) || 0;
+          }
+        } else {
+          const localMember = readLocalStore().members.find(
+            (m) => m.id === requestedMemberId
+          );
+          if (localMember) {
+            memberId = localMember.id;
+            memberLifetimePoints = localMember.lifetime_points || 0;
+          }
+        }
+      }
+    } else if (memberSession) {
+      memberId = memberSession.id;
+      memberLifetimePoints = memberSession.lifetime_points || 0;
+    }
+
+    const pointsEarned = memberId
       ? calculateOrderPoints(
           estimatedTotal,
           Boolean(body.include_addon),
           Boolean(body.use_fast_track),
-          memberSession.lifetime_points || 0
+          memberLifetimePoints
         )
       : 0;
+
+    const initialStatus: OrderStatus =
+      isAdminManual && body.status && VALID_STATUSES.has(body.status)
+        ? body.status
+        : "baru";
+    const shouldAwardPointsImmediately =
+      isAdminManual &&
+      initialStatus === "selesai" &&
+      Boolean(memberId) &&
+      pointsEarned > 0;
 
     let appliedVoucherCode: string | null = null;
     let appliedVoucherTitle: string | null = null;
     const requestedVoucherCode = (body.voucher_code || "").trim();
 
-    if (memberSession && requestedVoucherCode) {
+    if (!isAdminManual && memberSession && requestedVoucherCode) {
       const matchedVoucher = (memberSession.vouchers || []).find(
         (v) => v.code === requestedVoucherCode && v.status === "active"
       );
@@ -114,12 +179,32 @@ export async function POST(req: Request) {
       }
     }
 
+    const formattedIg =
+      instagramUsername === "-"
+        ? "-"
+        : instagramUsername.startsWith("@")
+        ? instagramUsername
+        : `@${instagramUsername}`;
+
+    const adminNotesVal =
+      isAdminManual && typeof body.admin_notes === "string"
+        ? body.admin_notes.trim().slice(0, 1000) || null
+        : null;
+
+    const clientWhatsappVal =
+      isAdminManual && typeof body.client_whatsapp === "string"
+        ? body.client_whatsapp.trim().slice(0, 32) || null
+        : null;
+
+    const dueDateVal =
+      isAdminManual && typeof body.due_date === "string"
+        ? body.due_date.trim().slice(0, 20) || null
+        : null;
+
     const payload = {
       order_code: orderCode,
       client_name: clientName,
-      instagram_username: instagramUsername.startsWith("@")
-        ? instagramUsername
-        : `@${instagramUsername}`,
+      instagram_username: formattedIg,
       tiktok_username: body.tiktok_username
         ? body.tiktok_username.trim().startsWith("@")
           ? body.tiktok_username.trim().slice(0, 80)
@@ -135,15 +220,23 @@ export async function POST(req: Request) {
       addon_price: addonPrice,
       use_fast_track: Boolean(body.use_fast_track),
       estimated_total: estimatedTotal,
-      drive_link: body.drive_link ? body.drive_link.trim().slice(0, 500) : null,
+      drive_link: normalizeExternalUrl(body.drive_link)?.slice(0, 500) || null,
       notes: body.notes ? body.notes.trim().slice(0, 1000) : null,
-      status: "baru" as const,
-      admin_notes: null,
+      status: initialStatus,
+      admin_notes: adminNotesVal,
       member_id: memberId,
       points_earned: pointsEarned,
-      points_awarded: false,
+      points_awarded: shouldAwardPointsImmediately,
       voucher_code: appliedVoucherCode,
       voucher_title: appliedVoucherTitle,
+      client_whatsapp: clientWhatsappVal,
+      due_date: dueDateVal,
+      invoice_number: null as string | null,
+      invoice_issued_at: null as string | null,
+      payment_status:
+        initialStatus === "selesai"
+          ? ("lunas" as const)
+          : ("belum_bayar" as const),
     };
 
     if (isSupabaseConfigured()) {
@@ -192,9 +285,38 @@ export async function POST(req: Request) {
         }
       }
 
+      // Award points immediately if Admin recorded a completed manual order for a Member
+      if (shouldAwardPointsImmediately && memberId) {
+        const { data: mem } = await supabase
+          .from("members")
+          .select("points_balance, lifetime_points")
+          .eq("id", memberId)
+          .maybeSingle();
+        if (mem) {
+          await supabase
+            .from("members")
+            .update({
+              points_balance: (Number(mem.points_balance) || 0) + pointsEarned,
+              lifetime_points:
+                (Number(mem.lifetime_points) || 0) + pointsEarned,
+              updated_at: nowIso,
+            })
+            .eq("id", memberId);
+
+          await supabase.from("point_transactions").insert({
+            member_id: memberId,
+            type: "earn",
+            points: pointsEarned,
+            description: `✨ Poin dari order manual selesai ${orderCode}`,
+            order_code: orderCode,
+          });
+        }
+      }
+
       revalidatePath("/admin");
       revalidatePath("/admin/orders");
       revalidatePath("/member");
+      revalidatePath("/member-area");
       return NextResponse.json(data, { status: 201 });
     }
 
@@ -206,37 +328,64 @@ export async function POST(req: Request) {
       updated_at: nowIso,
     };
 
-    const nextMembers =
-      memberId && appliedVoucherCode
-        ? store.members.map((m) =>
-            m.id === memberId
-              ? {
-                  ...m,
-                  vouchers: (m.vouchers || []).map((v) =>
-                    v.code === appliedVoucherCode
-                      ? {
-                          ...v,
-                          status: "used" as const,
-                          used_at: nowIso,
-                          used_order_code: orderCode,
-                        }
-                      : v
-                  ),
-                  updated_at: nowIso,
-                }
-              : m
-          )
-        : store.members;
+    let nextMembers = store.members;
+    let nextTransactions = store.pointTransactions;
+
+    if (memberId && appliedVoucherCode) {
+      nextMembers = nextMembers.map((m) =>
+        m.id === memberId
+          ? {
+              ...m,
+              vouchers: (m.vouchers || []).map((v) =>
+                v.code === appliedVoucherCode
+                  ? {
+                      ...v,
+                      status: "used" as const,
+                      used_at: nowIso,
+                      used_order_code: orderCode,
+                    }
+                  : v
+              ),
+              updated_at: nowIso,
+            }
+          : m
+      );
+    }
+
+    if (shouldAwardPointsImmediately && memberId) {
+      nextMembers = nextMembers.map((m) =>
+        m.id === memberId
+          ? {
+              ...m,
+              points_balance: (m.points_balance || 0) + pointsEarned,
+              lifetime_points: (m.lifetime_points || 0) + pointsEarned,
+              updated_at: nowIso,
+            }
+          : m
+      );
+      const tx: PointTransaction = {
+        id: `ptx-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        member_id: memberId,
+        type: "earn",
+        points: pointsEarned,
+        description: `✨ Poin dari order manual selesai ${orderCode}`,
+        order_code: orderCode,
+        created_at: nowIso,
+      };
+      nextTransactions = [tx, ...nextTransactions];
+    }
 
     writeLocalStore({
       ...store,
       orders: [created, ...store.orders],
       members: nextMembers,
+      pointTransactions: nextTransactions,
     });
 
     revalidatePath("/admin");
     revalidatePath("/admin/orders");
     revalidatePath("/member");
+    revalidatePath("/member-area");
     return NextResponse.json(created, { status: 201 });
   } catch {
     return NextResponse.json(

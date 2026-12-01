@@ -135,6 +135,11 @@ export interface ClientOrder {
   points_awarded?: boolean;
   voucher_code?: string | null;
   voucher_title?: string | null;
+  client_whatsapp?: string | null;
+  due_date?: string | null;
+  invoice_number?: string | null;
+  invoice_issued_at?: string | null;
+  payment_status?: "belum_bayar" | "lunas";
   created_at: string;
   updated_at?: string;
 }

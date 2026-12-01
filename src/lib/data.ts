@@ -18,7 +18,9 @@ import {
   Portfolio,
   PortfolioComment,
   SiteSettings,
+  SiteVisitEvent,
   Testimonial,
+  VisitorAnalyticsSummary,
 } from "@/types/database";
 import { toPublicMember } from "@/lib/member-auth";
 import { getMemberTier } from "@/lib/loyalty";
@@ -551,4 +553,120 @@ export async function fetchMemberLeaderboard(
     nextAbove,
     totalMembers: ranked.length,
   };
+}
+
+function getFriendlyPageLabel(pagePath: string): string {
+  if (pagePath === "/") return "Beranda (Home)";
+  if (pagePath === "/member-area") return "Member Area";
+  if (pagePath === "/member") return "Dashboard Member";
+  if (pagePath === "/login") return "Halaman Masuk";
+  if (pagePath === "/register") return "Halaman Daftar";
+  if (pagePath.startsWith("/portfolio/")) {
+    const slug = pagePath.replace("/portfolio/", "").replace(/-/g, " ");
+    return `Portfolio · ${slug.slice(0, 32)}`;
+  }
+  return pagePath;
+}
+
+function toLocalDateKey(date: Date): string {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, "0");
+  const d = String(date.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+}
+
+export function summarizeVisits(visits: SiteVisitEvent[]): VisitorAnalyticsSummary {
+  const now = new Date();
+  const todayKey = toLocalDateKey(now);
+
+  const dayBuckets: { date: string; label: string; visits: number }[] = [];
+  const dayMap = new Map<string, number>();
+  const dayFormatter = new Intl.DateTimeFormat("id-ID", {
+    day: "numeric",
+    month: "short",
+  });
+
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date(now);
+    d.setDate(now.getDate() - i);
+    const key = toLocalDateKey(d);
+    dayBuckets.push({
+      date: key,
+      label: i === 0 ? "Hari ini" : dayFormatter.format(d),
+      visits: 0,
+    });
+    dayMap.set(key, 0);
+  }
+
+  const uniqueSet = new Set<string>();
+  const pageCounts = new Map<string, number>();
+  const deviceSplit = { mobile: 0, tablet: 0, desktop: 0 };
+  let todayVisits = 0;
+
+  for (const v of visits) {
+    if (v.visitor_id) uniqueSet.add(v.visitor_id);
+
+    const p = v.path || "/";
+    pageCounts.set(p, (pageCounts.get(p) || 0) + 1);
+
+    if (v.device === "mobile") deviceSplit.mobile += 1;
+    else if (v.device === "tablet") deviceSplit.tablet += 1;
+    else deviceSplit.desktop += 1;
+
+    const dt = new Date(v.created_at);
+    if (!Number.isNaN(dt.getTime())) {
+      const key = toLocalDateKey(dt);
+      if (key === todayKey) todayVisits += 1;
+      if (dayMap.has(key)) {
+        dayMap.set(key, (dayMap.get(key) || 0) + 1);
+      }
+    }
+  }
+
+  let last7DaysVisits = 0;
+  for (const b of dayBuckets) {
+    const count = dayMap.get(b.date) || 0;
+    b.visits = count;
+    last7DaysVisits += count;
+  }
+
+  const topPages = Array.from(pageCounts.entries())
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 5)
+    .map(([pagePath, count]) => ({
+      path: pagePath,
+      label: getFriendlyPageLabel(pagePath),
+      visits: count,
+    }));
+
+  return {
+    totalVisits: visits.length,
+    uniqueVisitors: uniqueSet.size,
+    todayVisits,
+    last7DaysVisits,
+    last7DaysChart: dayBuckets,
+    topPages,
+    deviceSplit,
+  };
+}
+
+export async function fetchVisitorAnalytics(): Promise<VisitorAnalyticsSummary> {
+  if (!isSupabaseConfigured()) {
+    const store = readLocalStore();
+    return summarizeVisits(store.visits || []);
+  }
+
+  try {
+    const supabase = await createServerSupabaseClient();
+    if (!supabase) return summarizeVisits([]);
+    const { data, error } = await supabase
+      .from("site_visits")
+      .select("id, path, visitor_id, device, created_at")
+      .order("created_at", { ascending: false })
+      .limit(5000);
+    if (error || !data) return summarizeVisits([]);
+    return summarizeVisits(data as SiteVisitEvent[]);
+  } catch {
+    return summarizeVisits([]);
+  }
 }

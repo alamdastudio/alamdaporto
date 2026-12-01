@@ -24,6 +24,11 @@ import {
   Users,
   Search,
   Clock,
+  BarChart3,
+  RefreshCw,
+  Monitor,
+  Smartphone,
+  Tablet,
 } from "lucide-react";
 import {
   ACCENT_PRESETS,
@@ -35,6 +40,7 @@ import {
   Portfolio,
   SiteSettings,
   Testimonial,
+  VisitorAnalyticsSummary,
 } from "@/types/database";
 import { getMemberTier } from "@/lib/loyalty";
 import { PortfolioFormModal } from "@/components/admin/PortfolioFormModal";
@@ -56,6 +62,7 @@ interface AdminDashboardClientProps {
   initialMembers?: MemberPublic[];
   initialPointTransactions?: PointTransaction[];
   initialMemberShowcases?: MemberShowcasePost[];
+  initialAnalytics?: VisitorAnalyticsSummary;
   totalOrdersCount?: number;
   newOrdersCount?: number;
   adminEmail?: string;
@@ -77,6 +84,7 @@ export function AdminDashboardClient({
   initialMembers = [],
   initialPointTransactions = [],
   initialMemberShowcases = [],
+  initialAnalytics,
   totalOrdersCount = 0,
   newOrdersCount = 0,
   adminEmail,
@@ -100,6 +108,18 @@ export function AdminDashboardClient({
   );
   const [manualOrderOpen, setManualOrderOpen] = useState(false);
   const [invoiceOrder, setInvoiceOrder] = useState<ClientOrder | null>(null);
+  const [analytics, setAnalytics] = useState<VisitorAnalyticsSummary>(
+    initialAnalytics || {
+      totalVisits: 0,
+      uniqueVisitors: 0,
+      todayVisits: 0,
+      last7DaysVisits: 0,
+      last7DaysChart: [],
+      topPages: [],
+      deviceSplit: { mobile: 0, tablet: 0, desktop: 0 },
+    }
+  );
+  const [refreshingAnalytics, setRefreshingAnalytics] = useState(false);
   const [savingSettings, setSavingSettings] = useState(false);
   const [toast, setToast] = useState<string>("");
   const [clientSearch, setClientSearch] = useState("");
@@ -149,6 +169,20 @@ export function AdminDashboardClient({
   const showToast = (msg: string) => {
     setToast(msg);
     window.setTimeout(() => setToast(""), 3500);
+  };
+
+  const handleRefreshAnalytics = async () => {
+    setRefreshingAnalytics(true);
+    try {
+      const res = await fetch("/api/analytics/visit", { cache: "no-store" });
+      if (res.ok) {
+        const fresh = (await res.json()) as VisitorAnalyticsSummary;
+        setAnalytics(fresh);
+        showToast("Statistik kunjungan website diperbarui.");
+      }
+    } finally {
+      setRefreshingAnalytics(false);
+    }
   };
 
   const handleLogout = async () => {
@@ -484,6 +518,173 @@ export function AdminDashboardClient({
             </button>
           </div>
         </div>
+
+        {/* Website Visitor Analytics Summary Panel */}
+        <section className="mt-5 rounded-[30px] border border-black/[0.06] bg-white p-5 shadow-apple-card dark:border-white/[0.08] dark:bg-[#222224] sm:p-6">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-2.5">
+              <span
+                className="flex h-9 w-9 items-center justify-center rounded-2xl text-white"
+                style={{ backgroundColor: "var(--accent-color)" }}
+              >
+                <BarChart3 className="h-4 w-4" />
+              </span>
+              <div>
+                <h3 className="text-sm font-extrabold text-[#1D1D1F] dark:text-white sm:text-base">
+                  Statistik Kunjungan Website
+                </h3>
+                <p className="text-[11px] text-[#6E6E73] dark:text-zinc-400">
+                  Pantau seberapa sering halaman publik website dikunjungi secara
+                  otomatis.
+                </p>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={handleRefreshAnalytics}
+              disabled={refreshingAnalytics}
+              className="inline-flex items-center gap-1.5 rounded-full border border-black/10 bg-[#FBFBFD] px-3.5 py-1.5 text-xs font-bold text-[#1D1D1F] transition-colors hover:bg-black/5 disabled:opacity-60 dark:border-white/10 dark:bg-[#1C1C1C] dark:text-zinc-200 dark:hover:bg-white/10"
+            >
+              <RefreshCw
+                className={cn(
+                  "h-3.5 w-3.5",
+                  refreshingAnalytics && "animate-spin"
+                )}
+              />
+              <span>Perbarui</span>
+            </button>
+          </div>
+
+          {/* 4 Visitor KPI Cards */}
+          <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
+            <div className="rounded-2xl border border-black/[0.05] bg-[#FBFBFD] p-3.5 dark:border-white/[0.08] dark:bg-[#1C1C1C]">
+              <p className="text-[11px] font-semibold text-[#6E6E73] dark:text-zinc-400">
+                Hari Ini
+              </p>
+              <p className="mt-1 text-2xl font-black text-[#1D1D1F] dark:text-white">
+                {analytics.todayVisits}
+              </p>
+            </div>
+            <div className="rounded-2xl border border-black/[0.05] bg-[#FBFBFD] p-3.5 dark:border-white/[0.08] dark:bg-[#1C1C1C]">
+              <p className="text-[11px] font-semibold text-[#6E6E73] dark:text-zinc-400">
+                7 Hari Terakhir
+              </p>
+              <p className="mt-1 text-2xl font-black text-[#1D1D1F] dark:text-white">
+                {analytics.last7DaysVisits}
+              </p>
+            </div>
+            <div className="rounded-2xl border border-black/[0.05] bg-[#FBFBFD] p-3.5 dark:border-white/[0.08] dark:bg-[#1C1C1C]">
+              <p className="text-[11px] font-semibold text-[#6E6E73] dark:text-zinc-400">
+                Total Kunjungan
+              </p>
+              <p className="mt-1 text-2xl font-black text-[#1D1D1F] dark:text-white">
+                {analytics.totalVisits}
+              </p>
+            </div>
+            <div className="rounded-2xl border border-black/[0.05] bg-[#FBFBFD] p-3.5 dark:border-white/[0.08] dark:bg-[#1C1C1C]">
+              <p className="text-[11px] font-semibold text-[#6E6E73] dark:text-zinc-400">
+                Pengunjung Unik
+              </p>
+              <p className="mt-1 text-2xl font-black text-emerald-600 dark:text-emerald-400">
+                {analytics.uniqueVisitors}
+              </p>
+            </div>
+          </div>
+
+          {/* 7-Day Trend Chart + Top Pages & Device Split */}
+          <div className="mt-4 grid gap-4 lg:grid-cols-12">
+            <div className="rounded-2xl border border-black/[0.05] bg-[#FBFBFD] p-4 dark:border-white/[0.08] dark:bg-[#1C1C1C] lg:col-span-7">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-[#6E6E73] dark:text-zinc-400">
+                Tren Kunjungan 7 Hari Terakhir
+              </p>
+              <div className="mt-4 flex h-28 items-end justify-between gap-2">
+                {(() => {
+                  const maxVal = Math.max(
+                    1,
+                    ...analytics.last7DaysChart.map((d) => d.visits)
+                  );
+                  return analytics.last7DaysChart.map((day) => {
+                    const pct = Math.max(
+                      day.visits > 0 ? 14 : 5,
+                      Math.round((day.visits / maxVal) * 100)
+                    );
+                    return (
+                      <div
+                        key={day.date}
+                        className="flex flex-1 flex-col items-center gap-1.5"
+                      >
+                        <span className="text-[10px] font-bold text-[#1D1D1F] dark:text-zinc-200">
+                          {day.visits}
+                        </span>
+                        <div className="flex h-16 w-full items-end justify-center">
+                          <div
+                            className="w-full max-w-[34px] rounded-t-lg transition-all duration-500"
+                            style={{
+                              height: `${pct}%`,
+                              backgroundColor:
+                                day.visits > 0
+                                  ? "var(--accent-color)"
+                                  : "rgba(148, 163, 184, 0.22)",
+                            }}
+                          />
+                        </div>
+                        <span className="truncate text-[10px] font-medium text-[#6E6E73] dark:text-zinc-400">
+                          {day.label}
+                        </span>
+                      </div>
+                    );
+                  });
+                })()}
+              </div>
+            </div>
+
+            <div className="flex flex-col justify-between gap-3 rounded-2xl border border-black/[0.05] bg-[#FBFBFD] p-4 dark:border-white/[0.08] dark:bg-[#1C1C1C] lg:col-span-5">
+              <div>
+                <p className="text-[11px] font-bold uppercase tracking-wider text-[#6E6E73] dark:text-zinc-400">
+                  Halaman Paling Sering Dikunjungi
+                </p>
+                {analytics.topPages.length === 0 ? (
+                  <p className="mt-2 text-xs text-[#86868B] dark:text-zinc-500">
+                    Belum ada kunjungan tercatat. Buka halaman utama website
+                    untuk mulai merekam.
+                  </p>
+                ) : (
+                  <ul className="mt-2.5 space-y-1.5 text-xs">
+                    {analytics.topPages.slice(0, 4).map((p) => (
+                      <li
+                        key={p.path}
+                        className="flex items-center justify-between gap-2"
+                      >
+                        <span className="truncate font-semibold text-[#1D1D1F] dark:text-zinc-200">
+                          {p.label}
+                        </span>
+                        <span className="shrink-0 rounded-full bg-black/[0.06] px-2 py-0.5 text-[10px] font-bold text-[#424245] dark:bg-white/10 dark:text-zinc-300">
+                          {p.visits}x
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2 border-t border-black/[0.06] pt-3 text-[11px] font-semibold text-[#6E6E73] dark:border-white/10 dark:text-zinc-400">
+                <span className="inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-1 text-[#1D1D1F] shadow-sm dark:bg-[#242426] dark:text-zinc-200">
+                  <Smartphone className="h-3 w-3" />
+                  Mobile: {analytics.deviceSplit.mobile}
+                </span>
+                <span className="inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-1 text-[#1D1D1F] shadow-sm dark:bg-[#242426] dark:text-zinc-200">
+                  <Tablet className="h-3 w-3" />
+                  Tablet: {analytics.deviceSplit.tablet}
+                </span>
+                <span className="inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-1 text-[#1D1D1F] shadow-sm dark:bg-[#242426] dark:text-zinc-200">
+                  <Monitor className="h-3 w-3" />
+                  PC: {analytics.deviceSplit.desktop}
+                </span>
+              </div>
+            </div>
+          </div>
+        </section>
 
         {/* Top Ranked Clients Spotlight (Nama & Peringkat langsung terlihat di Dashboard Admin) */}
         {rankedMembers.length > 0 && (

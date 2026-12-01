@@ -401,6 +401,26 @@ export interface MemberShowcaseComment {
   created_at: string;
 }
 
+export type VisitDeviceType = "mobile" | "tablet" | "desktop";
+
+export interface SiteVisitEvent {
+  id: string;
+  path: string;
+  visitor_id: string;
+  device: VisitDeviceType;
+  created_at: string;
+}
+
+export interface VisitorAnalyticsSummary {
+  totalVisits: number;
+  uniqueVisitors: number;
+  todayVisits: number;
+  last7DaysVisits: number;
+  last7DaysChart: { date: string; label: string; visits: number }[];
+  topPages: { path: string; label: string; visits: number }[];
+  deviceSplit: { mobile: number; tablet: number; desktop: number };
+}
+
 export interface MemberShowcasePost {
   id: string;
   member_id: string;

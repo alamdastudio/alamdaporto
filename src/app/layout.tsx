@@ -4,6 +4,7 @@ import { SiteThemeProvider } from "@/components/providers/SiteThemeProvider";
 import { LiquidGlassBackground } from "@/components/ui/LiquidGlassBackground";
 import { DevicePreviewSwitcher } from "@/components/ui/DevicePreviewSwitcher";
 import { SecretAdminGateTrigger } from "@/components/ui/SecretAdminGateTrigger";
+import { VisitTracker } from "@/components/providers/VisitTracker";
 import { fetchSettings } from "@/lib/data";
 import { darkenHex, hexToRgba, mixHex } from "@/lib/utils";
 
@@ -77,6 +78,7 @@ export default async function RootLayout({
       </head>
       <body className="min-h-screen font-sans text-[#1D1D1F] antialiased dark:text-[#F1F5F9]">
         <SiteThemeProvider initialSettings={initialSettings}>
+          <VisitTracker />
           <LiquidGlassBackground />
           <div className="relative z-10">{children}</div>
           <DevicePreviewSwitcher />

@@ -531,19 +531,19 @@
       "estimated_total": 155000,
       "drive_link": "https://drive.google.com/drive/folders/sample-nadia-prewed",
       "notes": "Nuansa film lembut & romantis.",
-      "status": "revisi",
+      "status": "selesai",
       "admin_notes": "Desain sudah di-ACC klien, menunggu pelunasan",
       "member_id": "mem-sample-nadia",
       "points_earned": 24,
-      "points_awarded": false,
+      "points_awarded": true,
       "voucher_code": null,
       "voucher_title": null,
       "created_at": "2026-11-27T11:00:00.000Z",
-      "updated_at": "2026-12-01T12:37:10.345Z",
+      "updated_at": "2026-12-01T12:43:26.327Z",
       "client_whatsapp": "081234560002",
       "invoice_number": "INV-2026-204",
       "invoice_issued_at": "2026-12-01T12:36:42.024Z",
-      "payment_status": "belum_bayar"
+      "payment_status": "lunas"
     },
     {
       "id": "ord-sample-nadia-3",
@@ -905,11 +905,11 @@
       "auth_provider": "google",
       "google_sub": "sample-google-nadia",
       "password_hash": "21e9dbcdcb577a42c271f9dae789ae7f:558156181185844ade22486a219e3e5b8eaef5d7fb4f4a1a44f4b2a7ba8ba6e22f8c844ac5fd9e35024ee3ed5172698b67c40c9b16adcb19b059cd8c1bbf6441",
-      "points_balance": 118,
-      "lifetime_points": 118,
+      "points_balance": 142,
+      "lifetime_points": 142,
       "vouchers": [],
       "created_at": "2026-10-12T09:15:00.000Z",
-      "updated_at": "2026-11-27T14:20:00.000Z"
+      "updated_at": "2026-12-01T12:43:26.327Z"
     },
     {
       "id": "mem-sample-dimas",
@@ -970,6 +970,15 @@
     }
   ],
   "pointTransactions": [
+    {
+      "id": "ptx-1796129006329-o0xv",
+      "member_id": "mem-sample-nadia",
+      "type": "earn",
+      "points": 24,
+      "description": "✨ Poin dari order selesai DF-20261127-9204",
+      "order_code": "DF-20261127-9204",
+      "created_at": "2026-12-01T12:43:26.327Z"
+    },
     {
       "id": "ptx-1796128722481-ixmj",
       "member_id": "mem-sample-raka",

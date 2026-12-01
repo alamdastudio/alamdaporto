@@ -604,3 +604,28 @@ alter table public.client_orders
   add column if not exists invoice_number text,
   add column if not exists invoice_issued_at text,
   add column if not exists payment_status text not null default 'belum_bayar';
+
+-- Website Visitor Analytics table
+create table if not exists public.site_visits (
+  id uuid primary key default gen_random_uuid(),
+  path text not null default '/',
+  visitor_id text not null,
+  device text not null default 'desktop',
+  created_at timestamptz not null default now()
+);
+
+create index if not exists idx_site_visits_created_at on public.site_visits (created_at desc);
+
+alter table public.site_visits enable row level security;
+
+drop policy if exists "Public can record site visits" on public.site_visits;
+create policy "Public can record site visits"
+  on public.site_visits
+  for insert
+  with check (true);
+
+drop policy if exists "Authenticated admin can read site visits" on public.site_visits;
+create policy "Authenticated admin can read site visits"
+  on public.site_visits
+  for select
+  using (auth.role() = 'authenticated');

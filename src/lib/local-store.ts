@@ -15,6 +15,7 @@ import {
   Portfolio,
   PortfolioComment,
   SiteSettings,
+  SiteVisitEvent,
   Testimonial,
 } from "@/types/database";
 
@@ -28,6 +29,7 @@ export interface LocalStoreData {
   pointTransactions: PointTransaction[];
   memberShowcases: MemberShowcasePost[];
   memberShowcaseComments: MemberShowcaseComment[];
+  visits: SiteVisitEvent[];
 }
 
 const DATA_DIR = path.join(process.cwd(), "data");
@@ -50,6 +52,7 @@ function defaultStore(): LocalStoreData {
     pointTransactions: [],
     memberShowcases: [],
     memberShowcaseComments: [],
+    visits: [],
   };
 }
 
@@ -119,6 +122,7 @@ export function readLocalStore(): LocalStoreData {
       memberShowcaseComments: Array.isArray(parsed.memberShowcaseComments)
         ? parsed.memberShowcaseComments
         : [],
+      visits: Array.isArray(parsed.visits) ? parsed.visits : [],
     };
   } catch {
     const fallback = defaultStore();

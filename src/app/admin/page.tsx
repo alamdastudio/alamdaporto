@@ -10,6 +10,7 @@ import {
   fetchMemberShowcases,
   fetchSettings,
   fetchTestimonials,
+  fetchVisitorAnalytics,
 } from "@/lib/data";
 
 export const dynamic = "force-dynamic";
@@ -28,6 +29,7 @@ export default async function AdminPage() {
     members,
     pointTransactions,
     memberShowcases,
+    visitorAnalytics,
   ] = await Promise.all([
     fetchAllPortfoliosAdmin(),
     fetchSettings(),
@@ -36,6 +38,7 @@ export default async function AdminPage() {
     fetchAllMembersAdmin(),
     fetchAllPointTransactionsAdmin(),
     fetchMemberShowcases(),
+    fetchVisitorAnalytics(),
   ]);
 
   const newOrdersCount = orders.filter((o) => o.status === "baru").length;
@@ -49,6 +52,7 @@ export default async function AdminPage() {
       initialMembers={members}
       initialPointTransactions={pointTransactions}
       initialMemberShowcases={memberShowcases}
+      initialAnalytics={visitorAnalytics}
       totalOrdersCount={orders.length}
       newOrdersCount={newOrdersCount}
       adminEmail={session.email || undefined}

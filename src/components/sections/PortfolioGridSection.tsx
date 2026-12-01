@@ -98,7 +98,7 @@ export function PortfolioGridSection({
               <strong className="text-[#1D1D1F] dark:text-zinc-200">
                 Instastory Kekinian
               </strong>
-              . Tap kartu mana saja untuk preview 3D!
+              .
             </p>
           </div>
 

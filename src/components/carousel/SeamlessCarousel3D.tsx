@@ -345,15 +345,6 @@ export function SeamlessCarousel3D({
               <ChevronRight className="h-5 w-5" />
             </button>
           )}
-
-          {/* Swipe Hint */}
-          {currentIndex === 0 && total > 1 && (
-            <div className="pointer-events-none absolute bottom-4 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-black/45 px-3.5 py-1.5 text-[11px] font-medium text-white backdrop-blur-md">
-              {isStory
-                ? "Geser / klik panah lihat story berikutnya →"
-                : "Geser ke kiri untuk lihat slide berikutnya →"}
-            </div>
-          )}
         </div>
       </div>
 

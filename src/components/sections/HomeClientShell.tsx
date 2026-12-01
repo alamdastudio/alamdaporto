@@ -7,6 +7,7 @@ import { MemberPublic, Portfolio, Testimonial } from "@/types/database";
 import { Navbar } from "@/components/ui/Navbar";
 import { Footer } from "@/components/ui/Footer";
 import { HeroSection } from "@/components/sections/HeroSection";
+import { AutoPlayShowcaseIntro } from "@/components/sections/AutoPlayShowcaseIntro";
 import { PortfolioGridSection } from "@/components/sections/PortfolioGridSection";
 import { HowToOrderSection } from "@/components/sections/HowToOrderSection";
 import {
@@ -139,6 +140,10 @@ export function HomeClientShell({
       />
       <main>
         <HeroSection featuredPortfolios={featuredPortfolios} />
+        <AutoPlayShowcaseIntro
+          portfolios={portfolios}
+          onOpenOrderModal={handleOpenOrderModal}
+        />
         <PortfolioGridSection
           portfolios={portfolios}
           isAdmin={isAdmin}

@@ -573,11 +573,6 @@ export function DarkShowcaseCarousel({
               )}
             </button>
           </div>
-
-          <p className="text-[11px] font-medium text-[#6E6E73] dark:text-slate-400">
-            Geser bebas pakai touchpad 2 jari, drag di area showcase, atau klik
-            kartu
-          </p>
         </div>
       )}
     </div>

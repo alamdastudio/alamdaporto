@@ -13,6 +13,7 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { ThemeModeToggle } from "@/components/providers/SiteThemeProvider";
+import { SpatialCard3D } from "@/components/ui/SpatialCard3D";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 
 export function AdminLoginClient({
@@ -107,7 +108,10 @@ export function AdminLoginClient({
           <ThemeModeToggle compact />
         </div>
 
-        <div className="liquid-glass-modal rounded-[34px] p-7 sm:p-9">
+        <SpatialCard3D
+          intensity="subtle"
+          className="liquid-glass-card rounded-[28px] p-7 sm:p-9"
+        >
           <div className="text-center">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
@@ -261,7 +265,7 @@ export function AdminLoginClient({
               </form>
             </>
           )}
-        </div>
+        </SpatialCard3D>
       </div>
     </div>
   );

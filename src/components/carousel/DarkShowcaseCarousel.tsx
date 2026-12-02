@@ -246,10 +246,11 @@ export function DarkShowcaseCarousel({
 
   return (
     <div
+      id="showcase"
       ref={stageRef}
       style={{ touchAction: "pan-y" }}
       className={cn(
-        "relative w-full overflow-x-clip py-16 text-[#1D1D1F] transition-colors duration-300 dark:text-white sm:py-24",
+        "relative w-full scroll-mt-14 overflow-x-clip py-14 text-[#1D1D1F] transition-colors duration-300 dark:text-white sm:scroll-mt-16 sm:py-20",
         count > 1 && (isDragging ? "cursor-grabbing" : "cursor-grab")
       )}
       onPointerDown={handlePointerDown}
@@ -258,18 +259,18 @@ export function DarkShowcaseCarousel({
       onPointerCancel={finishPointerDrag}
       onLostPointerCapture={resetDragState}
     >
-      {/* Light-Mode-Only Translucent Stage & Specular Dividers (completely omitted in Dark Mode for seamless glow) */}
+      {/* Light-Mode-Only Architectural Band & Hairline Dividers (omitted in Dark Mode for seamless neon glow) */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-white/35 backdrop-blur-sm dark:hidden"
+        className="pointer-events-none absolute inset-0 bg-[#F5F5F7] dark:hidden"
       />
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/90 to-transparent dark:hidden" />
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-white/90 to-transparent dark:hidden" />
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-black/[0.06] dark:hidden" />
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-black/[0.06] dark:hidden" />
 
-      {/* Rich Dedicated Neon Stage Glow (Showcase Spotlight — controlled by Admin Dark Neon Color) */}
+      {/* Rich Dedicated Neon Stage Glow (Showcase Spotlight in Dark Mode — controlled by Admin Dark Neon Color) */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute left-1/2 top-1/2 h-[500px] w-[660px] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-20 blur-[125px] dark:opacity-55 sm:h-[600px] sm:w-[860px]"
+        className="pointer-events-none absolute left-1/2 top-1/2 h-[500px] w-[660px] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-0 blur-[125px] dark:opacity-55 sm:h-[600px] sm:w-[860px]"
         style={{
           background:
             "radial-gradient(circle, var(--neon-color) 0%, transparent 72%)",
@@ -284,15 +285,21 @@ export function DarkShowcaseCarousel({
         }}
       />
 
-      {/* Section Header inside Showcase Stage */}
-      <div className="relative z-20 mx-auto mb-10 max-w-6xl px-4 text-center sm:mb-12 sm:px-6">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#6E6E73] dark:text-zinc-300">
+      {/* Section Header inside Showcase Stage (compact spacing so 3D cards sit directly beneath) */}
+      <div className="relative z-20 mx-auto mb-6 max-w-6xl px-4 text-center sm:mb-8 sm:px-6">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#6E6E73] dark:text-zinc-400">
           Highlighted Showcase · ALAMDA CREACTIVE STUDIO
         </p>
-        <h2 className="mt-2 text-2xl font-bold tracking-tight text-[#1D1D1F] dark:text-white sm:text-3xl">
+        <h2 className="mt-1.5 text-2xl font-semibold tracking-[-0.025em] text-[#1D1D1F] dark:text-[#F5F5F7] sm:text-3xl">
           Karya Unggulan dalam Sorotan.
         </h2>
       </div>
+
+      {/* Subtle 3D Spatial Perspective Floor Reflection beneath the 3D Stage */}
+      <div
+        aria-hidden="true"
+        className="spatial-stage-floor pointer-events-none absolute bottom-12 left-1/2 z-0 h-44 w-[82%] max-w-4xl -translate-x-1/2"
+      />
 
       {/* Motion Graphic 3D Stage with True Transparent Alpha Edge Mask + generous vertical headroom so card neon glow never clips flat */}
       <div

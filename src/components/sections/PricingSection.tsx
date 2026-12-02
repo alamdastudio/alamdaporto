@@ -3,7 +3,6 @@
 import React, { useState } from "react";
 import {
   Check,
-  Sparkles,
   Smartphone,
   Film,
   Palette,
@@ -13,6 +12,7 @@ import {
   Infinity as InfinityIcon,
 } from "lucide-react";
 import { MotionSection } from "@/components/ui/MotionSection";
+import { SpatialCard3D } from "@/components/ui/SpatialCard3D";
 import { useSiteSettings } from "@/components/providers/SiteThemeProvider";
 import { OrderServiceType } from "@/lib/pricing";
 import { cn, formatRupiah } from "@/lib/utils";
@@ -32,22 +32,22 @@ const INCLUDED_BENEFITS = [
   {
     icon: Palette,
     title: "Color Grading Dramatis",
-    desc: "Color grading profesional yang bikin foto makin hidup, hangat, dan berdimensi sesuai nuansa momenmu.",
+    desc: "Color grading profesional agar foto lebih hidup, hangat, dan berdimensi sesuai karakter momenmu.",
   },
   {
     icon: Wand2,
     title: "Perbaikan Foto Profesional",
-    desc: "Penghapusan objek mengganggu, koreksi warna, peningkatan detail, dan retouch agar hasil foto makin bersih & memukau.",
+    desc: "Penghapusan objek mengganggu, koreksi warna, peningkatan detail, dan retouch agar hasil lebih bersih.",
   },
   {
     icon: Type,
-    title: "Typography Keren & Berkarakter",
-    desc: "Tipografi modern yang pas dengan tema desainmu — mulai dari editorial, cinematic, hingga magazine layout.",
+    title: "Tipografi Berkarakter",
+    desc: "Tipografi modern yang selaras dengan tema desain, mulai dari editorial, cinematic, hingga magazine layout.",
   },
   {
     icon: LayoutGrid,
-    title: "Layout Feed Harmonis & Estetik",
-    desc: "Penataan slide yang rapi (seamless nyambung, editorial clean, atau storytelling kekinian) agar betah di-swipe.",
+    title: "Layout Feed Harmonis",
+    desc: "Penataan slide yang rapi (seamless nyambung, editorial clean, atau storytelling) agar nyaman digeser.",
   },
 ];
 
@@ -78,47 +78,43 @@ export function PricingSection({
   }[] = [
     {
       id: "feed-1-5",
-      range: "1 – 5 Slide",
+      range: "1 - 5 Slide",
       defaultQty: 5,
       pricePerSlide: settings.price_tier_1_5 || 15000,
       badge: null,
       exampleNote:
-        "Rekomendasi: 5 slide = " +
-        formatRupiah((settings.price_tier_1_5 || 15000) * 5),
-      desc: "Cocok buat highlight singkat, momen wisuda, showcase produk, atau preview trip.",
+        "5 slide = " + formatRupiah((settings.price_tier_1_5 || 15000) * 5),
+      desc: "Cocok untuk highlight singkat, momen wisuda, showcase produk, atau preview trip.",
     },
     {
       id: "feed-6-10",
-      range: "6 – 10 Slide",
+      range: "6 - 10 Slide",
       defaultQty: 10,
       pricePerSlide: settings.price_tier_6_10 || 14000,
-      badge: "Paling Laris 🔥",
+      badge: "Paling Populer",
       exampleNote:
-        "Rekomendasi: 10 slide = " +
-        formatRupiah((settings.price_tier_6_10 || 14000) * 10),
-      desc: "Favorit klien untuk cerita lengkap pendakian, pre-wedding, event, atau storytelling.",
+        "10 slide = " + formatRupiah((settings.price_tier_6_10 || 14000) * 10),
+      desc: "Pilihan favorit klien untuk cerita lengkap pendakian, pre-wedding, event, atau storytelling.",
     },
     {
       id: "feed-11-15",
-      range: "11 – 15 Slide",
+      range: "11 - 15 Slide",
       defaultQty: 15,
       pricePerSlide: settings.price_tier_11_15 || 13000,
       badge: "Hemat Rp 2rb/slide",
       exampleNote:
-        "Rekomendasi: 15 slide = " +
-        formatRupiah((settings.price_tier_11_15 || 13000) * 15),
-      desc: "Ideal untuk dokumentasi acara besar, komunitas, & recap perjalanan panjang.",
+        "15 slide = " + formatRupiah((settings.price_tier_11_15 || 13000) * 15),
+      desc: "Ideal untuk dokumentasi acara besar, komunitas, dan recap perjalanan panjang.",
     },
     {
       id: "feed-16-20",
-      range: "16 – 20 Slide",
+      range: "16 - 20 Slide",
       defaultQty: 20,
       pricePerSlide: settings.price_tier_16_20 || 12000,
-      badge: "Paling Hemat 💸",
+      badge: "Paling Hemat",
       exampleNote:
-        "Rekomendasi: 20 slide = " +
-        formatRupiah((settings.price_tier_16_20 || 12000) * 20),
-      desc: "Tarif terbaik untuk full ekspedisi, kampanye brand, atau koleksi event besar.",
+        "20 slide = " + formatRupiah((settings.price_tier_16_20 || 12000) * 20),
+      desc: "Tarif terbaik untuk ekspedisi penuh, kampanye brand, atau koleksi event besar.",
     },
   ];
 
@@ -144,36 +140,36 @@ export function PricingSection({
   return (
     <MotionSection
       id="harga"
-      className="scroll-mt-24 bg-transparent py-20 sm:py-28"
+      className="scroll-mt-20 border-t border-black/[0.06] bg-[#F5F5F7] py-20 transition-colors duration-300 dark:border-white/[0.07] dark:bg-[#161617] sm:py-28"
     >
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         {/* Section Heading */}
         <div className="mx-auto max-w-3xl text-center">
-          <div className="liquid-glass-pill inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-xs font-bold text-[#1D1D1F] dark:text-zinc-200">
-            <span>✨ PRICELIST RESMI ALAMDA CREACTIVE STUDIO</span>
-          </div>
-          <h2 className="mt-4 text-3xl font-extrabold tracking-tight text-[#1D1D1F] dark:text-white sm:text-5xl sm:leading-[1.08]">
-            Jasa Desain Feed &amp; Story Instagram Premium.
+          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#6E6E73] dark:text-zinc-400">
+            Pricelist Resmi ALAMDA CREACTIVE STUDIO
+          </p>
+          <h2 className="mt-2.5 text-3xl font-semibold tracking-[-0.03em] text-[#1D1D1F] dark:text-[#F5F5F7] sm:text-5xl sm:leading-[1.06]">
+            Harga Transparan per Slide.
           </h2>
           <p className="mt-4 text-base leading-relaxed text-[#6E6E73] dark:text-zinc-400 sm:text-lg">
-            Bikin feed &amp; Instastory kamu tampil beda — semakin banyak slide,
-            semakin hemat. Bisa pilih rekomendasi 5 / 10 / 15 / 20 slide atau
-            custom jumlah sesukamu.{" "}
+            Semakin banyak slide, semakin hemat. Tersedia paket rekomendasi 5 /
+            10 / 15 / 20 slide atau jumlah custom.{" "}
             <strong className="font-semibold text-[#1D1D1F] dark:text-white">
-              Tanpa DP, bayar setelah desain disetujui!
+              Tanpa DP, bayar setelah desain disetujui.
             </strong>
           </p>
         </div>
 
-        {/* 4 Tiered Feed Carousel Cards (active blue highlight follows clicked card) */}
+        {/* 4 Tiered Feed Carousel Cards */}
         <div className="mt-12 grid items-stretch gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {feedTiers.map((tier) => {
             const isSelected = selectedPlanId === tier.id;
-            const badgeText = tier.badge || (isSelected ? "Dipilih ✓" : null);
+            const badgeText = tier.badge || (isSelected ? "Dipilih" : null);
 
             return (
-              <div
+              <SpatialCard3D
                 key={tier.id}
+                intensity="medium"
                 onClick={() =>
                   handleSelectCard(tier.id, {
                     serviceType: "feed",
@@ -181,19 +177,19 @@ export function PricingSection({
                   })
                 }
                 className={cn(
-                  "relative flex cursor-pointer flex-col justify-between rounded-[30px] p-6 transition-all duration-300 hover:-translate-y-1.5",
+                  "relative flex cursor-pointer flex-col justify-between rounded-[24px] p-6",
                   isSelected
-                    ? "liquid-glass-highlight text-white lg:-translate-y-1.5"
-                    : "liquid-glass-card text-[#1D1D1F] dark:text-white"
+                    ? "liquid-glass-highlight text-white"
+                    : "liquid-glass-card text-[#1D1D1F] dark:text-[#F5F5F7]"
                 )}
               >
                 {badgeText && (
                   <div
                     className={cn(
-                      "absolute -top-3.5 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full px-3.5 py-1 text-[11px] font-bold shadow-sm transition-colors duration-300",
+                      "absolute -top-3 left-6 whitespace-nowrap rounded-full px-3 py-1 text-[11px] font-semibold transition-colors duration-200",
                       isSelected
                         ? "text-white"
-                        : "border border-black/[0.08] bg-[#F5F5F7] text-[#1D1D1F] dark:border-white/15 dark:bg-[#242426] dark:text-zinc-100"
+                        : "border border-black/[0.08] bg-white text-[#1D1D1F] dark:border-white/15 dark:bg-[#2C2C2E] dark:text-zinc-100"
                     )}
                     style={
                       isSelected
@@ -208,18 +204,20 @@ export function PricingSection({
                 <div>
                   <p
                     className={cn(
-                      "text-xs font-bold uppercase tracking-wider",
+                      "text-[11px] font-semibold uppercase tracking-[0.12em]",
                       isSelected
                         ? "text-white/65"
-                        : "text-[#86868B] dark:text-slate-400"
+                        : "text-[#86868B] dark:text-zinc-400"
                     )}
                   >
-                    Order Feed Carousel
+                    Feed Carousel
                   </p>
-                  <h3 className="mt-1 text-xl font-extrabold">{tier.range}</h3>
+                  <h3 className="mt-1 text-xl font-semibold tracking-tight">
+                    {tier.range}
+                  </h3>
 
                   <div className="mt-5 flex items-baseline gap-1">
-                    <span className="text-3xl font-black tracking-tight sm:text-[32px]">
+                    <span className="text-3xl font-bold tabular-nums tracking-tight">
                       {formatRupiah(tier.pricePerSlide)}
                     </span>
                     <span
@@ -227,7 +225,7 @@ export function PricingSection({
                         "text-xs font-medium",
                         isSelected
                           ? "text-white/65"
-                          : "text-[#86868B] dark:text-slate-400"
+                          : "text-[#86868B] dark:text-zinc-400"
                       )}
                     >
                       / slide
@@ -236,10 +234,10 @@ export function PricingSection({
 
                   <p
                     className={cn(
-                      "mt-2 inline-block rounded-full px-2.5 py-1 text-[11px] font-semibold transition-colors duration-300",
+                      "mt-2.5 inline-block rounded-lg px-2.5 py-1 text-[11px] font-medium tabular-nums",
                       isSelected
                         ? "bg-white/10 text-emerald-300"
-                        : "bg-[#F5F5F7] text-[#424245] dark:bg-white/[0.07] dark:text-slate-300"
+                        : "bg-[#F5F5F7] text-[#424245] dark:bg-white/[0.07] dark:text-zinc-300"
                     )}
                   >
                     {tier.exampleNote}
@@ -250,7 +248,7 @@ export function PricingSection({
                       "mt-4 text-xs leading-relaxed",
                       isSelected
                         ? "text-white/75"
-                        : "text-[#6E6E73] dark:text-slate-400"
+                        : "text-[#6E6E73] dark:text-zinc-400"
                     )}
                   >
                     {tier.desc}
@@ -261,7 +259,7 @@ export function PricingSection({
                       "Bebas pilih konsep desain",
                       "Color grading hidup & dramatis",
                       "Cleanup objek mengganggu & retouch",
-                      "Revisi Tanpa Batas sampai puas",
+                      "Revisi tanpa batas sampai puas",
                     ].map((feat) => (
                       <li key={feat} className="flex items-start gap-2">
                         <Check
@@ -271,13 +269,13 @@ export function PricingSection({
                               ? "text-emerald-400"
                               : "text-emerald-600 dark:text-emerald-400"
                           )}
-                          strokeWidth={2.6}
+                          strokeWidth={2.5}
                         />
                         <span
                           className={
                             isSelected
                               ? "text-white/85"
-                              : "text-[#424245] dark:text-slate-300"
+                              : "text-[#424245] dark:text-zinc-300"
                           }
                         >
                           {feat}
@@ -297,10 +295,10 @@ export function PricingSection({
                     });
                   }}
                   className={cn(
-                    "mt-6 w-full rounded-full py-3 text-xs font-bold transition-all active:scale-[0.98] sm:text-sm",
+                    "mt-6 w-full cursor-pointer rounded-full py-3 text-xs font-semibold transition-all sm:text-[13px]",
                     isSelected
                       ? "liquid-glass-btn-primary text-white"
-                      : "liquid-glass-pill text-[#1D1D1F] hover:bg-white/90 dark:text-white dark:hover:bg-white/15"
+                      : "liquid-glass-pill text-[#1D1D1F] dark:text-white"
                   )}
                   style={
                     isSelected
@@ -308,15 +306,15 @@ export function PricingSection({
                       : undefined
                   }
                 >
-                  Order Sekarang 🚀
+                  Pilih Paket Ini
                 </button>
-              </div>
+              </SpatialCard3D>
             );
           })}
         </div>
 
-        {/* Special Row: Instastory Kekinian + Add-On Premium Footage */}
-        <div className="mt-6 grid gap-5 lg:grid-cols-2">
+        {/* Special Row: Instastory + Add-On Footage */}
+        <div className="mt-5 grid gap-5 lg:grid-cols-2">
           {/* Instastory Card */}
           <div
             onClick={() =>
@@ -326,30 +324,25 @@ export function PricingSection({
               })
             }
             className={cn(
-              "flex cursor-pointer flex-col justify-between rounded-[30px] p-6 transition-all duration-300 hover:-translate-y-1 sm:flex-row sm:items-center sm:p-7",
+              "flex cursor-pointer flex-col justify-between rounded-[24px] p-6 transition-all duration-200 hover:-translate-y-0.5 sm:flex-row sm:items-center sm:p-7",
               isStorySelected
                 ? "liquid-glass-highlight text-white"
-                : "liquid-glass-card text-[#1D1D1F] dark:text-white"
+                : "liquid-glass-card text-[#1D1D1F] dark:text-[#F5F5F7]"
             )}
           >
             <div className="max-w-md">
               <div
                 className={cn(
-                  "inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold",
+                  "inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.12em]",
                   isStorySelected
-                    ? "text-white"
-                    : "bg-pink-50 text-pink-600 dark:bg-pink-500/15 dark:text-pink-300"
+                    ? "text-white/80"
+                    : "text-[#6E6E73] dark:text-zinc-400"
                 )}
-                style={
-                  isStorySelected
-                    ? { backgroundColor: "var(--accent-color)" }
-                    : undefined
-                }
               >
                 <Smartphone className="h-3.5 w-3.5" />
-                <span>Instastory Kekinian</span>
+                <span>Instastory</span>
               </div>
-              <h3 className="mt-3 text-xl font-extrabold">
+              <h3 className="mt-2 text-xl font-semibold tracking-tight">
                 Desain Story Estetik &amp; Sinematik
               </h3>
               <p
@@ -357,17 +350,17 @@ export function PricingSection({
                   "mt-1.5 text-sm leading-relaxed",
                   isStorySelected
                     ? "text-white/75"
-                    : "text-[#6E6E73] dark:text-slate-400"
+                    : "text-[#6E6E73] dark:text-zinc-400"
                 )}
               >
-                Format vertikal siap upload buat recap momen, highlight IG,
-                event, atau story harian yang tampil lebih berkelas.
+                Format vertikal 9:16 siap upload untuk recap momen, highlight
+                IG, event, atau story harian yang lebih rapi.
               </p>
             </div>
 
             <div className="mt-5 flex shrink-0 flex-row items-center justify-between gap-4 border-t border-black/[0.06] pt-4 dark:border-white/[0.08] sm:mt-0 sm:flex-col sm:items-end sm:border-t-0 sm:pt-0">
               <div className="sm:text-right">
-                <p className="text-2xl font-black">
+                <p className="text-2xl font-bold tabular-nums">
                   {formatRupiah(settings.price_instastory || 15000)}
                 </p>
                 <p
@@ -375,7 +368,7 @@ export function PricingSection({
                     "text-xs",
                     isStorySelected
                       ? "text-white/65"
-                      : "text-[#86868B] dark:text-slate-400"
+                      : "text-[#86868B] dark:text-zinc-400"
                   )}
                 >
                   per story
@@ -391,10 +384,10 @@ export function PricingSection({
                   });
                 }}
                 className={cn(
-                  "rounded-full px-5 py-2.5 text-xs font-bold transition-all active:scale-95",
+                  "cursor-pointer rounded-full px-5 py-2.5 text-xs font-semibold transition-all",
                   isStorySelected
-                    ? "text-white shadow-md hover:brightness-110"
-                    : "bg-[#F5F5F7] text-[#1D1D1F] hover:bg-[#1D1D1F] hover:text-white dark:bg-white/10 dark:text-white dark:hover:bg-white dark:hover:text-[#1D1D1F]"
+                    ? "liquid-glass-btn-primary text-white"
+                    : "liquid-glass-pill text-[#1D1D1F] dark:text-white"
                 )}
                 style={
                   isStorySelected
@@ -402,12 +395,12 @@ export function PricingSection({
                     : undefined
                 }
               >
-                Order Story 🚀
+                Order Story
               </button>
             </div>
           </div>
 
-          {/* Add-On Premium Card */}
+          {/* Add-On Footage Card */}
           <div
             onClick={() =>
               handleSelectCard("addon", {
@@ -417,30 +410,25 @@ export function PricingSection({
               })
             }
             className={cn(
-              "flex cursor-pointer flex-col justify-between rounded-[30px] p-6 transition-all duration-300 hover:-translate-y-1 sm:flex-row sm:items-center sm:p-7",
+              "flex cursor-pointer flex-col justify-between rounded-[24px] p-6 transition-all duration-200 hover:-translate-y-0.5 sm:flex-row sm:items-center sm:p-7",
               isAddonSelected
                 ? "liquid-glass-highlight text-white"
-                : "liquid-glass-card text-[#1D1D1F] dark:text-white"
+                : "liquid-glass-card text-[#1D1D1F] dark:text-[#F5F5F7]"
             )}
           >
             <div className="max-w-md">
               <div
                 className={cn(
-                  "inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold",
+                  "inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.12em]",
                   isAddonSelected
-                    ? "text-white"
-                    : "bg-[#F5F5F7] text-[#1D1D1F] dark:bg-white/10 dark:text-zinc-200"
+                    ? "text-white/80"
+                    : "text-[#6E6E73] dark:text-zinc-400"
                 )}
-                style={
-                  isAddonSelected
-                    ? { backgroundColor: "var(--accent-color)" }
-                    : undefined
-                }
               >
                 <Film className="h-3.5 w-3.5" />
-                <span>Layanan Tambahan · Add-On Premium ✨</span>
+                <span>Layanan Tambahan · Add-On</span>
               </div>
-              <h3 className="mt-3 text-xl font-extrabold">
+              <h3 className="mt-2 text-xl font-semibold tracking-tight">
                 Footage Foto Sudah Di-Color Grading
               </h3>
               <p
@@ -448,21 +436,21 @@ export function PricingSection({
                   "mt-1.5 text-sm leading-relaxed",
                   isAddonSelected
                     ? "text-white/75"
-                    : "text-[#6E6E73] dark:text-slate-400"
+                    : "text-[#6E6E73] dark:text-zinc-400"
                 )}
               >
                 Dapatkan seluruh file footage foto yang sudah di-color grading
-                (warna lebih hidup &amp; dramatis) hanya dengan{" "}
+                dengan{" "}
                 <strong
                   className={
                     isAddonSelected
-                      ? "text-white"
-                      : "text-[#1D1D1F] dark:text-white"
+                      ? "font-semibold text-white"
+                      : "font-semibold text-[#1D1D1F] dark:text-white"
                   }
                 >
-                  Flat Fee untuk semua foto
+                  tarif flat untuk semua foto
                 </strong>
-                !
+                .
               </p>
             </div>
 
@@ -470,23 +458,20 @@ export function PricingSection({
               <div className="sm:text-right">
                 <p
                   className={cn(
-                    "text-2xl font-black",
+                    "text-2xl font-bold tabular-nums",
                     isAddonSelected
                       ? "text-white"
                       : "text-[#1D1D1F] dark:text-white"
                   )}
-                  style={
-                    isAddonSelected ? { color: "var(--neon-color)" } : undefined
-                  }
                 >
                   +{formatRupiah(settings.price_addon_footage || 15000)}
                 </p>
                 <p
                   className={cn(
-                    "text-xs font-semibold",
+                    "text-xs font-medium",
                     isAddonSelected
                       ? "text-white/70"
-                      : "text-[#6E6E73] dark:text-slate-400"
+                      : "text-[#6E6E73] dark:text-zinc-400"
                   )}
                 >
                   Flat Fee (Semua Foto)
@@ -503,10 +488,10 @@ export function PricingSection({
                   });
                 }}
                 className={cn(
-                  "rounded-full px-5 py-2.5 text-xs font-bold transition-all active:scale-95",
+                  "cursor-pointer rounded-full px-5 py-2.5 text-xs font-semibold transition-all",
                   isAddonSelected
-                    ? "text-white shadow-md hover:brightness-110"
-                    : "bg-[#F5F5F7] text-[#1D1D1F] hover:bg-[#1D1D1F] hover:text-white dark:bg-white/10 dark:text-white dark:hover:bg-white dark:hover:text-[#1D1D1F]"
+                    ? "liquid-glass-btn-primary text-white"
+                    : "liquid-glass-pill text-[#1D1D1F] dark:text-white"
                 )}
                 style={
                   isAddonSelected
@@ -514,26 +499,25 @@ export function PricingSection({
                     : undefined
                 }
               >
-                Order + Add-On ✨
+                Order + Add-On
               </button>
             </div>
           </div>
         </div>
 
         {/* Apa yang Kamu Dapat? */}
-        <div className="liquid-glass-card mt-12 rounded-[34px] p-6 sm:p-9">
+        <div className="liquid-glass-card mt-10 rounded-[24px] p-6 sm:p-9">
           <div className="flex flex-col items-start justify-between gap-4 md:flex-row md:items-end">
             <div>
-              <p className="text-xs font-bold uppercase tracking-widest text-[#86868B] dark:text-zinc-400">
-                Apa yang Kamu Dapat? 🎨
+              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#6E6E73] dark:text-zinc-400">
+                Standar Produksi Studio
               </p>
-              <h3 className="mt-1.5 text-2xl font-extrabold tracking-tight text-[#1D1D1F] dark:text-white sm:text-3xl">
+              <h3 className="mt-1.5 text-2xl font-semibold tracking-[-0.02em] text-[#1D1D1F] dark:text-[#F5F5F7] sm:text-3xl">
                 Semua Sudah Termasuk di Setiap Order.
               </h3>
             </div>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-4 py-1.5 text-xs font-bold text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300">
-              <Sparkles className="h-3.5 w-3.5" />
-              Kualitas Studio · Siap Upload IG
+            <span className="text-xs font-semibold text-emerald-700 dark:text-emerald-400">
+              Kualitas Studio · Siap Upload Instagram
             </span>
           </div>
 
@@ -543,15 +527,12 @@ export function PricingSection({
               return (
                 <div
                   key={item.title}
-                  className="rounded-2xl bg-[#FBFBFD] p-5 ring-1 ring-black/[0.04] dark:bg-white/[0.04] dark:ring-white/[0.07]"
+                  className="rounded-xl bg-[#F5F5F7] p-5 dark:bg-[#1C1C1C]"
                 >
-                  <span
-                    className="flex h-10 w-10 items-center justify-center rounded-xl text-white"
-                    style={{ backgroundColor: "var(--accent-color)" }}
-                  >
-                    <Icon className="h-5 w-5" />
+                  <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-white text-[#1D1D1F] shadow-sm dark:bg-[#2C2C2E] dark:text-[#F5F5F7]">
+                    <Icon className="h-4 w-4" />
                   </span>
-                  <h4 className="mt-4 text-sm font-bold text-[#1D1D1F] dark:text-white">
+                  <h4 className="mt-4 text-sm font-semibold text-[#1D1D1F] dark:text-[#F5F5F7]">
                     {item.title}
                   </h4>
                   <p className="mt-1.5 text-xs leading-relaxed text-[#6E6E73] dark:text-zinc-400">
@@ -562,27 +543,29 @@ export function PricingSection({
             })}
           </div>
 
-          {/* Unlimited Revision + No-DP + Fast Track Liquid Glass Highlight Banner */}
-          <div className="liquid-glass-highlight mt-7 flex flex-col items-start justify-between gap-4 rounded-3xl p-6 text-white sm:flex-row sm:items-center sm:px-8">
+          {/* Unlimited Revision + No-DP + Fast Track Highlight Banner */}
+          <div className="liquid-glass-highlight mt-7 flex flex-col items-start justify-between gap-4 rounded-2xl p-6 text-white sm:flex-row sm:items-center sm:px-8">
             <div className="flex items-start gap-4">
               <span
-                className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl text-white shadow-sm"
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-white"
                 style={{ backgroundColor: "var(--accent-color)" }}
               >
-                <InfinityIcon className="h-6 w-6" />
+                <InfinityIcon className="h-5 w-5" />
               </span>
               <div>
-                <p className="text-xs font-bold uppercase tracking-widest text-amber-300">
-                  Garansi Tanpa DP · Tersedia Fast Track ⚡
+                <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-amber-300">
+                  Garansi Tanpa DP · Tersedia Fast Track
                 </p>
-                <h4 className="mt-1 text-lg font-extrabold sm:text-xl">
-                  REVISI TANPA BATAS &amp; BAYAR SETELAH DESAIN DISETUJUI!
+                <h4 className="mt-1 text-lg font-semibold sm:text-xl">
+                  Revisi Tanpa Batas &amp; Bayar Setelah Desain Disetujui.
                 </h4>
                 <p className="mt-1 text-xs leading-relaxed text-white/75 sm:text-sm">
-                  0% DP di awal — bayar setelah desain 100% ACC. Pengerjaan
-                  reguler menyesuaikan antrean, dan tersedia{" "}
-                  <strong className="text-amber-300">Layanan Fast Track</strong>{" "}
-                  jika butuh hasil lebih cepat!
+                  0% DP di awal, pembayaran dilakukan setelah desain 100% ACC.
+                  Pengerjaan reguler menyesuaikan antrean, dan tersedia{" "}
+                  <strong className="font-semibold text-amber-300">
+                    Layanan Fast Track
+                  </strong>{" "}
+                  jika butuh hasil lebih cepat.
                 </p>
               </div>
             </div>
@@ -594,9 +577,9 @@ export function PricingSection({
                   quantity: 10,
                 })
               }
-              className="shrink-0 rounded-full bg-white px-6 py-3 text-xs font-extrabold text-[#1D1D1F] transition-transform hover:scale-105 active:scale-95 sm:text-sm"
+              className="shrink-0 cursor-pointer rounded-full bg-white px-6 py-3 text-xs font-semibold text-[#1D1D1F] transition-opacity hover:opacity-90 sm:text-sm"
             >
-              Mulai Order Sekarang 🚀
+              Mulai Order Sekarang
             </button>
           </div>
         </div>

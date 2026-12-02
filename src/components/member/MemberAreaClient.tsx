@@ -9,7 +9,6 @@ import {
   ChevronLeft,
   ChevronRight,
   Trophy,
-  Sparkles,
   Instagram,
   Trash2,
   Check,
@@ -26,7 +25,6 @@ import {
 } from "lucide-react";
 import {
   ClientOrder,
-  getCategoryEmoji,
   MemberLeaderboardData,
   MemberPublic,
   MemberShowcaseComment,
@@ -38,6 +36,7 @@ import {
 import { getMemberTier, PORTFOLIO_UPLOAD_BONUS_POINTS } from "@/lib/loyalty";
 import { Navbar } from "@/components/ui/Navbar";
 import { Footer } from "@/components/ui/Footer";
+import { SpatialCard3D } from "@/components/ui/SpatialCard3D";
 import { MemberAreaUploadModal } from "@/components/member/MemberAreaUploadModal";
 import { OrderFormModal } from "@/components/order/OrderFormModal";
 import { buildWhatsAppUrl, cn } from "@/lib/utils";
@@ -77,9 +76,6 @@ function writeIdSet(key: string, set: Set<string>) {
 
 function getRankBadge(rank?: number): string | null {
   if (!rank) return null;
-  if (rank === 1) return "🥇 #1";
-  if (rank === 2) return "🥈 #2";
-  if (rank === 3) return "🥉 #3";
   return `#${rank}`;
 }
 
@@ -187,12 +183,12 @@ function ShowcaseCard({
 
   const handleShare = async () => {
     const shareUrl = `${window.location.origin}/member-area#post-${post.id}`;
-    const shareText = `Lihat karya "${post.title}" oleh ${post.member_name} di Member Area ALAMDA CREACTIVE STUDIO ✨`;
+    const shareText = `Lihat karya "${post.title}" oleh ${post.member_name} di Member Area ALAMDA CREACTIVE STUDIO`;
 
     try {
       if (typeof navigator !== "undefined" && navigator.share) {
         await navigator.share({
-          title: `${post.title} — Member Area ALAMDA CREACTIVE STUDIO`,
+          title: `${post.title} | Member Area ALAMDA CREACTIVE STUDIO`,
           text: shareText,
           url: shareUrl,
         });
@@ -275,9 +271,10 @@ function ShowcaseCard({
   const visiblePreviewComments = commentsOpen ? comments : comments.slice(-2);
 
   return (
-    <article
+    <SpatialCard3D
       id={`post-${post.id}`}
-      className="liquid-glass-card flex scroll-mt-24 flex-col overflow-hidden rounded-[28px] transition-all duration-300 hover:-translate-y-0.5"
+      intensity="subtle"
+      className="liquid-glass-card flex scroll-mt-24 flex-col overflow-hidden rounded-[24px]"
     >
       {/* Instagram-Style Member Header */}
       <div className="flex items-center justify-between gap-2.5 px-4 py-3.5">
@@ -313,8 +310,8 @@ function ShowcaseCard({
           </div>
         </div>
 
-        <span className="shrink-0 rounded-full bg-black/[0.05] px-2.5 py-1 text-[10px] font-bold text-[#424245] dark:bg-white/10 dark:text-zinc-200">
-          {getCategoryEmoji(post.category)} {post.category}
+        <span className="shrink-0 rounded-full bg-[#F5F5F7] px-2.5 py-1 text-[10px] font-semibold text-[#424245] dark:bg-white/[0.08] dark:text-zinc-200">
+          {post.category}
         </span>
       </div>
 
@@ -337,7 +334,7 @@ function ShowcaseCard({
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={slides[idx]}
-          alt={`${post.title} — Slide ${idx + 1}`}
+          alt={`${post.title} Slide ${idx + 1}`}
           className={cn(
             "relative z-10 h-full w-full select-none",
             isStory ? "object-contain p-2" : "object-cover"
@@ -618,7 +615,7 @@ function ShowcaseCard({
           <span className="font-mono">Order {post.order_code}</span>
         </div>
       </div>
-    </article>
+    </SpatialCard3D>
   );
 }
 
@@ -729,9 +726,12 @@ export function MemberAreaClient({
         </div>
       )}
 
-      <main className="mx-auto max-w-6xl space-y-8 px-4 pb-20 pt-28 sm:px-6 sm:pt-32 lg:px-8">
-        {/* 1. HERO MEMBER AREA */}
-        <section className="liquid-glass-highlight relative overflow-hidden rounded-[36px] p-6 text-white sm:p-10">
+      <main className="mx-auto max-w-6xl space-y-8 px-4 pb-20 pt-24 sm:px-6 sm:pt-28 lg:px-8">
+        {/* 1. HERO MEMBER AREA (Apple Spatial 3D Panel) */}
+        <SpatialCard3D
+          intensity="subtle"
+          className="liquid-glass-highlight relative overflow-hidden rounded-[28px] p-6 text-white sm:p-10"
+        >
           <div
             aria-hidden="true"
             className="pointer-events-none absolute -right-12 -top-12 h-56 w-56 rounded-full opacity-25 blur-3xl"
@@ -743,25 +743,23 @@ export function MemberAreaClient({
 
           <div className="relative flex flex-col justify-between gap-6 lg:flex-row lg:items-center">
             <div className="max-w-2xl">
-              <div className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3.5 py-1 text-xs font-bold backdrop-blur-md">
-                <Sparkles
-                  className="h-3.5 w-3.5"
-                  style={{ color: "var(--neon-color)" }}
-                />
-                <span>ALAMDA CREACTIVE STUDIO · Member Area</span>
-              </div>
-              <h1 className="mt-3.5 text-3xl font-extrabold tracking-tight sm:text-4xl lg:text-5xl">
-                Ruang Karya &amp; Komunitas Member ✨
+              <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-white/70">
+                ALAMDA CREACTIVE STUDIO · Member Area
+              </p>
+              <h1 className="mt-2.5 text-3xl font-semibold tracking-[-0.03em] sm:text-4xl lg:text-5xl">
+                Ruang Karya &amp; Komunitas Member.
               </h1>
               <p className="mt-3 text-sm leading-relaxed text-white/80 sm:text-base">
                 Halaman khusus bagi Member yang sudah order di{" "}
-                <strong className="text-white">ALAMDA CREACTIVE STUDIO</strong>{" "}
-                untuk memamerkan hasil desainnya, saling like &amp; komentar,
-                naik peringkat, dan klaim bonus{" "}
-                <strong className="text-white">
+                <strong className="font-semibold text-white">
+                  ALAMDA CREACTIVE STUDIO
+                </strong>{" "}
+                untuk memamerkan hasil desainnya, saling like dan komentar, naik
+                peringkat, serta klaim bonus{" "}
+                <strong className="font-semibold text-white">
                   +{PORTFOLIO_UPLOAD_BONUS_POINTS} Poin
                 </strong>
-                !
+                .
               </p>
 
               <div className="mt-6 flex flex-wrap items-center gap-2.5">
@@ -771,7 +769,7 @@ export function MemberAreaClient({
                       <button
                         type="button"
                         onClick={() => setUploadModalOpen(true)}
-                        className="inline-flex items-center gap-2 rounded-full bg-white px-5 py-3 text-xs font-extrabold text-[#1C1C1C] shadow-lg transition-transform hover:scale-[1.02] active:scale-95 sm:text-sm"
+                        className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-white px-5 py-3 text-xs font-semibold text-[#1C1C1C] transition-opacity hover:opacity-90 sm:text-sm"
                       >
                         <Upload className="h-4 w-4" />
                         Upload Desain Orderanmu (+
@@ -781,7 +779,7 @@ export function MemberAreaClient({
                       <button
                         type="button"
                         onClick={() => setOrderModalOpen(true)}
-                        className="inline-flex items-center gap-2 rounded-full bg-white px-5 py-3 text-xs font-extrabold text-[#1C1C1C] shadow-lg transition-transform hover:scale-[1.02] active:scale-95 sm:text-sm"
+                        className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-white px-5 py-3 text-xs font-semibold text-[#1C1C1C] transition-opacity hover:opacity-90 sm:text-sm"
                       >
                         <Plus className="h-4 w-4" />
                         Order Pertama untuk Upload Karya
@@ -789,7 +787,7 @@ export function MemberAreaClient({
                     )}
                     <Link
                       href="/member"
-                      className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-5 py-3 text-xs font-bold text-white backdrop-blur-md transition-colors hover:bg-white/25 sm:text-sm"
+                      className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-5 py-3 text-xs font-semibold text-white transition-colors hover:bg-white/25 sm:text-sm"
                     >
                       <Award className="h-4 w-4 text-amber-300" />
                       Dashboard &amp; Poin Saya ({member.points_balance} Poin)
@@ -799,7 +797,7 @@ export function MemberAreaClient({
                   <>
                     <Link
                       href="/login?tab=register"
-                      className="inline-flex items-center gap-2 rounded-full bg-white px-5 py-3 text-xs font-extrabold text-[#1C1C1C] shadow-lg transition-transform hover:scale-[1.02] active:scale-95 sm:text-sm"
+                      className="inline-flex items-center gap-2 rounded-full bg-white px-5 py-3 text-xs font-semibold text-[#1C1C1C] transition-opacity hover:opacity-90 sm:text-sm"
                     >
                       <User className="h-4 w-4" />
                       Daftar / Masuk Member (+20 Poin)
@@ -807,7 +805,7 @@ export function MemberAreaClient({
                     <button
                       type="button"
                       onClick={() => setOrderModalOpen(true)}
-                      className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-5 py-3 text-xs font-bold text-white backdrop-blur-md transition-colors hover:bg-white/25 sm:text-sm"
+                      className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-white/15 px-5 py-3 text-xs font-semibold text-white transition-colors hover:bg-white/25 sm:text-sm"
                     >
                       Order Sekarang
                     </button>
@@ -818,33 +816,35 @@ export function MemberAreaClient({
 
             {/* Community Stats */}
             <div className="grid shrink-0 grid-cols-2 gap-3 lg:w-72">
-              <div className="rounded-3xl bg-white/10 p-4 backdrop-blur-md ring-1 ring-white/15">
+              <div className="rounded-2xl bg-white/10 p-4 ring-1 ring-white/15">
                 <Users className="h-5 w-5 text-white/80" />
-                <p className="mt-2 text-2xl font-black">
+                <p className="mt-2 text-2xl font-bold tabular-nums">
                   {initialLeaderboard.totalMembers}
                 </p>
                 <p className="text-[11px] text-white/75">Member Aktif</p>
               </div>
-              <div className="rounded-3xl bg-white/10 p-4 backdrop-blur-md ring-1 ring-white/15">
+              <div className="rounded-2xl bg-white/10 p-4 ring-1 ring-white/15">
                 <Layers className="h-5 w-5 text-emerald-300" />
-                <p className="mt-2 text-2xl font-black">{showcases.length}</p>
+                <p className="mt-2 text-2xl font-bold tabular-nums">
+                  {showcases.length}
+                </p>
                 <p className="text-[11px] text-white/75">Karya Member</p>
               </div>
               <a
                 href={mindaoooWaUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="col-span-2 flex items-center justify-between rounded-2xl bg-emerald-500/20 px-4 py-3 text-xs font-bold text-emerald-100 ring-1 ring-emerald-400/30 transition-colors hover:bg-emerald-500/30"
+                className="col-span-2 flex items-center justify-between rounded-xl bg-emerald-500/20 px-4 py-3 text-xs font-semibold text-emerald-100 ring-1 ring-emerald-400/30 transition-colors hover:bg-emerald-500/30"
               >
                 <span className="inline-flex items-center gap-2">
                   <MessageCircle className="h-4 w-4 text-emerald-300" />
                   Butuh bantuan? Chat Mindaooo
                 </span>
-                <span>→</span>
+                <ChevronRight className="h-4 w-4" />
               </a>
             </div>
           </div>
-        </section>
+        </SpatialCard3D>
 
         {/* 2. TOP 3 PODIUM MEMBER TERSERING */}
         {initialLeaderboard.leaderboard.length > 0 && (
@@ -923,9 +923,9 @@ export function MemberAreaClient({
                 type="button"
                 onClick={() => setSelectedCategory("Semua")}
                 className={cn(
-                  "shrink-0 rounded-full px-4 py-2 text-xs font-bold transition-all",
+                  "shrink-0 cursor-pointer rounded-full px-4 py-2 text-xs font-medium transition-colors",
                   selectedCategory === "Semua"
-                    ? "liquid-glass-btn-primary text-white"
+                    ? "bg-[#1D1D1F] text-white dark:bg-white dark:text-[#1D1D1F]"
                     : "liquid-glass-pill text-[#424245] dark:text-zinc-200"
                 )}
               >
@@ -937,13 +937,13 @@ export function MemberAreaClient({
                   type="button"
                   onClick={() => setSelectedCategory(cat.value)}
                   className={cn(
-                    "shrink-0 rounded-full px-3.5 py-2 text-xs font-bold transition-all",
+                    "shrink-0 cursor-pointer rounded-full px-3.5 py-2 text-xs font-medium transition-colors",
                     selectedCategory === cat.value
-                      ? "liquid-glass-btn-primary text-white"
+                      ? "bg-[#1D1D1F] text-white dark:bg-white dark:text-[#1D1D1F]"
                       : "liquid-glass-pill text-[#424245] dark:text-zinc-200"
                   )}
                 >
-                  {cat.emoji} {cat.label}
+                  {cat.label}
                 </button>
               ))}
             </div>

@@ -15,10 +15,10 @@ import {
   Pause,
   Play,
   Send,
-  Sparkles,
 } from "lucide-react";
 import { DESIGN_CONCEPT_OPTIONS, Portfolio } from "@/types/database";
 import { MotionSection } from "@/components/ui/MotionSection";
+import { SpatialCard3D } from "@/components/ui/SpatialCard3D";
 import { useSiteSettings } from "@/components/providers/SiteThemeProvider";
 import { SelectedOrderPreset } from "@/components/sections/PricingSection";
 import { cn } from "@/lib/utils";
@@ -147,7 +147,10 @@ function AutoPlayFeedCard({
   };
 
   return (
-    <article className="liquid-glass-card group flex flex-col overflow-hidden rounded-[28px] p-3.5 transition-all duration-300 sm:p-4">
+    <SpatialCard3D
+      intensity="subtle"
+      className="liquid-glass-card group flex flex-col overflow-hidden rounded-[24px] p-3.5 sm:p-4"
+    >
       {/* Authentic Instagram Post Header */}
       <div className="mb-3.5 flex items-center justify-between gap-2.5">
         <div className="flex min-w-0 items-center gap-2.5">
@@ -172,21 +175,10 @@ function AutoPlayFeedCard({
           </div>
         </div>
 
-        {/* Live Auto-Play Status & Pause/Play Control */}
+        {/* Slide Counter & Pause/Play Control */}
         <div className="flex shrink-0 items-center gap-1.5">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-black/[0.06] bg-[#F5F5F7] px-2.5 py-1 text-[10.5px] font-bold text-[#1D1D1F] dark:border-white/10 dark:bg-white/[0.07] dark:text-zinc-200">
-            <span
-              className={cn(
-                "h-1.5 w-1.5 rounded-full",
-                !isPaused && "animate-pulse"
-              )}
-              style={{
-                backgroundColor: isPaused ? "#71717A" : "var(--neon-color)",
-              }}
-            />
-            <span>
-              {activeIndex + 1}/{total}
-            </span>
+          <span className="inline-flex items-center rounded-full border border-black/[0.06] bg-[#F5F5F7] px-2.5 py-1 text-[10.5px] font-semibold tabular-nums text-[#1D1D1F] dark:border-white/10 dark:bg-white/[0.07] dark:text-zinc-200">
+            {activeIndex + 1}/{total}
           </span>
 
           <button
@@ -194,7 +186,7 @@ function AutoPlayFeedCard({
             onClick={() => setIsPaused((p) => !p)}
             aria-label={isPaused ? "Putar otomatis slide" : "Jeda slide"}
             title={isPaused ? "Putar Otomatis" : "Jeda"}
-            className="flex h-7 w-7 items-center justify-center rounded-full border border-black/[0.08] bg-white/80 text-[#1D1D1F] transition-colors hover:bg-white dark:border-white/10 dark:bg-white/[0.08] dark:text-zinc-200 dark:hover:bg-white/15"
+            className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border border-black/[0.08] bg-[#F5F5F7] text-[#1D1D1F] transition-colors hover:bg-black/[0.08] dark:border-white/10 dark:bg-white/[0.08] dark:text-zinc-200 dark:hover:bg-white/15"
           >
             {isPaused ? (
               <Play className="h-3 w-3 fill-current" />
@@ -221,7 +213,7 @@ function AutoPlayFeedCard({
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={src}
-                alt={`${portfolio.title} — Slide ${idx + 1}`}
+                alt={`${portfolio.title} Slide ${idx + 1}`}
                 loading={idx <= 1 ? "eager" : "lazy"}
                 draggable={false}
                 className="h-full w-full object-cover"
@@ -394,22 +386,21 @@ function AutoPlayFeedCard({
           <button
             type="button"
             onClick={onOrderSimilar}
-            className="liquid-glass-btn-primary inline-flex flex-1 items-center justify-center gap-1.5 rounded-full px-4 py-2.5 text-xs font-bold text-white transition-transform hover:scale-[1.01] active:scale-[0.98]"
+            className="liquid-glass-btn-primary inline-flex flex-1 cursor-pointer items-center justify-center rounded-full px-4 py-2.5 text-xs font-semibold text-white"
           >
-            <Sparkles className="h-3.5 w-3.5" />
-            <span>Order Konsep Ini</span>
+            Order Konsep Ini
           </button>
 
           <Link
             href={`/portfolio/${portfolio.slug}`}
-            className="liquid-glass-pill inline-flex items-center justify-center gap-1 rounded-full px-4 py-2.5 text-xs font-bold text-[#1D1D1F] transition-transform hover:scale-[1.02] dark:text-zinc-100"
+            className="liquid-glass-pill inline-flex items-center justify-center gap-1 rounded-full px-4 py-2.5 text-xs font-semibold text-[#1D1D1F] dark:text-zinc-100"
           >
             <span>Lihat Detail</span>
             <ArrowUpRight className="h-3.5 w-3.5" />
           </Link>
         </div>
       </div>
-    </article>
+    </SpatialCard3D>
   );
 }
 
@@ -431,23 +422,12 @@ export function AutoPlayShowcaseIntro({
   if (featuredPosts.length === 0) return null;
 
   return (
-    <MotionSection className="bg-transparent py-16 sm:py-24">
+    <MotionSection className="bg-[#FBFBFD] py-16 transition-colors duration-300 dark:bg-[#1C1C1C] sm:py-24">
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-        {/* Section Pill */}
-        <div className="mx-auto max-w-3xl text-center">
-          <div className="liquid-glass-pill inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-xs font-bold text-[#1D1D1F] dark:text-zinc-200">
-            <span
-              className="h-2 w-2 animate-pulse rounded-full"
-              style={{ backgroundColor: "var(--neon-color)" }}
-            />
-            <span>STUDIO LIVE PREVIEW · AUTO-SLIDE CAROUSEL</span>
-          </div>
-        </div>
-
         {/* 3 Auto-Playing Instagram Feed Post Mockups (compact 3-column studio reel) */}
         <div
           className={cn(
-            "mx-auto mt-7 grid gap-5 sm:mt-8 lg:gap-6",
+            "mx-auto grid gap-5 lg:gap-6",
             featuredPosts.length === 1
               ? "max-w-md grid-cols-1"
               : featuredPosts.length === 2

@@ -21,10 +21,10 @@ export function Footer() {
 
   const waUrl = buildWhatsAppUrl(
     settings.whatsapp_number,
-    `Halo Mindaooo (${settings.brand_name || "ALAMDA CREACTIVE STUDIO"})! Saya ingin tanya-tanya soal jasa desain feed & Instastory ✨`
+    `Halo Mindaooo (${settings.brand_name || "ALAMDA CREACTIVE STUDIO"})! Saya ingin tanya-tanya soal jasa desain feed & Instastory.`
   );
 
-  // Discreet 5-tap trigger on copyright text (zero visible Admin link on public web!)
+  // Discreet 5-tap trigger on copyright text (zero visible Admin link on public web)
   const handleSecretCopyrightTap = () => {
     tapCountRef.current += 1;
     if (tapTimerRef.current) {
@@ -41,7 +41,7 @@ export function Footer() {
   };
 
   return (
-    <footer className="border-t border-white/75 bg-white/55 backdrop-blur-2xl dark:border-white/10 dark:bg-[#171717]/80">
+    <footer className="border-t border-black/[0.08] bg-[#FBFBFD] transition-colors duration-300 dark:border-white/[0.08] dark:bg-[#1C1C1C]">
       <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
         <div className="flex flex-col items-start justify-between gap-8 lg:flex-row lg:items-start">
           {/* Brand & Official Studio Logo */}
@@ -51,13 +51,13 @@ export function Footer() {
               <img
                 src="/images/logo/daofeed-wordmark-dark.png"
                 alt="Logo ALAMDA CREACTIVE STUDIO"
-                className="h-12 w-auto object-contain dark:hidden"
+                className="h-10 w-auto object-contain dark:hidden"
               />
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src="/images/logo/daofeed-wordmark-light.png"
                 alt="Logo ALAMDA CREACTIVE STUDIO"
-                className="hidden h-12 w-auto object-contain dark:block"
+                className="hidden h-10 w-auto object-contain dark:block"
               />
             </Link>
 
@@ -68,27 +68,27 @@ export function Footer() {
               ”
             </p>
 
-            <div className="flex items-start gap-2 pt-1 text-xs leading-relaxed text-[#86868B] dark:text-zinc-400">
+            <div className="flex items-start gap-2 pt-1 text-xs leading-relaxed text-[#6E6E73] dark:text-zinc-400">
               <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0" />
               <span>
-                <strong className="font-semibold text-[#424245] dark:text-zinc-200">
+                <strong className="font-semibold text-[#1D1D1F] dark:text-zinc-200">
                   {settings.company_name || "PT Alamda Creactive Studio"}
-                </strong>{" "}
-                — {settings.address}
+                </strong>
+                , {settings.address}
                 {settings.postal_code ? ` (${settings.postal_code})` : ""}
               </span>
             </div>
           </div>
 
           {/* Social & Direct Channels */}
-          <div className="flex flex-wrap items-center gap-2.5">
+          <div className="flex flex-wrap items-center gap-2">
             <a
               href={settings.instagram_url || "https://instagram.com/daofeed.in"}
               target="_blank"
               rel="noopener noreferrer"
-              className="liquid-glass-pill inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-sm font-medium text-[#1D1D1F] transition-all hover:-translate-y-0.5 dark:text-slate-100"
+              className="liquid-glass-pill inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-medium text-[#1D1D1F] dark:text-zinc-200 sm:text-sm"
             >
-              <Instagram className="h-4 w-4 text-pink-500" />
+              <Instagram className="h-4 w-4" />
               {settings.instagram_handle || "@daofeed.in"}
             </a>
             {settings.bio_site_url && (
@@ -96,9 +96,9 @@ export function Footer() {
                 href={settings.bio_site_url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="liquid-glass-pill inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-sm font-medium text-[#1D1D1F] transition-all hover:-translate-y-0.5 dark:text-slate-100"
+                className="liquid-glass-pill inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-medium text-[#1D1D1F] dark:text-zinc-200 sm:text-sm"
               >
-                <Globe className="h-4 w-4 text-indigo-500" />
+                <Globe className="h-4 w-4" />
                 Bio Site
               </a>
             )}
@@ -106,7 +106,7 @@ export function Footer() {
               href={settings.tiktok_url || "https://tiktok.com/@daofeed.in"}
               target="_blank"
               rel="noopener noreferrer"
-              className="liquid-glass-pill inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-sm font-medium text-[#1D1D1F] transition-all hover:-translate-y-0.5 dark:text-slate-100"
+              className="liquid-glass-pill inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-medium text-[#1D1D1F] dark:text-zinc-200 sm:text-sm"
             >
               <Music2 className="h-4 w-4" />
               TikTok
@@ -114,9 +114,9 @@ export function Footer() {
             {settings.email && (
               <a
                 href={`mailto:${settings.email}`}
-                className="liquid-glass-pill inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-sm font-medium text-[#1D1D1F] transition-all hover:-translate-y-0.5 dark:text-slate-100"
+                className="liquid-glass-pill inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-medium text-[#1D1D1F] dark:text-zinc-200 sm:text-sm"
               >
-                <Mail className="h-4 w-4 text-sky-500" />
+                <Mail className="h-4 w-4" />
                 Email
               </a>
             )}
@@ -124,7 +124,7 @@ export function Footer() {
               href={waUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 rounded-full border border-emerald-500/20 bg-emerald-50 px-4 py-2.5 text-sm font-semibold text-emerald-700 shadow-sm transition-all hover:-translate-y-0.5 hover:bg-emerald-100 dark:bg-emerald-500/15 dark:text-emerald-300 dark:hover:bg-emerald-500/25"
+              className="inline-flex items-center gap-2 rounded-full border border-emerald-600/20 bg-emerald-50 px-4 py-2 text-xs font-semibold text-emerald-700 transition-colors hover:bg-emerald-100 dark:border-emerald-500/25 dark:bg-emerald-500/15 dark:text-emerald-300 dark:hover:bg-emerald-500/25 sm:text-sm"
             >
               <MessageCircle className="h-4 w-4" />
               Chat Mindaooo
@@ -132,49 +132,46 @@ export function Footer() {
           </div>
         </div>
 
-        <div className="mt-10 flex flex-col items-start justify-between gap-4 border-t border-black/[0.06] pt-6 text-xs text-[#86868B] dark:border-white/[0.08] dark:text-zinc-400 sm:flex-row sm:items-center">
-          <p
-            onClick={handleSecretCopyrightTap}
-            className="select-none"
-          >
+        <div className="mt-10 flex flex-col items-start justify-between gap-4 border-t border-black/[0.06] pt-6 text-xs text-[#6E6E73] dark:border-white/[0.08] dark:text-zinc-400 sm:flex-row sm:items-center">
+          <p onClick={handleSecretCopyrightTap} className="select-none">
             © {new Date().getFullYear()} ALAMDA CREACTIVE STUDIO ·{" "}
             {settings.company_name || "PT Alamda Creactive Studio"}. Seluruh hak
             cipta dilindungi.
           </p>
-          <div className="flex flex-wrap items-center gap-4">
+          <div className="flex flex-wrap items-center gap-5">
             <Link
               href="/#portfolio"
-              className="hover:text-[#1D1D1F] dark:hover:text-white"
+              className="transition-colors hover:text-[#1D1D1F] dark:hover:text-white"
             >
               Portfolio
             </Link>
             <Link
               href="/member-area"
-              className="hover:text-[#1D1D1F] dark:hover:text-white"
+              className="transition-colors hover:text-[#1D1D1F] dark:hover:text-white"
             >
               Member Area
             </Link>
             <Link
               href="/#cara-order"
-              className="hover:text-[#1D1D1F] dark:hover:text-white"
+              className="transition-colors hover:text-[#1D1D1F] dark:hover:text-white"
             >
               Cara Order
             </Link>
             <Link
               href="/#harga"
-              className="hover:text-[#1D1D1F] dark:hover:text-white"
+              className="transition-colors hover:text-[#1D1D1F] dark:hover:text-white"
             >
               Harga
             </Link>
             <Link
               href="/#faq"
-              className="hover:text-[#1D1D1F] dark:hover:text-white"
+              className="transition-colors hover:text-[#1D1D1F] dark:hover:text-white"
             >
               Q&amp;A
             </Link>
             <Link
               href="/member"
-              className="hover:text-[#1D1D1F] dark:hover:text-white"
+              className="transition-colors hover:text-[#1D1D1F] dark:hover:text-white"
             >
               Member
             </Link>

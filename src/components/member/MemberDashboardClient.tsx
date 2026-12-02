@@ -52,6 +52,7 @@ import {
   PORTFOLIO_UPLOAD_BONUS_POINTS,
 } from "@/lib/loyalty";
 import { ThemeModeToggle } from "@/components/providers/SiteThemeProvider";
+import { SpatialCard3D } from "@/components/ui/SpatialCard3D";
 import { OrderFormModal } from "@/components/order/OrderFormModal";
 import { MemberAreaUploadModal } from "@/components/member/MemberAreaUploadModal";
 import { buildWhatsAppUrl, cn, formatRupiah } from "@/lib/utils";
@@ -514,22 +515,22 @@ export function MemberDashboardClient({
         onChange={handleAvatarFileChange}
       />
 
-      {/* Sticky Liquid Glass Member Top Bar */}
-      <header className="sticky top-0 z-30 border-b border-white/60 bg-white/75 backdrop-blur-2xl dark:border-white/12 dark:bg-[#181818]/80">
+      {/* Sticky Apple Translucent Member Top Bar */}
+      <header className="liquid-glass-nav sticky top-0 z-30">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6 lg:px-8">
           <div className="flex items-center gap-3">
             <Link
               href="/"
-              className="liquid-glass-pill inline-flex h-9 w-9 items-center justify-center rounded-full text-[#1D1D1F] transition-transform hover:scale-105 dark:text-white"
+              className="liquid-glass-pill inline-flex h-9 w-9 items-center justify-center rounded-full text-[#1D1D1F] dark:text-white"
               title="Kembali ke Website"
             >
               <ArrowLeft className="h-4 w-4" />
             </Link>
             <div>
-              <h1 className="text-sm font-extrabold leading-tight text-[#1D1D1F] dark:text-white sm:text-base">
+              <h1 className="text-sm font-semibold leading-tight text-[#1D1D1F] dark:text-[#F5F5F7] sm:text-base">
                 ALAMDA CREACTIVE STUDIO · Member
               </h1>
-              <p className="text-[11px] text-[#6E6E73] dark:text-slate-400">
+              <p className="text-[11px] text-[#6E6E73] dark:text-zinc-400">
                 {member.instagram_username || member.email} · ID{" "}
                 {member.member_code}
               </p>
@@ -540,9 +541,9 @@ export function MemberDashboardClient({
             <ThemeModeToggle compact />
             <Link
               href="/member-area"
-              className="liquid-glass-pill inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-xs font-bold text-[#1D1D1F] transition-transform hover:scale-[1.02] dark:text-sky-200"
+              className="liquid-glass-pill inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-xs font-semibold text-[#1D1D1F] dark:text-zinc-100"
             >
-              <Sparkles className="h-3.5 w-3.5 text-sky-500" />
+              <Layers className="h-3.5 w-3.5" />
               <span className="hidden md:inline">Member Area</span>
             </Link>
             <a
@@ -595,10 +596,13 @@ export function MemberDashboardClient({
       )}
 
       <main className="mx-auto max-w-6xl space-y-8 px-4 pt-7 sm:px-6 lg:px-8">
-        {/* 1. PROFIL MEMBER & APPLE WALLET DIGITAL CARD + CARA KUMPULKAN POIN */}
+        {/* 1. PROFIL MEMBER & APPLE WALLET 3D DIGITAL CARD + CARA KUMPULKAN POIN */}
         <section className="grid gap-6 lg:grid-cols-12">
-          {/* Digital Member Profile & Pass */}
-          <div className="liquid-glass-highlight relative overflow-hidden rounded-[34px] p-6 text-white sm:p-8 lg:col-span-7">
+          {/* Interactive 3D Metallic Apple Wallet Member Pass */}
+          <SpatialCard3D
+            intensity="card"
+            className="liquid-glass-highlight relative overflow-hidden rounded-[28px] p-6 text-white sm:p-8 lg:col-span-7"
+          >
             <div
               aria-hidden="true"
               className="pointer-events-none absolute -right-12 -top-12 h-52 w-52 rounded-full opacity-25 blur-3xl"
@@ -750,83 +754,84 @@ export function MemberDashboardClient({
                 Order &amp; Kumpulkan Poin
               </button>
             </div>
-          </div>
+          </SpatialCard3D>
 
-          {/* Cara Kumpulkan Poin Card */}
-          <div className="liquid-glass-card flex flex-col justify-between rounded-[34px] p-6 sm:p-7 lg:col-span-5">
+          {/* Cara Kumpulkan Poin Card (Spatial 3D) */}
+          <SpatialCard3D
+            intensity="subtle"
+            className="liquid-glass-card flex flex-col justify-between rounded-[28px] p-6 sm:p-7 lg:col-span-5"
+          >
             <div>
-              <div className="inline-flex items-center gap-1.5 rounded-full bg-sky-500/15 px-3 py-1 text-xs font-bold text-sky-700 dark:text-sky-300">
-                <Award className="h-3.5 w-3.5" />
-                <span>Cara Kumpulkan Poin</span>
-              </div>
-              <h3 className="mt-3 text-lg font-extrabold text-[#1D1D1F] dark:text-white">
-                Makin Sering Order, Makin Tinggi Peringkat &amp; Desain Gratis!
+              <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#6E6E73] dark:text-zinc-400">
+                Cara Kumpulkan Poin
+              </p>
+              <h3 className="mt-2 text-lg font-semibold tracking-tight text-[#1D1D1F] dark:text-[#F5F5F7]">
+                Makin Sering Order, Makin Cepat Tukar Desain Gratis.
               </h3>
 
-              <ul className="mt-4 space-y-2.5 text-xs text-[#424245] dark:text-slate-300">
-                <li className="flex items-start gap-2.5 rounded-2xl bg-white/60 p-3 dark:bg-white/[0.04]">
-                  <span className="text-base">🎁</span>
+              <ul className="mt-4 space-y-2.5 text-xs text-[#424245] dark:text-zinc-300">
+                <li className="flex items-start gap-3 rounded-xl bg-[#F5F5F7] p-3.5 dark:bg-[#1C1C1C]">
+                  <Gift className="mt-0.5 h-4 w-4 shrink-0 text-[#1D1D1F] dark:text-zinc-200" />
                   <div>
-                    <p className="font-bold text-[#1D1D1F] dark:text-white">
+                    <p className="font-semibold text-[#1D1D1F] dark:text-white">
                       Bonus Daftar Member: +20 Poin
                     </p>
-                    <p className="text-[#6E6E73] dark:text-slate-400">
+                    <p className="text-[#6E6E73] dark:text-zinc-400">
                       Otomatis masuk saat daftar via Google atau Email.
                     </p>
                   </div>
                 </li>
-                <li className="flex items-start gap-2.5 rounded-2xl bg-white/60 p-3 dark:bg-white/[0.04]">
-                  <span className="text-base">🛍️</span>
+                <li className="flex items-start gap-3 rounded-xl bg-[#F5F5F7] p-3.5 dark:bg-[#1C1C1C]">
+                  <ShoppingBag className="mt-0.5 h-4 w-4 shrink-0 text-[#1D1D1F] dark:text-zinc-200" />
                   <div>
-                    <p className="font-bold text-[#1D1D1F] dark:text-white">
+                    <p className="font-semibold text-[#1D1D1F] dark:text-white">
                       Setiap Order Selesai: 1 Poin / Rp 10.000
                     </p>
-                    <p className="text-[#6E6E73] dark:text-slate-400">
+                    <p className="text-[#6E6E73] dark:text-zinc-400">
                       Otomatis cair ke saldomu saat order berstatus{" "}
-                      <strong>Selesai &amp; Lunas</strong>.
+                      <strong className="font-semibold">Selesai &amp; Lunas</strong>.
                     </p>
                   </div>
                 </li>
-                <li className="flex items-start gap-2.5 rounded-2xl bg-white/60 p-3 dark:bg-white/[0.04]">
-                  <span className="text-base">📸</span>
+                <li className="flex items-start gap-3 rounded-xl bg-[#F5F5F7] p-3.5 dark:bg-[#1C1C1C]">
+                  <Upload className="mt-0.5 h-4 w-4 shrink-0 text-[#1D1D1F] dark:text-zinc-200" />
                   <div>
-                    <p className="font-bold text-[#1D1D1F] dark:text-white">
+                    <p className="font-semibold text-[#1D1D1F] dark:text-white">
                       Upload Hasil Desain di Member Area: +
                       {PORTFOLIO_UPLOAD_BONUS_POINTS} Poin
                     </p>
-                    <p className="text-[#6E6E73] dark:text-slate-400">
+                    <p className="text-[#6E6E73] dark:text-zinc-400">
                       Bagikan hasil desain orderanmu di halaman khusus Member
-                      Area &amp; langsung dapat bonus poin!
+                      Area untuk langsung mendapat bonus poin.
                     </p>
                   </div>
                 </li>
-                <li className="flex items-start gap-2.5 rounded-2xl bg-white/60 p-3 dark:bg-white/[0.04]">
-                  <span className="text-base">🏆</span>
+                <li className="flex items-start gap-3 rounded-xl bg-[#F5F5F7] p-3.5 dark:bg-[#1C1C1C]">
+                  <Trophy className="mt-0.5 h-4 w-4 shrink-0 text-[#1D1D1F] dark:text-zinc-200" />
                   <div>
-                    <p className="font-bold text-[#1D1D1F] dark:text-white">
+                    <p className="font-semibold text-[#1D1D1F] dark:text-white">
                       Naik Peringkat Member Tersering &amp; Level VIP
                     </p>
-                    <p className="text-[#6E6E73] dark:text-slate-400">
+                    <p className="text-[#6E6E73] dark:text-zinc-400">
                       Summit Club +10% poin · Peak VIP +20% poin + masuk Hall of
-                      Fame!
+                      Fame.
                     </p>
                   </div>
                 </li>
               </ul>
             </div>
-          </div>
+          </SpatialCard3D>
         </section>
 
         {/* 2. SISTEM PERINGKAT MEMBER TERSERING (HALL OF FAME & LEADERBOARD) */}
-        <section className="liquid-glass-card rounded-[34px] p-6 sm:p-8">
+        <section className="liquid-glass-card rounded-[28px] p-6 sm:p-8">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
-              <div className="inline-flex items-center gap-1.5 rounded-full bg-amber-500/15 px-3 py-1 text-xs font-bold text-amber-700 dark:bg-amber-400/20 dark:text-amber-200">
-                <Trophy className="h-3.5 w-3.5" />
-                <span>Hall of Fame · Sistem Peringkat Member</span>
-              </div>
-              <h2 className="mt-2 text-2xl font-extrabold tracking-tight text-[#1D1D1F] dark:text-white">
-                Peringkat Member Paling Sering Order 🏆
+              <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#6E6E73] dark:text-zinc-400">
+                Hall of Fame · Sistem Peringkat Member
+              </p>
+              <h2 className="mt-1.5 text-2xl font-semibold tracking-tight text-[#1D1D1F] dark:text-[#F5F5F7]">
+                Peringkat Member Paling Sering Order.
               </h2>
               <p className="mt-1 text-xs text-[#6E6E73] dark:text-slate-400 sm:text-sm">
                 Peringkat diurutkan otomatis berdasarkan{" "}

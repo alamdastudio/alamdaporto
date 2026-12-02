@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { SiteThemeProvider } from "@/components/providers/SiteThemeProvider";
 import { LiquidGlassBackground } from "@/components/ui/LiquidGlassBackground";
-import { DevicePreviewSwitcher } from "@/components/ui/DevicePreviewSwitcher";
+import { AppleSpatialCursor } from "@/components/ui/AppleSpatialCursor";
 import { SecretAdminGateTrigger } from "@/components/ui/SecretAdminGateTrigger";
 import { VisitTracker } from "@/components/providers/VisitTracker";
 import { fetchSettings } from "@/lib/data";
@@ -12,9 +12,9 @@ export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title:
-    "ALAMDA CREACTIVE STUDIO — Jasa Desain Feed Carousel & Instastory Estetik",
+    "ALAMDA CREACTIVE STUDIO | Jasa Desain Feed Carousel & Instastory Estetik",
   description:
-    "Turning your moments into aesthetic digital masterpieces. Jasa desain feed Instagram & Instastory kekinian — seamless carousel, editorial typography, moody cinematic, hingga magazine layout oleh ALAMDA CREACTIVE STUDIO (PT Alamda Creactive Studio, Yogyakarta).",
+    "Turning your moments into aesthetic digital masterpieces. Jasa desain feed Instagram & Instastory kekinian: seamless carousel, editorial typography, moody cinematic, hingga magazine layout oleh ALAMDA CREACTIVE STUDIO (PT Alamda Creactive Studio, Yogyakarta).",
   keywords: [
     "ALAMDA CREACTIVE STUDIO",
     "PT Alamda Creactive Studio",
@@ -80,8 +80,8 @@ export default async function RootLayout({
         <SiteThemeProvider initialSettings={initialSettings}>
           <VisitTracker />
           <LiquidGlassBackground />
+          <AppleSpatialCursor />
           <div className="relative z-10">{children}</div>
-          <DevicePreviewSwitcher />
           <SecretAdminGateTrigger />
         </SiteThemeProvider>
       </body>

@@ -52,6 +52,7 @@ import {
   ThemeModeToggle,
   useSiteSettings,
 } from "@/components/providers/SiteThemeProvider";
+import { SpatialCard3D } from "@/components/ui/SpatialCard3D";
 import { cn, formatDateId, formatRupiah } from "@/lib/utils";
 
 interface AdminDashboardClientProps {
@@ -471,16 +472,19 @@ export function AdminDashboardClient({
 
       <main className="mx-auto max-w-6xl px-4 pt-8 sm:px-6 lg:px-8">
         {/* Top Action Hero Banner */}
-        <div className="flex flex-col items-start justify-between gap-4 rounded-[30px] border border-black/[0.06] bg-white p-6 shadow-apple-card dark:border-white/[0.08] dark:bg-[#222224] sm:flex-row sm:items-center sm:p-7">
+        <SpatialCard3D
+          intensity="subtle"
+          className="liquid-glass-card flex flex-col items-start justify-between gap-4 rounded-[26px] p-6 sm:flex-row sm:items-center sm:p-7"
+        >
           <div>
-            <h2 className="text-2xl font-extrabold tracking-tight text-[#1D1D1F] dark:text-white">
+            <h2 className="text-2xl font-semibold tracking-[-0.025em] text-[#1D1D1F] dark:text-[#F5F5F7]">
               Dashboard Studio
             </h2>
             <p className="mt-1 text-sm text-[#6E6E73] dark:text-zinc-400">
-              Total <strong className="text-[#1D1D1F] dark:text-white">{portfolios.length}</strong> portfolio (
-              <span className="text-emerald-600 dark:text-emerald-400">{publishedCount} Published</span>
-              , <span className="text-amber-600 dark:text-amber-400">{draftCount} Draft</span>
-              , <span className="text-sky-600 dark:text-sky-400">⭐ {heroCount} di Hero</span>)
+              Total <strong className="font-semibold tabular-nums text-[#1D1D1F] dark:text-white">{portfolios.length}</strong> portfolio (
+              <span className="tabular-nums text-emerald-600 dark:text-emerald-400">{publishedCount} Published</span>
+              , <span className="tabular-nums text-amber-600 dark:text-amber-400">{draftCount} Draft</span>
+              , <span className="tabular-nums text-sky-600 dark:text-sky-400">{heroCount} di Highlight</span>)
             </p>
           </div>
 
@@ -488,19 +492,19 @@ export function AdminDashboardClient({
             <button
               type="button"
               onClick={() => setManualOrderOpen(true)}
-              className="liquid-glass-pill inline-flex w-full items-center justify-center gap-1.5 rounded-full px-4 py-3.5 text-sm font-bold text-[#1D1D1F] transition-all hover:scale-[1.02] dark:text-white sm:w-auto"
+              className="liquid-glass-pill inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-full px-4 py-3 text-sm font-semibold text-[#1D1D1F] dark:text-white sm:w-auto"
             >
               <Plus className="h-4 w-4 text-emerald-500" />
               <span>Tambah Pesanan</span>
             </button>
             <Link
               href="/admin/orders"
-              className="liquid-glass-pill inline-flex w-full items-center justify-center gap-2 rounded-full px-5 py-3.5 text-sm font-bold text-[#1D1D1F] transition-all hover:scale-[1.02] dark:text-white sm:w-auto"
+              className="liquid-glass-pill inline-flex w-full items-center justify-center gap-2 rounded-full px-5 py-3 text-sm font-semibold text-[#1D1D1F] dark:text-white sm:w-auto"
             >
               <Database className="h-4 w-4 text-sky-500" />
               <span>Database Klien ({totalOrdersCount})</span>
               {newOrdersCount > 0 && (
-                <span className="rounded-full bg-sky-500 px-2 py-0.5 text-[10px] font-black text-white">
+                <span className="rounded-full bg-sky-500 px-2 py-0.5 text-[10px] font-bold tabular-nums text-white">
                   {newOrdersCount} Baru
                 </span>
               )}
@@ -511,16 +515,16 @@ export function AdminDashboardClient({
                 setEditingPortfolio(null);
                 setModalOpen(true);
               }}
-              className="liquid-glass-btn-primary inline-flex w-full items-center justify-center gap-2 rounded-full px-6 py-3.5 text-sm font-bold text-white transition-all hover:scale-[1.02] active:scale-[0.98] sm:w-auto"
+              className="liquid-glass-btn-primary inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-semibold text-white sm:w-auto"
             >
-              <Plus className="h-5 w-5" />
+              <Plus className="h-4 w-4" />
               Tambah Portfolio Baru
             </button>
           </div>
-        </div>
+        </SpatialCard3D>
 
         {/* Website Visitor Analytics Summary Panel */}
-        <section className="mt-5 rounded-[30px] border border-black/[0.06] bg-white p-5 shadow-apple-card dark:border-white/[0.08] dark:bg-[#222224] sm:p-6">
+        <section className="liquid-glass-card mt-5 rounded-[26px] p-5 sm:p-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2.5">
               <span

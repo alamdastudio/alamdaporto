@@ -11,7 +11,7 @@ import {
   Send,
   Smartphone,
 } from "lucide-react";
-import { getCategoryEmoji, Portfolio } from "@/types/database";
+import { Portfolio } from "@/types/database";
 import {
   emitLikeSync,
   isPortfolioLiked,
@@ -239,17 +239,17 @@ export function TiltPortfolioCard({
                 isStory ? "top-2.5" : "top-0"
               )}
             >
-              <span className="max-w-[66%] truncate rounded-full bg-white/90 px-2.5 py-1 text-[10px] font-semibold text-[#1D1D1F] shadow-sm backdrop-blur-md sm:px-3 sm:text-xs">
-                {getCategoryEmoji(portfolio.category)} {portfolio.category}
+              <span className="max-w-[66%] truncate rounded-full bg-white/92 px-2.5 py-1 text-[10px] font-semibold text-[#1D1D1F] shadow-sm sm:px-3 sm:text-xs">
+                {portfolio.category}
               </span>
 
               {isStory ? (
-                <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-gradient-to-r from-pink-500 to-orange-500 px-2.5 py-1 text-[10px] font-bold text-white shadow-sm sm:text-xs">
+                <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#1D1D1F]/80 px-2.5 py-1 text-[10px] font-semibold text-white backdrop-blur-md sm:text-xs">
                   <Smartphone className="h-3 w-3" />
                   Story · {portfolio.slide_count}
                 </span>
               ) : (
-                <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-black/55 px-2.5 py-1 text-[10px] font-semibold text-white backdrop-blur-md sm:text-xs">
+                <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#1D1D1F]/70 px-2.5 py-1 text-[10px] font-semibold text-white backdrop-blur-md sm:text-xs">
                   <Layers className="h-3 w-3" />
                   {portfolio.slide_count}
                 </span>
@@ -263,16 +263,16 @@ export function TiltPortfolioCard({
               </h3>
               <p className="mt-1 hidden text-xs text-white/75 sm:block">
                 {isStory
-                  ? `Klik untuk lihat ${portfolio.slide_count} frame Instastory →`
-                  : `Klik untuk swipe ${portfolio.slide_count} slide →`}
+                  ? `Lihat ${portfolio.slide_count} frame Instastory`
+                  : `Geser ${portfolio.slide_count} slide`}
               </p>
             </div>
           </div>
         </Link>
       </div>
 
-      {/* Compact Liquid Glass Instagram-Style Like, Comment, Share & Bookmark Bar */}
-      <div className="flex items-center justify-between border-t border-white/60 bg-white/55 px-2.5 py-2 backdrop-blur-xl dark:border-white/10 dark:bg-[#1E1E20]/85 sm:px-3.5 sm:py-2.5">
+      {/* Compact Matte Instagram-Style Like, Comment, Share & Bookmark Bar */}
+      <div className="flex items-center justify-between border-t border-black/[0.06] bg-white px-2.5 py-2 dark:border-white/[0.08] dark:bg-[#242426] sm:px-3.5 sm:py-2.5">
         <div className="flex items-center gap-2.5 sm:gap-3.5">
           <button
             type="button"

@@ -7,14 +7,13 @@ import {
   ShieldCheck,
   CheckCircle2,
   Camera,
-  Sparkles,
   Palette,
-  ArrowRight,
   Calculator,
   Zap,
   Gift,
 } from "lucide-react";
 import { MotionSection } from "@/components/ui/MotionSection";
+import { SpatialCard3D } from "@/components/ui/SpatialCard3D";
 import { useSiteSettings } from "@/components/providers/SiteThemeProvider";
 import { SelectedOrderPreset } from "@/components/sections/PricingSection";
 import { calculateOrderPrice } from "@/lib/pricing";
@@ -31,20 +30,20 @@ interface HowToOrderSectionProps {
 const STEPS = [
   {
     number: "01",
-    title: "Pilih Konsep & Kirim Foto 📸",
-    desc: "Pilih kategori momen & konsep desain favoritmu, lalu kirim foto lewat Google Drive atau WhatsApp. Tanpa DP di awal!",
+    title: "Pilih Konsep & Kirim Foto",
+    desc: "Pilih kategori momen dan konsep desain favoritmu, lalu kirim foto lewat Google Drive atau WhatsApp. Tanpa DP di awal.",
     icon: Camera,
   },
   {
     number: "02",
-    title: "Proses Desain & Revisi Sepuasnya 🎨",
-    desc: "Kami racik desainmu dari nol sesuai brief. Cek preview hasilnya dan ajukan revisi tanpa batas sampai kamu benar-benar puas.",
+    title: "Proses Desain & Revisi Sepuasnya",
+    desc: "Kami susun desainmu dari nol sesuai brief. Cek preview hasilnya dan ajukan revisi tanpa batas sampai kamu benar-benar puas.",
     icon: Palette,
   },
   {
     number: "03",
-    title: "Setuju (ACC), Baru Bayar ✅",
-    desc: "Sudah cocok 100% dan desain disetujui? Baru lakukan pembayaran! Semua file final high-res siap upload langsung dikirim via Google Drive.",
+    title: "Setuju (ACC), Baru Bayar",
+    desc: "Sudah cocok 100% dan desain disetujui? Baru lakukan pembayaran. Semua file final resolusi tinggi siap upload langsung dikirim via Google Drive.",
     icon: CheckCircle2,
   },
 ];
@@ -66,71 +65,75 @@ export function HowToOrderSection({
   return (
     <MotionSection
       id="cara-order"
-      className="scroll-mt-24 bg-transparent py-20 sm:py-28"
+      className="scroll-mt-20 border-t border-black/[0.06] bg-[#FBFBFD] py-20 transition-colors duration-300 dark:border-white/[0.07] dark:bg-[#1C1C1C] sm:py-28"
     >
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-        <div className="mx-auto max-w-2xl text-center">
-          <p className="text-xs font-semibold uppercase tracking-widest text-[#86868B] dark:text-slate-400">
-            Alur Pemesanan Mudah
-          </p>
-          <h2 className="mt-2 text-3xl font-extrabold tracking-tight text-[#1D1D1F] dark:text-white sm:text-5xl">
-            3 Langkah Menuju Feed Estetik.
-          </h2>
-          <p className="mt-3 text-base text-[#6E6E73] dark:text-slate-400 sm:text-lg">
-            Simpel, tanpa ribet, dan tanpa DP — klik tombol order kapan saja
-            untuk buka kalkulator &amp; form pemesanan instan.
+        {/* Asymmetric Editorial Header */}
+        <div className="flex flex-col items-start justify-between gap-4 lg:flex-row lg:items-end">
+          <div className="max-w-xl">
+            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#6E6E73] dark:text-zinc-400">
+              Alur Pemesanan
+            </p>
+            <h2 className="mt-2 text-3xl font-semibold tracking-[-0.03em] text-[#1D1D1F] dark:text-[#F5F5F7] sm:text-5xl">
+              3 Langkah Menuju Feed Estetik.
+            </h2>
+          </div>
+          <p className="max-w-md text-base leading-relaxed text-[#6E6E73] dark:text-zinc-400">
+            Alur ringkas tanpa DP di awal. Buka form order kapan saja untuk
+            menghitung estimasi biaya secara instan.
           </p>
         </div>
 
-        {/* 3 Animated Steps */}
+        {/* 3 Architectural Step Cards */}
         <div className="mt-12 grid gap-5 md:grid-cols-3">
           {STEPS.map((step, index) => {
             const Icon = step.icon;
             return (
               <motion.div
                 key={step.number}
-                initial={{ opacity: 0, y: 24 }}
+                initial={{ opacity: 0, y: 18 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, amount: 0.25 }}
-                transition={{ duration: 0.55, delay: index * 0.12 }}
-                className="liquid-glass-card group relative rounded-3xl p-7 transition-all duration-300 hover:-translate-y-1"
+                transition={{ duration: 0.45, delay: index * 0.08 }}
               >
-                <div className="flex items-center justify-between">
-                  <span
-                    className="flex h-12 w-12 items-center justify-center rounded-2xl text-white shadow-sm transition-transform duration-300 group-hover:scale-105"
-                    style={{ backgroundColor: "var(--accent-color)" }}
-                  >
-                    <Icon className="h-6 w-6" />
-                  </span>
-                  <span className="text-3xl font-black tracking-tighter text-black/[0.08] dark:text-white/[0.08]">
-                    {step.number}
-                  </span>
-                </div>
-                <h3 className="mt-6 text-lg font-bold text-[#1D1D1F] dark:text-white">
-                  {step.title}
-                </h3>
-                <p className="mt-2 text-sm leading-relaxed text-[#6E6E73] dark:text-slate-400">
-                  {step.desc}
-                </p>
+                <SpatialCard3D
+                  intensity="medium"
+                  className="liquid-glass-card h-full rounded-2xl p-7"
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#F5F5F7] text-[#1D1D1F] dark:bg-white/[0.08] dark:text-[#F5F5F7]">
+                      <Icon className="h-5 w-5" />
+                    </span>
+                    <span className="text-sm font-semibold tabular-nums tracking-wider text-[#86868B] dark:text-zinc-500">
+                      {step.number}
+                    </span>
+                  </div>
+                  <h3 className="mt-6 text-lg font-semibold tracking-tight text-[#1D1D1F] dark:text-[#F5F5F7]">
+                    {step.title}
+                  </h3>
+                  <p className="mt-2 text-sm leading-relaxed text-[#6E6E73] dark:text-zinc-400">
+                    {step.desc}
+                  </p>
+                </SpatialCard3D>
               </motion.div>
             );
           })}
         </div>
 
-        {/* Clean 2-Column Bento: No-DP Guarantee + Pop-up Order Launcher */}
-        <div className="mt-10 grid items-stretch gap-6 lg:grid-cols-12">
-          {/* Left: No-DP Guarantee & Fast Track Liquid Glass Highlight Card */}
-          <div className="liquid-glass-highlight flex flex-col justify-between rounded-[32px] p-7 text-white sm:p-8 lg:col-span-7">
+        {/* 2-Column Bento: No-DP Guarantee + Pop-up Order Launcher */}
+        <div className="mt-8 grid items-stretch gap-5 lg:grid-cols-12">
+          {/* Left: No-DP Guarantee & Fast Track Highlight Card */}
+          <div className="liquid-glass-highlight flex flex-col justify-between rounded-[24px] p-7 text-white sm:p-8 lg:col-span-7">
             <div>
-              <div className="inline-flex items-center gap-2 rounded-full bg-emerald-500/15 px-3.5 py-1.5 text-xs font-semibold text-emerald-300">
-                <ShieldCheck className="h-3.5 w-3.5" />
+              <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-emerald-300">
+                <ShieldCheck className="h-4 w-4" />
                 <span>Pembayaran 100% Aman</span>
               </div>
-              <h3 className="mt-4 text-2xl font-bold leading-snug sm:text-3xl">
+              <h3 className="mt-3 text-2xl font-semibold leading-snug tracking-[-0.02em] sm:text-3xl">
                 Tanpa DP di Awal. Bayar Setelah Disetujui.
               </h3>
               <p className="mt-3 text-sm leading-relaxed text-white/75">
-                Nggak perlu khawatir hasil meleset dari ekspektasi. Kami
+                Tidak perlu khawatir hasil meleset dari ekspektasi. Kami
                 kerjakan desainmu dari nol terlebih dahulu, bebas revisi sampai
                 cocok, dan pembayaran baru dilakukan setelah desain 100% kamu
                 setujui (ACC).
@@ -138,68 +141,68 @@ export function HowToOrderSection({
             </div>
 
             <div className="mt-6 grid grid-cols-2 gap-3 border-t border-white/10 pt-5 text-xs sm:grid-cols-4">
-              <div className="rounded-2xl bg-white/[0.06] p-3.5">
+              <div className="rounded-xl bg-white/[0.06] p-3.5">
                 <p className="text-white/60">Uang Muka</p>
-                <p className="mt-1 text-sm font-bold text-emerald-300">
+                <p className="mt-1 text-sm font-semibold text-emerald-300">
                   Rp 0 (Tanpa DP)
                 </p>
               </div>
-              <div className="rounded-2xl bg-white/[0.06] p-3.5">
+              <div className="rounded-xl bg-white/[0.06] p-3.5">
                 <p className="text-white/60">Pelunasan</p>
-                <p className="mt-1 text-sm font-bold text-white">
-                  Setelah ACC ✅
+                <p className="mt-1 text-sm font-semibold text-white">
+                  Setelah ACC
                 </p>
               </div>
-              <div className="rounded-2xl bg-white/[0.06] p-3.5">
+              <div className="rounded-xl bg-white/[0.06] p-3.5">
                 <p className="text-white/60">Reguler</p>
-                <p className="mt-1 text-sm font-bold text-white">
+                <p className="mt-1 text-sm font-semibold text-white">
                   Sesuai Antrean
                 </p>
               </div>
-              <div className="rounded-2xl bg-amber-400/15 p-3.5 ring-1 ring-amber-400/25">
-                <p className="text-amber-200/80">Butuh Cepat?</p>
-                <p className="mt-1 text-sm font-bold text-amber-300">
-                  Fast Track ⚡
+              <div className="rounded-xl bg-white/[0.08] p-3.5 ring-1 ring-white/15">
+                <p className="text-amber-200/80">Prioritas</p>
+                <p className="mt-1 text-sm font-semibold text-amber-300">
+                  Fast Track
                 </p>
               </div>
             </div>
           </div>
 
-          {/* Right: Clean Liquid Glass Pop-Up Form Order Trigger Card */}
-          <div className="liquid-glass-card flex flex-col justify-between rounded-[32px] p-7 sm:p-8 lg:col-span-5">
+          {/* Right: Order Launcher Card */}
+          <div className="liquid-glass-card flex flex-col justify-between rounded-[24px] p-7 sm:p-8 lg:col-span-5">
             <div>
-              <div className="inline-flex items-center gap-1.5 rounded-full bg-[#F5F5F7] px-3 py-1 text-xs font-bold text-[#1D1D1F] dark:bg-white/10 dark:text-zinc-200">
+              <div className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.14em] text-[#6E6E73] dark:text-zinc-400">
                 <Calculator className="h-3.5 w-3.5" />
-                <span>Form Order &amp; Kalkulator Pop-Up</span>
+                <span>Kalkulator &amp; Form Order</span>
               </div>
 
-              <h3 className="mt-4 text-2xl font-extrabold tracking-tight text-[#1D1D1F] dark:text-white">
-                Siap Bikin Feed-mu Makin Estetik? ✨
+              <h3 className="mt-3 text-2xl font-semibold tracking-[-0.02em] text-[#1D1D1F] dark:text-[#F5F5F7]">
+                Siap Mulai Desain Feed-mu?
               </h3>
               <p className="mt-2 text-sm leading-relaxed text-[#6E6E73] dark:text-zinc-400">
-                Isi form singkat lewat pop-up untuk pilih kategori momen, konsep
-                desain, jumlah slide rekomendasi (5/10/15/20 atau custom),
-                Add-On, hingga opsi Fast Track.
+                Isi form singkat untuk memilih kategori momen, konsep desain,
+                jumlah slide (5/10/15/20 atau custom), Add-On, hingga opsi Fast
+                Track.
               </p>
 
               {/* Current Selected Preset Preview */}
-              <div className="mt-5 rounded-2xl border border-black/[0.06] bg-white p-4 dark:border-white/10 dark:bg-[#222224]">
-                <div className="flex items-center justify-between gap-2 text-xs text-[#86868B] dark:text-slate-400">
-                  <span>Estimasi paket aktif saat ini</span>
-                  <span className="inline-flex items-center gap-1 font-semibold text-amber-600 dark:text-amber-300">
+              <div className="mt-5 rounded-xl border border-black/[0.06] bg-[#F5F5F7] p-4 dark:border-white/[0.08] dark:bg-[#1C1C1C]">
+                <div className="flex items-center justify-between gap-2 text-xs text-[#6E6E73] dark:text-zinc-400">
+                  <span>Estimasi paket aktif</span>
+                  <span className="inline-flex items-center gap-1 font-medium text-amber-600 dark:text-amber-300">
                     <Zap className="h-3 w-3" />
                     Fast Track tersedia
                   </span>
                 </div>
                 <div className="mt-1.5 flex items-baseline justify-between gap-2">
-                  <p className="text-sm font-bold text-[#1D1D1F] dark:text-white">
+                  <p className="text-sm font-semibold text-[#1D1D1F] dark:text-white">
                     {selectedPreset.serviceType === "feed"
                       ? `Feed Carousel · ${clampedQty} Slide`
                       : `Instastory · ${clampedQty} Story`}
                     {selectedPreset.includeAddon ? " + Add-On" : ""}
                   </p>
                   <p
-                    className="text-lg font-black"
+                    className="text-lg font-bold tabular-nums"
                     style={{ color: "var(--accent-color)" }}
                   >
                     {formatRupiah(priceCalc.total)}
@@ -212,52 +215,50 @@ export function HowToOrderSection({
               <button
                 type="button"
                 onClick={onOpenOrderModal}
-                className="liquid-glass-btn-primary group flex w-full items-center justify-center gap-2 rounded-full py-4 text-sm font-bold text-white transition-all hover:scale-[1.01] active:scale-[0.98] sm:text-base"
+                className="liquid-glass-btn-primary flex w-full cursor-pointer items-center justify-center rounded-full py-3.5 text-sm font-semibold text-white sm:text-[15px]"
               >
-                <Sparkles className="h-4 w-4" />
-                <span>Buka Form Order Sekarang</span>
-                <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" />
+                Buka Form Order Sekarang
               </button>
 
               <a
                 href="#portfolio"
-                className="block text-center text-xs font-semibold text-[#6E6E73] transition-colors hover:text-[#1D1D1F] dark:text-slate-400 dark:hover:text-white"
+                className="block text-center text-xs font-medium text-[#6E6E73] transition-colors hover:text-[#1D1D1F] dark:text-zinc-400 dark:hover:text-white"
               >
-                Masih bingung pilih konsep? Lihat referensi di Portfolio →
+                Masih memilih konsep? Lihat referensi di Portfolio
               </a>
             </div>
           </div>
         </div>
 
         {/* ALAMDA CREACTIVE STUDIO Member Club & Member Area Strip */}
-        <div className="liquid-glass-card mt-6 flex flex-col items-start justify-between gap-5 rounded-[30px] p-6 sm:flex-row sm:items-center sm:px-8">
+        <div className="liquid-glass-card mt-5 flex flex-col items-start justify-between gap-5 rounded-[24px] p-6 sm:flex-row sm:items-center sm:px-8">
           <div className="flex items-start gap-4">
             <span
-              className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl text-white"
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-white"
               style={{ backgroundColor: "var(--accent-color)" }}
             >
-              <Gift className="h-6 w-6" />
+              <Gift className="h-5 w-5" />
             </span>
             <div>
               <p
-                className="text-[11px] font-bold uppercase tracking-widest"
+                className="text-[11px] font-semibold uppercase tracking-[0.14em]"
                 style={{ color: "var(--accent-color)" }}
               >
-                ALAMDA CREACTIVE STUDIO · Member Club &amp; Member Area 🎁
+                ALAMDA CREACTIVE STUDIO · Member Club &amp; Member Area
               </p>
-              <h4 className="mt-1 text-base font-extrabold text-[#1D1D1F] dark:text-white sm:text-lg">
+              <h4 className="mt-1 text-base font-semibold text-[#1D1D1F] dark:text-[#F5F5F7] sm:text-lg">
                 {member
-                  ? `Halo ${member.full_name}! Saldo kamu saat ini ${member.points_balance} Poin.`
-                  : `Order Tanpa Daftar Tetap Bisa — atau Daftar Member & Klaim +${WELCOME_BONUS_POINTS} Poin!`}
+                  ? `Halo ${member.full_name}. Saldo kamu saat ini ${member.points_balance} Poin.`
+                  : `Order Tanpa Daftar Tetap Bisa, atau Daftar Member untuk +${WELCOME_BONUS_POINTS} Poin.`}
               </h4>
-              <p className="mt-1 text-xs leading-relaxed text-[#6E6E73] dark:text-slate-300">
-                Setiap order selesai &amp; upload karya di{" "}
-                <strong>Member Area</strong> otomatis menambah poin. Kumpulkan
-                50–250 poin untuk tukar{" "}
-                <strong>
-                  Gratis Add-On Grading, Gratis Instastory, Diskon Rp 25.000,
-                  hingga Gratis Paket 5 Slide Feed!
-                </strong>
+              <p className="mt-1 text-xs leading-relaxed text-[#6E6E73] dark:text-zinc-400">
+                Setiap order selesai dan upload karya di{" "}
+                <strong className="font-semibold text-[#1D1D1F] dark:text-zinc-200">
+                  Member Area
+                </strong>{" "}
+                otomatis menambah poin. Kumpulkan 50 hingga 250 poin untuk tukar
+                Gratis Add-On Grading, Gratis Instastory, Diskon Rp 25.000,
+                hingga Gratis Paket 5 Slide Feed.
               </p>
             </div>
           </div>
@@ -267,28 +268,28 @@ export function HowToOrderSection({
               <>
                 <Link
                   href="/member-area"
-                  className="liquid-glass-pill inline-flex flex-1 items-center justify-center gap-1.5 rounded-full px-4 py-3 text-xs font-bold text-[#1D1D1F] dark:text-zinc-100 sm:flex-none"
+                  className="liquid-glass-pill inline-flex flex-1 items-center justify-center rounded-full px-4 py-2.5 text-xs font-semibold text-[#1D1D1F] dark:text-zinc-100 sm:flex-none"
                 >
-                  Member Area ✨
+                  Member Area
                 </Link>
                 <Link
                   href="/member"
-                  className="liquid-glass-btn-primary inline-flex flex-1 items-center justify-center gap-1.5 rounded-full px-5 py-3 text-xs font-bold text-white sm:flex-none"
+                  className="liquid-glass-btn-primary inline-flex flex-1 items-center justify-center rounded-full px-5 py-2.5 text-xs font-semibold text-white sm:flex-none"
                 >
-                  Buka Kartu Member &amp; Poin →
+                  Buka Kartu Member
                 </Link>
               </>
             ) : (
               <>
                 <Link
                   href="/login?tab=register"
-                  className="liquid-glass-btn-primary inline-flex flex-1 items-center justify-center gap-1.5 rounded-full px-5 py-3 text-xs font-bold text-white sm:flex-none"
+                  className="liquid-glass-btn-primary inline-flex flex-1 items-center justify-center rounded-full px-5 py-2.5 text-xs font-semibold text-white sm:flex-none"
                 >
-                  Daftar Member (+{WELCOME_BONUS_POINTS} Poin) ✨
+                  Daftar Member (+{WELCOME_BONUS_POINTS} Poin)
                 </Link>
                 <Link
                   href="/member-area"
-                  className="liquid-glass-pill inline-flex items-center justify-center rounded-full px-4 py-3 text-xs font-bold text-[#1D1D1F] dark:text-white"
+                  className="liquid-glass-pill inline-flex items-center justify-center rounded-full px-4 py-2.5 text-xs font-semibold text-[#1D1D1F] dark:text-white"
                 >
                   Member Area
                 </Link>

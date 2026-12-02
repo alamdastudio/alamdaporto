@@ -36,6 +36,7 @@ import {
 } from "@/lib/social-client";
 import { Navbar } from "@/components/ui/Navbar";
 import { Footer } from "@/components/ui/Footer";
+import { SpatialCard3D } from "@/components/ui/SpatialCard3D";
 
 interface PortfolioDetailClientProps {
   initialPortfolio: Portfolio | null;
@@ -262,22 +263,24 @@ export function PortfolioDetailClient({
           </button>
         </div>
 
-        {/* Apple Liquid Glass Instagram Post Card Container */}
-        <div className="liquid-glass-card overflow-hidden rounded-[34px] p-4 sm:p-8">
+        {/* Apple Spatial 3D Portfolio Showcase Container */}
+        <div className="liquid-glass-card overflow-hidden rounded-[28px] p-4 sm:p-8">
           <div className="grid items-start gap-8 lg:grid-cols-12 lg:gap-10">
             {/* Left: 3D Interactive Viewer + Instagram Action Strip */}
             <div className="mx-auto w-full max-w-[440px] lg:col-span-6 lg:max-w-none">
-              <SeamlessCarousel3D
-                slides={portfolio.slides}
-                title={portfolio.title}
-                mediaType={portfolio.media_type}
-                designConcept={portfolio.design_concept}
-                priorityFirst
-                showPanoramaStrip
-              />
+              <SpatialCard3D intensity="subtle" glare={false}>
+                <SeamlessCarousel3D
+                  slides={portfolio.slides}
+                  title={portfolio.title}
+                  mediaType={portfolio.media_type}
+                  designConcept={portfolio.design_concept}
+                  priorityFirst
+                  showPanoramaStrip
+                />
+              </SpatialCard3D>
 
               {/* Authentic Instagram Interaction Bar */}
-              <div className="mt-4 rounded-2xl border border-black/[0.06] bg-[#FBFBFD] px-4 py-3 dark:border-white/[0.08] dark:bg-white/[0.04]">
+              <div className="mt-4 rounded-2xl border border-black/[0.06] bg-[#F5F5F7] px-4 py-3 dark:border-white/[0.08] dark:bg-[#1C1C1C]">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-4">
                     <button
@@ -348,7 +351,7 @@ export function PortfolioDetailClient({
 
                 <p className="mt-2 text-xs font-semibold text-[#424245] dark:text-zinc-300">
                   {likesCount === 0
-                    ? "Jadilah yang pertama menyukai karya ini ❤️"
+                    ? "Jadilah yang pertama menyukai karya ini"
                     : `${likesCount.toLocaleString("id-ID")} suka`}
                   {comments.length > 0 && (
                     <span className="font-normal text-[#86868B] dark:text-zinc-400">

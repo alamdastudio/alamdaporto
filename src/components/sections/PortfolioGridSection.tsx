@@ -4,7 +4,6 @@ import React, { useMemo, useState } from "react";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import {
-  Grid3X3,
   Plus,
   Settings2,
   Pencil,
@@ -13,7 +12,6 @@ import {
   Smartphone,
 } from "lucide-react";
 import {
-  getCategoryEmoji,
   Portfolio,
   PORTFOLIO_CATEGORY_OPTIONS,
   PortfolioCategory,
@@ -35,7 +33,7 @@ const FILTER_TABS: { value: "Semua" | PortfolioCategory; label: string }[] = [
   { value: "Semua", label: "Semua" },
   ...PORTFOLIO_CATEGORY_OPTIONS.map((opt) => ({
     value: opt.value,
-    label: `${opt.emoji} ${opt.label}`,
+    label: opt.label,
   })),
 ];
 
@@ -76,41 +74,40 @@ export function PortfolioGridSection({
   return (
     <MotionSection
       id="portfolio"
-      className="scroll-mt-24 bg-transparent py-20 sm:py-28"
+      className="scroll-mt-20 border-t border-black/[0.06] bg-[#F5F5F7] py-20 transition-colors duration-300 dark:border-white/[0.07] dark:bg-[#161617] sm:py-28"
     >
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         {/* Header */}
         <div className="flex flex-col items-start justify-between gap-6 md:flex-row md:items-end">
           <div className="max-w-xl">
-            <div className="mb-3 inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-[#86868B] dark:text-zinc-400">
-              <Grid3X3 className="h-4 w-4" />
-              <span>Portfolio Feed &amp; Instastory</span>
-            </div>
-            <h2 className="text-3xl font-extrabold tracking-tight text-[#1D1D1F] dark:text-white sm:text-5xl">
+            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#6E6E73] dark:text-zinc-400">
+              Portfolio Feed &amp; Instastory
+            </p>
+            <h2 className="mt-2 text-3xl font-semibold tracking-[-0.03em] text-[#1D1D1F] dark:text-[#F5F5F7] sm:text-5xl">
               Karya Pilihan Kami.
             </h2>
             <p className="mt-3 text-base text-[#6E6E73] dark:text-zinc-400 sm:text-lg">
-              Lihat beragam konsep desain{" "}
-              <strong className="text-[#1D1D1F] dark:text-zinc-200">
+              Eksplorasi konsep desain{" "}
+              <strong className="font-semibold text-[#1D1D1F] dark:text-zinc-200">
                 Feed Carousel
               </strong>{" "}
-              maupun{" "}
-              <strong className="text-[#1D1D1F] dark:text-zinc-200">
-                Instastory Kekinian
-              </strong>
-              .
+              dan{" "}
+              <strong className="font-semibold text-[#1D1D1F] dark:text-zinc-200">
+                Instastory
+              </strong>{" "}
+              dari berbagai proyek studio.
             </p>
           </div>
 
-          {/* Apple Liquid Glass Segmented Format Switcher */}
-          <div className="liquid-glass-pill inline-flex w-full rounded-full p-1 sm:w-auto">
+          {/* Apple macOS/iOS Segmented Format Switcher */}
+          <div className="inline-flex w-full rounded-xl bg-black/[0.06] p-1 dark:bg-white/[0.08] sm:w-auto">
             <button
               type="button"
               onClick={() => setActiveFormat("all")}
               className={cn(
-                "flex-1 rounded-full px-4 py-2 text-xs font-bold transition-all sm:flex-none",
+                "flex-1 cursor-pointer rounded-lg px-4 py-2 text-xs font-semibold transition-all sm:flex-none",
                 activeFormat === "all"
-                  ? "bg-[#1D1D1F] text-white shadow-sm dark:bg-white dark:text-[#1D1D1F]"
+                  ? "bg-white text-[#1D1D1F] shadow-sm dark:bg-[#2C2C2E] dark:text-white"
                   : "text-[#6E6E73] hover:text-[#1D1D1F] dark:text-zinc-400 dark:hover:text-white"
               )}
             >
@@ -120,9 +117,9 @@ export function PortfolioGridSection({
               type="button"
               onClick={() => setActiveFormat("feed")}
               className={cn(
-                "inline-flex flex-1 items-center justify-center gap-1.5 rounded-full px-4 py-2 text-xs font-bold transition-all sm:flex-none",
+                "inline-flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-lg px-4 py-2 text-xs font-semibold transition-all sm:flex-none",
                 activeFormat === "feed"
-                  ? "bg-[#1D1D1F] text-white shadow-sm dark:bg-white dark:text-[#1D1D1F]"
+                  ? "bg-white text-[#1D1D1F] shadow-sm dark:bg-[#2C2C2E] dark:text-white"
                   : "text-[#6E6E73] hover:text-[#1D1D1F] dark:text-zinc-400 dark:hover:text-white"
               )}
             >
@@ -133,9 +130,9 @@ export function PortfolioGridSection({
               type="button"
               onClick={() => setActiveFormat("instastory")}
               className={cn(
-                "inline-flex flex-1 items-center justify-center gap-1.5 rounded-full px-4 py-2 text-xs font-bold transition-all sm:flex-none",
+                "inline-flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-lg px-4 py-2 text-xs font-semibold transition-all sm:flex-none",
                 activeFormat === "instastory"
-                  ? "bg-gradient-to-r from-pink-500 to-orange-500 text-white shadow-sm"
+                  ? "bg-white text-[#1D1D1F] shadow-sm dark:bg-[#2C2C2E] dark:text-white"
                   : "text-[#6E6E73] hover:text-[#1D1D1F] dark:text-zinc-400 dark:hover:text-white"
               )}
             >
@@ -147,16 +144,16 @@ export function PortfolioGridSection({
 
         {/* Admin Direct Posting Bar */}
         {isAdmin && (
-          <div className="liquid-glass-card mt-6 flex flex-col items-start justify-between gap-3 rounded-3xl p-4 sm:flex-row sm:items-center sm:px-6">
+          <div className="liquid-glass-card mt-6 flex flex-col items-start justify-between gap-3 rounded-2xl p-4 sm:flex-row sm:items-center sm:px-6">
             <div className="flex items-center gap-3">
-              <span className="flex h-3 w-3 rounded-full bg-emerald-500 ring-4 ring-emerald-500/20" />
+              <span className="flex h-2.5 w-2.5 rounded-full bg-emerald-500" />
               <div>
-                <p className="text-sm font-bold text-[#1D1D1F] dark:text-white">
-                  Mode Admin Aktif — Posting Feed atau Instastory ✨
+                <p className="text-sm font-semibold text-[#1D1D1F] dark:text-white">
+                  Mode Admin Aktif: Kelola Feed &amp; Instastory
                 </p>
                 <p className="text-xs text-[#6E6E73] dark:text-zinc-400">
                   Upload karya terbaru dengan berbagai tema &amp; konsep
-                  langsung tanpa edit kode.
+                  langsung dari sini.
                 </p>
               </div>
             </div>
@@ -165,15 +162,14 @@ export function PortfolioGridSection({
               <button
                 type="button"
                 onClick={onOpenUpload}
-                className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full px-5 py-2.5 text-xs font-bold text-white shadow-sm transition-all hover:brightness-110 active:scale-95 sm:flex-none sm:text-sm"
-                style={{ backgroundColor: "var(--accent-color)" }}
+                className="liquid-glass-btn-primary inline-flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-full px-5 py-2.5 text-xs font-semibold text-white sm:flex-none sm:text-sm"
               >
                 <Plus className="h-4 w-4" />
                 Posting Portfolio Baru
               </button>
               <Link
                 href="/admin"
-                className="inline-flex items-center justify-center gap-1.5 rounded-full border border-black/10 bg-[#F5F5F7] px-4 py-2.5 text-xs font-bold text-[#1D1D1F] transition-colors hover:bg-black/10 dark:border-white/10 dark:bg-white/10 dark:text-white dark:hover:bg-white/20"
+                className="liquid-glass-pill inline-flex items-center justify-center gap-1.5 rounded-full px-4 py-2.5 text-xs font-semibold text-[#1D1D1F] dark:text-white"
               >
                 <Settings2 className="h-3.5 w-3.5" />
                 Dashboard
@@ -182,7 +178,7 @@ export function PortfolioGridSection({
           </div>
         )}
 
-        {/* Moment / Event Category Filter Pills */}
+        {/* Moment / Event Category Filter Bar */}
         <div className="no-scrollbar mt-7 flex items-center gap-2 overflow-x-auto pb-2">
           {FILTER_TABS.map((tab) => {
             const active = tab.value === activeCategory;
@@ -192,16 +188,11 @@ export function PortfolioGridSection({
                 type="button"
                 onClick={() => setActiveCategory(tab.value)}
                 className={cn(
-                  "shrink-0 rounded-full px-4 py-2 text-xs font-semibold transition-all duration-200 sm:px-5 sm:py-2.5 sm:text-sm",
+                  "shrink-0 cursor-pointer rounded-full px-4 py-2 text-xs font-medium transition-colors duration-150 sm:px-4 sm:py-2 sm:text-[13px]",
                   active
-                    ? "liquid-glass-btn-primary text-white"
-                    : "liquid-glass-pill text-[#1D1D1F]/80 hover:scale-[1.02] hover:text-[#1D1D1F] dark:text-slate-200 dark:hover:text-white"
+                    ? "bg-[#1D1D1F] text-white dark:bg-white dark:text-[#1D1D1F]"
+                    : "border border-black/[0.08] bg-white text-[#424245] hover:bg-black/[0.04] hover:text-[#1D1D1F] dark:border-white/10 dark:bg-[#242426] dark:text-zinc-300 dark:hover:bg-white/10 dark:hover:text-white"
                 )}
-                style={
-                  active
-                    ? { backgroundColor: "var(--accent-color)" }
-                    : undefined
-                }
               >
                 {tab.label}
               </button>
@@ -211,7 +202,7 @@ export function PortfolioGridSection({
 
         {/* Grid */}
         {filtered.length === 0 ? (
-          <div className="mt-10 rounded-3xl border border-dashed border-black/15 bg-white px-6 py-16 text-center dark:border-white/15 dark:bg-[#222224]">
+          <div className="mt-10 rounded-2xl border border-dashed border-black/15 bg-white px-6 py-16 text-center dark:border-white/15 dark:bg-[#242426]">
             <p className="text-lg font-semibold text-[#1D1D1F] dark:text-white">
               Belum ada{" "}
               {activeFormat === "instastory"
@@ -220,9 +211,7 @@ export function PortfolioGridSection({
                 ? "Feed Carousel"
                 : "portfolio"}{" "}
               di kategori{" "}
-              {activeCategory === "Semua"
-                ? "ini"
-                : `${getCategoryEmoji(activeCategory)} ${activeCategory}`}
+              {activeCategory === "Semua" ? "ini" : activeCategory}
             </p>
             <p className="mt-1 text-sm text-[#6E6E73] dark:text-zinc-400">
               Coba pilih kategori atau format lain, atau upload karya baru

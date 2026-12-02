@@ -140,7 +140,7 @@ export function PricingSection({
   return (
     <MotionSection
       id="harga"
-      className="scroll-mt-20 border-t border-black/[0.06] bg-[#F5F5F7] py-20 transition-colors duration-300 dark:border-white/[0.07] dark:bg-[#161617] sm:py-28"
+      className="scroll-mt-20 border-t border-black/[0.06] bg-[#F5F5F7] py-14 transition-colors duration-300 dark:border-white/[0.07] dark:bg-[#161617] sm:py-20 lg:py-28"
     >
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         {/* Section Heading */}

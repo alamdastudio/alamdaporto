@@ -41,7 +41,10 @@ export function Footer() {
   };
 
   return (
-    <footer className="border-t border-black/[0.08] bg-[#FBFBFD] transition-colors duration-300 dark:border-white/[0.08] dark:bg-[#1C1C1C]">
+    <footer
+      className="border-t border-black/[0.08] bg-[#FBFBFD] transition-colors duration-300 dark:border-white/[0.08] dark:bg-[#1C1C1C]"
+      style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
+    >
       <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
         <div className="flex flex-col items-start justify-between gap-8 lg:flex-row lg:items-start">
           {/* Brand & Official Studio Logo */}

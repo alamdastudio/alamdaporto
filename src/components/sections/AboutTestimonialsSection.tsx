@@ -124,7 +124,7 @@ export function AboutTestimonialsSection({
   return (
     <MotionSection
       id="tentang-kami"
-      className="scroll-mt-20 border-t border-black/[0.06] bg-[#FBFBFD] py-20 transition-colors duration-300 dark:border-white/[0.07] dark:bg-[#1C1C1C] sm:py-28"
+      className="scroll-mt-20 border-t border-black/[0.06] bg-[#FBFBFD] py-14 transition-colors duration-300 dark:border-white/[0.07] dark:bg-[#1C1C1C] sm:py-20 lg:py-28"
     >
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         {/* 1. BUSINESS PROFILE HERO ROW */}

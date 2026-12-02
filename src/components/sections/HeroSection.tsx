@@ -118,12 +118,12 @@ export function HeroSection({ featuredPortfolios }: HeroSectionProps) {
 
   return (
     <section className="relative overflow-x-clip bg-[#FBFBFD] transition-colors duration-300 dark:bg-[#1C1C1C]">
-      {/* Full-Viewport Interactive 3D Spatial Hero Stage */}
+      {/* Full-Viewport Interactive 3D Spatial Hero Stage (dynamic dvh for iPhone/Android/iPad Safari) */}
       <div
         ref={heroRef}
         onMouseMove={handleHeroMouseMove}
         onMouseLeave={handleHeroMouseLeave}
-        className="perspective-1200 relative flex min-h-[100svh] w-full flex-col items-center justify-center overflow-hidden px-4 pb-16 pt-24 sm:px-6 sm:pb-20 sm:pt-28 lg:px-8"
+        className="perspective-1200 relative flex min-h-[100dvh] w-full flex-col items-center justify-center overflow-hidden px-4 pb-16 pt-20 sm:px-6 sm:pb-20 sm:pt-28 lg:px-8"
       >
         {/* Dark Mode: Restrained Atmospheric Neon Spotlight */}
         <div
@@ -349,10 +349,10 @@ export function HeroSection({ featuredPortfolios }: HeroSectionProps) {
             initial={{ opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.55, delay: 0.06, ease: [0.22, 1, 0.36, 1] }}
-            className="text-4xl font-semibold tracking-[-0.035em] text-[#1D1D1F] dark:text-[#F5F5F7] sm:text-6xl sm:leading-[1.08] lg:text-[66px]"
+            className="text-[32px] font-semibold leading-[1.1] tracking-[-0.035em] text-[#1D1D1F] dark:text-[#F5F5F7] sm:text-5xl sm:leading-[1.08] md:text-6xl lg:text-[66px]"
           >
             <span className="block">Punya Momen Bagus,</span>
-            <span className="perspective-1200 relative mt-1 block min-h-[1.22em] overflow-hidden">
+            <span className="perspective-1200 relative mt-1 block min-h-[2.25em] overflow-hidden sm:min-h-[1.22em]">
               <AnimatePresence mode="wait">
                 <motion.span
                   key={HERO_LOOP_PHRASES[phraseIdx]}
@@ -390,30 +390,30 @@ export function HeroSection({ featuredPortfolios }: HeroSectionProps) {
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.16, ease: [0.22, 1, 0.36, 1] }}
-            className="mx-auto mt-6 max-w-xl text-base leading-relaxed text-[#6E6E73] dark:text-zinc-400 sm:text-xl"
+            className="mx-auto mt-4 max-w-xl text-[15px] leading-relaxed text-[#6E6E73] dark:text-zinc-400 sm:mt-6 sm:text-lg md:text-xl"
           >
             Feed estetik bukan hanya milik yang jago desain. Kirim foto
             mentahmu, kami susun dari nol agar setiap cerita tampil rapi dan
             berkelas.
           </motion.p>
 
-          {/* Crisp Apple Action Pair */}
+          {/* Crisp Apple Action Pair (44px+ touch targets on HP & iPad) */}
           <motion.div
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.24, ease: [0.22, 1, 0.36, 1] }}
-            className="mt-9 flex w-full flex-col items-center justify-center gap-3 sm:w-auto sm:flex-row sm:gap-3.5"
+            className="mt-7 flex w-full flex-col items-center justify-center gap-3 sm:mt-9 sm:w-auto sm:flex-row sm:gap-3.5"
           >
             <a
               href="#portfolio"
-              className="liquid-glass-btn-primary inline-flex w-full items-center justify-center rounded-full px-7 py-3.5 text-sm font-medium text-white sm:w-auto sm:text-[15px]"
+              className="liquid-glass-btn-primary inline-flex min-h-[46px] w-full max-w-[280px] items-center justify-center rounded-full px-7 py-3.5 text-sm font-medium text-white sm:w-auto sm:max-w-none sm:text-[15px]"
             >
               Lihat Portfolio
             </a>
 
             <a
               href="#harga"
-              className="liquid-glass-pill inline-flex w-full items-center justify-center rounded-full px-7 py-3.5 text-sm font-medium text-[#1D1D1F] dark:text-[#F5F5F7] sm:w-auto sm:text-[15px]"
+              className="liquid-glass-pill inline-flex min-h-[46px] w-full max-w-[280px] items-center justify-center rounded-full px-7 py-3.5 text-sm font-medium text-[#1D1D1F] dark:text-[#F5F5F7] sm:w-auto sm:max-w-none sm:text-[15px]"
             >
               Lihat Daftar Harga
             </a>

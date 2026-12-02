@@ -268,14 +268,14 @@ function AutoPlayFeedCard({
           </span>
         </div>
 
-        {/* Optional Subtle Hover Arrows (in case visitor wants to jump manually) */}
+        {/* Slide Navigation Arrows (always tappable on HP/iPad, hover-revealed on Desktop) */}
         {total > 1 && (
           <>
             <button
               type="button"
               onClick={goPrev}
               aria-label="Slide sebelumnya"
-              className="absolute left-2.5 top-1/2 z-10 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full bg-black/45 text-white opacity-0 backdrop-blur-md transition-all hover:bg-black/65 group-hover:opacity-100"
+              className="absolute left-2.5 top-1/2 z-10 flex h-9 w-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-black/45 text-white opacity-85 backdrop-blur-md transition-all hover:bg-black/65 active:scale-95 lg:opacity-0 lg:group-hover:opacity-100"
             >
               <ChevronLeft className="h-4 w-4" />
             </button>
@@ -283,7 +283,7 @@ function AutoPlayFeedCard({
               type="button"
               onClick={goNext}
               aria-label="Slide berikutnya"
-              className="absolute right-2.5 top-1/2 z-10 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full bg-black/45 text-white opacity-0 backdrop-blur-md transition-all hover:bg-black/65 group-hover:opacity-100"
+              className="absolute right-2.5 top-1/2 z-10 flex h-9 w-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-black/45 text-white opacity-85 backdrop-blur-md transition-all hover:bg-black/65 active:scale-95 lg:opacity-0 lg:group-hover:opacity-100"
             >
               <ChevronRight className="h-4 w-4" />
             </button>
@@ -422,7 +422,7 @@ export function AutoPlayShowcaseIntro({
   if (featuredPosts.length === 0) return null;
 
   return (
-    <MotionSection className="bg-[#FBFBFD] py-16 transition-colors duration-300 dark:bg-[#1C1C1C] sm:py-24">
+    <MotionSection className="bg-[#FBFBFD] py-12 transition-colors duration-300 dark:bg-[#1C1C1C] sm:py-18 lg:py-24">
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         {/* 3 Auto-Playing Instagram Feed Post Mockups (compact 3-column studio reel) */}
         <div

@@ -65,7 +65,7 @@ export function HowToOrderSection({
   return (
     <MotionSection
       id="cara-order"
-      className="scroll-mt-20 border-t border-black/[0.06] bg-[#FBFBFD] py-20 transition-colors duration-300 dark:border-white/[0.07] dark:bg-[#1C1C1C] sm:py-28"
+      className="scroll-mt-20 border-t border-black/[0.06] bg-[#FBFBFD] py-14 transition-colors duration-300 dark:border-white/[0.07] dark:bg-[#1C1C1C] sm:py-20 lg:py-28"
     >
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         {/* Asymmetric Editorial Header */}
@@ -84,8 +84,8 @@ export function HowToOrderSection({
           </p>
         </div>
 
-        {/* 3 Architectural Step Cards */}
-        <div className="mt-12 grid gap-5 md:grid-cols-3">
+        {/* 3 Architectural Step Cards (1 col HP -> 2 col iPad -> 3 col Desktop) */}
+        <div className="mt-10 grid gap-4 sm:mt-12 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
           {STEPS.map((step, index) => {
             const Icon = step.icon;
             return (

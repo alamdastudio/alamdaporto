@@ -517,20 +517,20 @@ export function DarkShowcaseCarousel({
         })}
       </div>
 
-      {/* Floating Liquid Glass Playback, Navigation Controls & Gesture Hint */}
+      {/* Floating Playback & Navigation Controls (touch-friendly 40px+ targets for HP & iPad) */}
       {count > 1 && (
         <div className="relative z-30 mt-6 flex flex-col items-center gap-2.5 px-4">
-          <div className="liquid-glass-pill flex items-center justify-center gap-2 rounded-full p-1.5">
+          <div className="liquid-glass-pill flex items-center justify-center gap-1.5 rounded-full p-1.5 sm:gap-2">
             <button
               type="button"
               onClick={goPrev}
               aria-label="Karya sebelumnya"
-              className="flex h-8 w-8 items-center justify-center rounded-full text-[#1D1D1F] transition-colors hover:bg-white/70 dark:text-white dark:hover:bg-white/15"
+              className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full text-[#1D1D1F] transition-colors hover:bg-black/[0.06] active:scale-95 dark:text-white dark:hover:bg-white/15 sm:h-9 sm:w-9"
             >
               <ChevronLeft className="h-4 w-4" />
             </button>
 
-            <div className="flex items-center gap-1.5 px-2">
+            <div className="flex items-center gap-1.5 px-1.5 sm:px-2">
               {portfolios.map((p, i) => {
                 const active = i === activeModIndex;
                 return (
@@ -540,10 +540,10 @@ export function DarkShowcaseCarousel({
                     onClick={() => jumpToPortfolio(i)}
                     aria-label={`Lihat ${p.title}`}
                     className={cn(
-                      "h-1.5 rounded-full transition-all duration-300",
+                      "h-2 cursor-pointer rounded-full transition-all duration-300 sm:h-1.5",
                       active
                         ? "w-6"
-                        : "w-1.5 bg-black/20 hover:bg-black/45 dark:bg-white/30 dark:hover:bg-white/60"
+                        : "w-2 bg-black/20 hover:bg-black/45 dark:bg-white/30 dark:hover:bg-white/60 sm:w-1.5"
                     )}
                     style={
                       active
@@ -559,7 +559,7 @@ export function DarkShowcaseCarousel({
               type="button"
               onClick={goNext}
               aria-label="Karya berikutnya"
-              className="flex h-8 w-8 items-center justify-center rounded-full text-[#1D1D1F] transition-colors hover:bg-white/70 dark:text-white dark:hover:bg-white/15"
+              className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full text-[#1D1D1F] transition-colors hover:bg-black/[0.06] active:scale-95 dark:text-white dark:hover:bg-white/15 sm:h-9 sm:w-9"
             >
               <ChevronRight className="h-4 w-4" />
             </button>
@@ -571,7 +571,7 @@ export function DarkShowcaseCarousel({
               onClick={() => setIsPaused((p) => !p)}
               aria-label={isPaused ? "Lanjutkan animasi" : "Jeda animasi"}
               title={isPaused ? "Putar Otomatis" : "Jeda"}
-              className="flex h-8 w-8 items-center justify-center rounded-full text-[#6E6E73] transition-colors hover:bg-white/70 hover:text-[#1D1D1F] dark:text-slate-300 dark:hover:bg-white/15 dark:hover:text-white"
+              className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full text-[#6E6E73] transition-colors hover:bg-black/[0.06] hover:text-[#1D1D1F] active:scale-95 dark:text-zinc-300 dark:hover:bg-white/15 dark:hover:text-white sm:h-9 sm:w-9"
             >
               {isPaused ? (
                 <Play className="h-3.5 w-3.5 fill-current" />

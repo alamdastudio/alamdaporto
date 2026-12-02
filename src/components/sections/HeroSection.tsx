@@ -308,7 +308,7 @@ export function HeroSection({ featuredPortfolios }: HeroSectionProps) {
             transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
             className="mb-6 flex flex-col items-center justify-center gap-2"
           >
-            <span className="text-[11px] font-medium uppercase tracking-[0.28em] text-[#86868B] dark:text-zinc-400">
+            <span className="text-[10.5px] font-medium uppercase tracking-[0.2em] text-[#86868B] dark:text-zinc-400 sm:text-[11px] sm:tracking-[0.28em]">
               {settings.brand_name || "ALAMDA CREACTIVE STUDIO"}
             </span>
 
@@ -418,30 +418,30 @@ export function HeroSection({ featuredPortfolios }: HeroSectionProps) {
               Lihat Daftar Harga
             </a>
           </motion.div>
+        </motion.div>
 
-          {/* Seamless Infinite Apple Kinetic Text Loop */}
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.6, delay: 0.32 }}
-            className="apple-marquee-mask mx-auto mt-9 w-full max-w-2xl overflow-hidden py-1"
-            aria-label="Keunggulan layanan ALAMDA CREACTIVE STUDIO"
-          >
-            <div className="apple-marquee-track items-center gap-6 text-xs font-medium tracking-wide text-[#6E6E73] dark:text-zinc-400">
-              {[...MARQUEE_ITEMS, ...MARQUEE_ITEMS].map((item, idx) => (
+        {/* Seamless Infinite Apple Kinetic Text Loop (outside preserve-3d so iOS Safari never expands Hero width) */}
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.6, delay: 0.32 }}
+          className="apple-marquee-mask relative z-10 mx-auto mt-9 w-full max-w-[calc(100vw-2rem)] overflow-hidden py-1 sm:max-w-2xl"
+          aria-label="Keunggulan layanan ALAMDA CREACTIVE STUDIO"
+        >
+          <div className="apple-marquee-track items-center gap-6 text-xs font-medium tracking-wide text-[#6E6E73] dark:text-zinc-400">
+            {[...MARQUEE_ITEMS, ...MARQUEE_ITEMS].map((item, idx) => (
+              <span
+                key={`${item}-${idx}`}
+                className="inline-flex shrink-0 items-center gap-6"
+              >
+                <span>{item}</span>
                 <span
-                  key={`${item}-${idx}`}
-                  className="inline-flex shrink-0 items-center gap-6"
-                >
-                  <span>{item}</span>
-                  <span
-                    aria-hidden="true"
-                    className="h-1 w-1 rounded-full bg-black/20 dark:bg-white/25"
-                  />
-                </span>
-              ))}
-            </div>
-          </motion.div>
+                  aria-hidden="true"
+                  className="h-1 w-1 rounded-full bg-black/20 dark:bg-white/25"
+                />
+              </span>
+            ))}
+          </div>
         </motion.div>
 
         {/* Subtle Animated Apple Scroll Cue to Full Showcase Stage */}

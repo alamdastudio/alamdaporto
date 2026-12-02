@@ -82,7 +82,9 @@ export default async function RootLayout({
           <VisitTracker />
           <LiquidGlassBackground />
           <AppleSpatialCursor />
-          <div className="relative z-10">{children}</div>
+          <div className="relative z-10 w-full max-w-full overflow-x-clip">
+            {children}
+          </div>
           <SecretAdminGateTrigger />
         </SiteThemeProvider>
       </body>

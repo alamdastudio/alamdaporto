@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { Inter } from "next/font/google";
 import "./globals.css";
 import { SiteThemeProvider } from "@/components/providers/SiteThemeProvider";
 import { LiquidGlassBackground } from "@/components/ui/LiquidGlassBackground";
@@ -7,6 +8,13 @@ import { SecretAdminGateTrigger } from "@/components/ui/SecretAdminGateTrigger";
 import { VisitTracker } from "@/components/providers/VisitTracker";
 import { fetchSettings } from "@/lib/data";
 import { darkenHex, hexToRgba, mixHex } from "@/lib/utils";
+
+const inter = Inter({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700", "800"],
+  display: "swap",
+  variable: "--font-inter",
+});
 
 export const dynamic = "force-dynamic";
 
@@ -62,20 +70,10 @@ export default async function RootLayout({
   const initialThemeVarsCss = `:root{--accent-color:${accentHex};--accent-soft:${hexToRgba(accentHex, 0.14)};--accent-hover:${darkenHex(accentHex, 14)};--neon-color:${neonHex};--neon-glow-subtle:${hexToRgba(neonHex, 0.1)};--neon-glow-soft:${hexToRgba(neonHex, 0.22)};--neon-glow-showcase:${hexToRgba(neonHex, 0.52)};--neon-border:${hexToRgba(neonHex, 0.34)};--highlight-bg-1:${lightHl1};--highlight-bg-2:${lightHl2};--highlight-bg-3:${lightHl3};--highlight-sheen:${hexToRgba(accentHex, 0.28)};--highlight-border:${hexToRgba(accentHex, 0.5)};--highlight-glow:${hexToRgba(accentHex, 0.24)};}html.dark{--highlight-bg-1:${darkHl1};--highlight-bg-2:${darkHl2};--highlight-bg-3:${darkHl3};--highlight-sheen:${hexToRgba(neonHex, 0.28)};--highlight-border:${hexToRgba(neonHex, 0.55)};--highlight-glow:${hexToRgba(neonHex, 0.28)};}`;
 
   return (
-    <html lang="id" suppressHydrationWarning>
+    <html lang="id" className={inter.variable} suppressHydrationWarning>
       <head>
         <style dangerouslySetInnerHTML={{ __html: initialThemeVarsCss }} />
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link
-          rel="preconnect"
-          href="https://fonts.gstatic.com"
-          crossOrigin="anonymous"
-        />
-        <link
-          href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
-          rel="stylesheet"
-        />
       </head>
       <body className="min-h-screen font-sans text-[#1D1D1F] antialiased dark:text-[#F1F5F9]">
         <SiteThemeProvider initialSettings={initialSettings}>

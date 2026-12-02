@@ -202,7 +202,7 @@ export function AdminDashboardClient({
     setEditingPortfolio(null);
     showToast(
       saved.status === "published"
-        ? "Portfolio berhasil di-Publish & langsung tampil di Home! 🚀"
+        ? "Portfolio berhasil di-Publish dan langsung tampil di Home."
         : "Portfolio berhasil disimpan sebagai Draft."
     );
     router.refresh();
@@ -226,8 +226,8 @@ export function AdminDashboardClient({
     );
     showToast(
       nextHero
-        ? `"${item.title}" ditambahkan ke showcase Hero Home ⭐`
-        : `"${item.title}" dihapus dari showcase Hero Home`
+        ? `"${item.title}" ditambahkan ke showcase Hero Home.`
+        : `"${item.title}" dihapus dari showcase Hero Home.`
     );
     router.refresh();
   };
@@ -255,8 +255,8 @@ export function AdminDashboardClient({
     );
     showToast(
       nextStatus === "published"
-        ? `"${item.title}" sekarang tayang di Home ✨`
-        : `"${item.title}" dipindahkan ke Draft`
+        ? `"${item.title}" sekarang tayang di Home.`
+        : `"${item.title}" dipindahkan ke Draft.`
     );
     router.refresh();
   };
@@ -337,7 +337,7 @@ export function AdminDashboardClient({
       const saved = (await res.json()) as SiteSettings;
       setSettingsForm(saved);
       setGlobalSettings(saved);
-      showToast("Pengaturan Harga, WhatsApp, Profil & Tema diterapkan ke semua halaman! ✨");
+      showToast("Pengaturan Harga, WhatsApp, Profil & Tema diterapkan ke semua halaman.");
       router.refresh();
     } catch (err) {
       showToast(
@@ -377,7 +377,7 @@ export function AdminDashboardClient({
       setNewTestiRole("");
       setNewTestiContent("");
       setNewTestiReply("");
-      showToast("Testimoni baru berhasil ditambahkan! 💖");
+      showToast("Testimoni baru berhasil ditambahkan.");
       router.refresh();
     } catch (err) {
       showToast(
@@ -408,8 +408,8 @@ export function AdminDashboardClient({
 
   return (
     <div className="min-h-screen bg-transparent pb-20">
-      {/* Sticky Admin Header */}
-      <header className="sticky top-0 z-30 border-b border-black/[0.06] bg-white/80 backdrop-blur-xl dark:border-white/[0.08] dark:bg-[#1C1C1C]/85">
+      {/* Sticky translucent admin header */}
+      <header className="liquid-glass-nav sticky top-0 z-30">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6 lg:px-8">
           <div className="flex items-center gap-3">
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -419,7 +419,7 @@ export function AdminDashboardClient({
               className="h-9 w-9 rounded-xl object-cover shadow-sm ring-1 ring-black/10 dark:ring-white/15"
             />
             <div>
-              <h1 className="text-base font-extrabold leading-tight text-[#1D1D1F] dark:text-white">
+              <h1 className="text-base font-semibold leading-tight tracking-tight text-[#1D1D1F] dark:text-[#F5F5F7]">
                 ALAMDA CREACTIVE STUDIO · Admin
               </h1>
               <p className="text-[11px] text-[#86868B] dark:text-zinc-400">
@@ -700,7 +700,7 @@ export function AdminDashboardClient({
                   <span>Peringkat Member Tersering ({rankedMembers.length} Member)</span>
                 </div>
                 <h3 className="mt-1.5 text-base font-extrabold text-[#1D1D1F] dark:text-white sm:text-lg">
-                  Dashboard Klien Teratas — Nama, Peringkat &amp; Aktivitas
+                  Dashboard Klien Teratas · Nama, Peringkat &amp; Aktivitas
                 </h3>
               </div>
 
@@ -724,14 +724,7 @@ export function AdminDashboardClient({
             <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
               {rankedMembers.slice(0, 5).map((entry) => {
                 const tier = getMemberTier(entry.member.lifetime_points || 0);
-                const medal =
-                  entry.rank === 1
-                    ? "🥇 #1"
-                    : entry.rank === 2
-                    ? "🥈 #2"
-                    : entry.rank === 3
-                    ? "🥉 #3"
-                    : `#${entry.rank}`;
+                const medal = `#${entry.rank}`;
                 return (
                   <button
                     key={entry.member.id}
@@ -902,14 +895,7 @@ export function AdminDashboardClient({
                   })
                   .map((entry) => {
                     const tier = getMemberTier(entry.member.lifetime_points || 0);
-                    const medal =
-                      entry.rank === 1
-                        ? "🥇 #1"
-                        : entry.rank === 2
-                        ? "🥈 #2"
-                        : entry.rank === 3
-                        ? "🥉 #3"
-                        : `#${entry.rank}`;
+                    const medal = `#${entry.rank}`;
                     return (
                       <div
                         key={entry.member.id}
@@ -1042,7 +1028,7 @@ export function AdminDashboardClient({
                       {item.status === "published" ? "Published" : "Draft"}
                     </span>
                     <span className="rounded-full bg-black/60 px-3 py-1 text-xs font-semibold text-white backdrop-blur-md">
-                      {item.media_type === "instastory" ? "📱 Story" : "📸 Feed"}{" "}
+                      {item.media_type === "instastory" ? "Story" : "Feed"}{" "}
                       · {item.slide_count}
                     </span>
                   </div>
@@ -1148,7 +1134,7 @@ export function AdminDashboardClient({
             {/* Pricing & WhatsApp */}
             <div className="space-y-5 rounded-[30px] border border-black/[0.07] bg-white p-6 shadow-apple-card dark:border-white/[0.08] dark:bg-[#222224] sm:p-7 lg:col-span-7 [&_input]:dark:border-white/10 [&_input]:dark:bg-[#1C1C20] [&_input]:dark:text-white [&_label]:dark:text-zinc-200 [&_textarea]:dark:border-white/10 [&_textarea]:dark:bg-[#1C1C20] [&_textarea]:dark:text-white">
               <h3 className="text-lg font-extrabold text-[#1D1D1F] dark:text-white">
-                Harga Paket &amp; Kontak Admin 💸
+                Harga Paket &amp; Kontak Admin
               </h3>
 
               <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -1176,7 +1162,7 @@ export function AdminDashboardClient({
 
                 <div>
                   <label className="mb-1.5 block text-xs font-bold text-[#1D1D1F]">
-                    6–10 Slide (/ slide) 🔥
+                    6–10 Slide (/ slide)
                   </label>
                   <input
                     type="number"
@@ -1220,7 +1206,7 @@ export function AdminDashboardClient({
 
                 <div>
                   <label className="mb-1.5 block text-xs font-bold text-[#1D1D1F]">
-                    16–20 Slide (/ slide) 💸
+                    16–20 Slide (/ slide)
                   </label>
                   <input
                     type="number"
@@ -1539,7 +1525,7 @@ export function AdminDashboardClient({
               <div className="flex items-center gap-2">
                 <Palette className="h-5 w-5 text-[#1D1D1F] dark:text-white" />
                 <h3 className="text-lg font-extrabold text-[#1D1D1F] dark:text-white">
-                  Warna Aksen Website 🎨
+                  Warna Aksen Website
                 </h3>
               </div>
               <p className="text-xs leading-relaxed text-[#6E6E73] dark:text-zinc-400">
@@ -1559,7 +1545,7 @@ export function AdminDashboardClient({
                       onClick={() =>
                         persistQuickThemePatch(
                           { accent_color: preset.value },
-                          `Warna aksen ${preset.name} diterapkan ke semua halaman!`
+                          `Warna aksen ${preset.name} diterapkan ke semua halaman.`
                         )
                       }
                       className={cn(
@@ -1586,25 +1572,24 @@ export function AdminDashboardClient({
                   type="color"
                   value={settingsForm.accent_color}
                   onChange={(e) =>
-                    persistQuickThemePatch(
-                      { accent_color: e.target.value },
-                      "Warna aksen custom diterapkan ke semua halaman!",
-                      350
-                    )
-                  }
-                  className="h-10 w-12 cursor-pointer rounded-xl border-0 bg-transparent"
-                />
-                <div className="flex-1">
-                  <p className="text-xs font-bold text-[#1D1D1F] dark:text-white">
-                    Warna Custom Hex
-                  </p>
-                  <p className="font-mono text-xs text-[#6E6E73] dark:text-zinc-400">
-                    {settingsForm.accent_color.toUpperCase()}
-                  </p>
+                      persistQuickThemePatch(
+                        { accent_color: e.target.value },
+                        "Warna aksen custom diterapkan ke semua halaman.",
+                        350
+                      )
+                    }
+                    className="h-10 w-12 cursor-pointer rounded-xl border-0 bg-transparent"
+                  />
+                  <div className="flex-1">
+                    <p className="text-xs font-bold text-[#1D1D1F] dark:text-white">
+                      Warna Custom Hex
+                    </p>
+                    <p className="font-mono text-xs text-[#6E6E73] dark:text-zinc-400">
+                      {settingsForm.accent_color.toUpperCase()}
+                    </p>
+                  </div>
                 </div>
-              </div>
 
-              {/* DARK MODE NEON SHADOW COLOR PICKER */}
               <div className="border-t border-black/[0.06] pt-5 dark:border-white/10">
                 <div className="flex items-center gap-2">
                   <Sparkles
@@ -1619,7 +1604,7 @@ export function AdminDashboardClient({
                 </div>
                 <p className="mt-1 text-xs leading-relaxed text-[#6E6E73] dark:text-zinc-400">
                   Atur warna shadow neon pada Mode Gelap (dasar hitam logo{" "}
-                  <code>#1C1C1C</code> — halus di halaman umum &amp; lebih
+                  <code>#1C1C1C</code>, halus di halaman umum &amp; lebih
                   menonjol di bagian Showcase).
                 </p>
 
@@ -1672,7 +1657,7 @@ export function AdminDashboardClient({
                         onClick={() =>
                           persistQuickThemePatch(
                             { dark_neon_color: preset.value },
-                            `Warna neon ${preset.name} diterapkan ke semua halaman!`
+                            `Warna neon ${preset.name} diterapkan ke semua halaman.`
                           )
                         }
                         className={cn(
@@ -1704,7 +1689,7 @@ export function AdminDashboardClient({
                     onChange={(e) =>
                       persistQuickThemePatch(
                         { dark_neon_color: e.target.value },
-                        "Warna neon custom diterapkan ke semua halaman!",
+                        "Warna neon custom diterapkan ke semua halaman.",
                         350
                       )
                     }
@@ -1727,13 +1712,13 @@ export function AdminDashboardClient({
                 className="liquid-glass-btn-primary flex w-full items-center justify-center gap-2 rounded-full py-4 text-sm font-bold text-white transition-all hover:brightness-110 active:scale-[0.98] disabled:opacity-60"
               >
                 {savingSettings && <Loader2 className="h-4 w-4 animate-spin" />}
-                Simpan Semua Pengaturan ✨
+                Simpan Semua Pengaturan
               </button>
             </div>
           </form>
         )}
 
-        {/* TAB 3: TESTIMONIALS MANAGER */}
+        {/* Testimonials manager */}
         {activeTab === "testimonials" && (
           <div className="mt-6 grid gap-6 lg:grid-cols-12">
             <form
@@ -1741,7 +1726,7 @@ export function AdminDashboardClient({
               className="space-y-4 rounded-[30px] border border-black/[0.07] bg-white p-6 shadow-apple-card dark:border-white/[0.08] dark:bg-[#222224] lg:col-span-5 [&_input]:dark:border-white/10 [&_input]:dark:bg-[#1C1C20] [&_input]:dark:text-white [&_textarea]:dark:border-white/10 [&_textarea]:dark:bg-[#1C1C20] [&_textarea]:dark:text-white"
             >
               <h3 className="text-lg font-extrabold text-[#1D1D1F] dark:text-white">
-                Tambah Testimoni Client 💖
+                Tambah Testimoni Client
               </h3>
               <input
                 type="text"
@@ -1818,8 +1803,9 @@ export function AdminDashboardClient({
                   <button
                     type="button"
                     onClick={() => handleDeleteTestimonial(t.id)}
-                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-rose-50 text-rose-600 hover:bg-rose-100 dark:bg-rose-500/15 dark:text-rose-300 dark:hover:bg-rose-500/25"
+                    className="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full bg-rose-50 text-rose-600 hover:bg-rose-100 dark:bg-rose-500/15 dark:text-rose-300 dark:hover:bg-rose-500/25 sm:h-9 sm:w-9"
                     title="Hapus testimoni"
+                    aria-label={`Hapus testimoni ${t.client_name}`}
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                   </button>

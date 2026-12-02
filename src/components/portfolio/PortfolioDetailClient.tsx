@@ -99,7 +99,9 @@ export function PortfolioDetailClient({
       <div className="flex min-h-screen flex-col bg-white dark:bg-[#1C1C1C]">
         <Navbar />
         <main className="mx-auto flex flex-1 max-w-xl flex-col items-center justify-center px-4 py-32 text-center">
-          <span className="text-5xl">📸</span>
+          <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#F5F5F7] text-[#1D1D1F] dark:bg-white/[0.08] dark:text-zinc-200">
+            <Layers className="h-6 w-6" />
+          </div>
           <h1 className="mt-4 text-2xl font-bold text-[#1D1D1F] dark:text-white">
             Portfolio Tidak Ditemukan
           </h1>
@@ -164,10 +166,10 @@ export function PortfolioDetailClient({
   const handleShare = async () => {
     const result = await sharePortfolioLink(portfolio.title, portfolio.slug);
     if (result === "copied") {
-      setShareFeedback("Link Disalin!");
+      setShareFeedback("Link disalin");
       window.setTimeout(() => setShareFeedback(""), 2200);
     } else if (result === "shared") {
-      setShareFeedback("Dibagikan!");
+      setShareFeedback("Dibagikan");
       window.setTimeout(() => setShareFeedback(""), 2200);
     }
   };
@@ -560,7 +562,7 @@ export function PortfolioDetailClient({
                   className="liquid-glass-btn-primary flex w-full items-center justify-center gap-2 rounded-full py-4 text-base font-bold text-white transition-all hover:scale-[1.01] active:scale-[0.98]"
                 >
                   <Sparkles className="h-5 w-5" />
-                  Bikin Kayak Gini (Tanpa DP) ✨
+                  Bikin Kayak Gini (Tanpa DP)
                 </a>
 
                 {portfolio.instagram_url && (

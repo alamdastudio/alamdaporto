@@ -15,7 +15,7 @@ const config: Config = {
           "BlinkMacSystemFont",
           '"SF Pro Display"',
           '"SF Pro Text"',
-          "Inter",
+          "var(--font-inter)",
           "system-ui",
           "sans-serif",
         ],

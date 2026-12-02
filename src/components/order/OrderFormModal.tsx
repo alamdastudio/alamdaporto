@@ -31,9 +31,8 @@ import {
   CATEGORY_FOLLOWUP_FIELDS,
   CUSTOM_CONCEPT_VALUE,
   DESIGN_CONCEPT_OPTIONS,
-  getCategoryEmoji,
   MemberPublic,
-  PORTFOLIO_CATEGORY_OPTIONS,
+  PORTFOLIO_CATEGORY_GROUPS,
   PortfolioCategory,
 } from "@/types/database";
 import { buildWhatsAppUrl, cn, formatRupiah } from "@/lib/utils";
@@ -216,13 +215,11 @@ export function OrderFormModal({
       if (val) cleanedMomentDetails[field.key] = val;
     }
 
-    const momentEmoji = getCategoryEmoji(momentCategory);
     const conceptDisplay =
       designConcept === CUSTOM_CONCEPT_VALUE
-        ? `✍️ Custom: ${customConcept.trim()}`
+        ? `Custom: ${customConcept.trim()}`
         : designConcept;
 
-    // 1. Save client order into Admin Database (/api/orders)
     let orderCode = `DF-${Date.now().toString().slice(-6)}`;
     let savedPointsEarned = member ? estimatedPoints : 0;
     try {
@@ -262,12 +259,11 @@ export function OrderFormModal({
       // Even if offline, proceed to WhatsApp gracefully
     }
 
-    // 2. Build complete WhatsApp message including category-specific follow-up details & voucher
     const unitLabel = serviceType === "feed" ? "Slide" : "Story";
     const serviceLabel =
       serviceType === "feed"
-        ? `Feed Carousel (${clampedQty} Slide — ${priceCalc.tierLabel})`
-        : `Instastory Kekinian (${clampedQty} Story)`;
+        ? `Feed Carousel (${clampedQty} Slide, ${priceCalc.tierLabel})`
+        : `Instastory (${clampedQty} Story)`;
 
     const detailLines = Object.entries(cleanedMomentDetails).map(
       ([k, v]) => `  - ${k}: ${v}`
@@ -275,35 +271,35 @@ export function OrderFormModal({
 
     const voucherLine = selectedVoucher
       ? [
-          `• Voucher Member Dipakai: 🎟️ ${selectedVoucher.code} (${selectedVoucher.title})`,
+          `• Voucher Member Dipakai: ${selectedVoucher.code} (${selectedVoucher.title})`,
         ]
       : [];
 
     const memberLine = member
       ? [
-          `• Status Akun: 👤 Member ALAMDA CREACTIVE STUDIO (${member.member_code} · Estimasi +${savedPointsEarned} Poin)`,
+          `• Status Akun: Member ALAMDA CREACTIVE STUDIO (${member.member_code} · Estimasi +${savedPointsEarned} Poin)`,
         ]
       : [];
 
     const message = [
-      `Halo Mindaooo (${settings.brand_name || "ALAMDA CREACTIVE STUDIO"})! ✨`,
-      `Saya mau order desain premium (Kode: ${orderCode}):`,
+      `Halo Mindaooo (${settings.brand_name || "ALAMDA CREACTIVE STUDIO"})!`,
+      `Saya mau order desain (Kode: ${orderCode}):`,
       ``,
       `• Nama Lengkap: ${nama.trim()}`,
       `• Akun Instagram: ${formatHandle(instagramUsername)}`,
       `• Akun TikTok: ${formatHandle(tiktokUsername)}`,
       ...memberLine,
-      `• Kategori Momen / Acara: ${momentEmoji} ${momentCategory}`,
+      `• Tema Desain: ${momentCategory}`,
       ...detailLines,
       `• Tema & Konsep Desain: ${conceptDisplay}`,
       `• Layanan: ${serviceLabel}`,
       `• Tarif Satuan: ${formatRupiah(priceCalc.unitPrice)} / ${unitLabel.toLowerCase()}`,
       `• Add-On Footage Color Grading (+${formatRupiah(settings.price_addon_footage || 15000)} flat): ${
-        includeAddon ? "Ya, tambahkan ✨" : "Tidak"
+        includeAddon ? "Ya, tambahkan" : "Tidak"
       }`,
       `• Kecepatan Pengerjaan: ${
         useFastTrack
-          ? "⚡ Fast Track (Prioritas Pengerjaan Cepat — mohon info biaya prioritasnya)"
+          ? "Fast Track (Prioritas pengerjaan cepat, mohon info biaya prioritasnya)"
           : "Reguler (Menyesuaikan antrean studio)"
       }`,
       ...voucherLine,
@@ -313,7 +309,7 @@ export function OrderFormModal({
       `• Link Google Drive Foto: ${driveLink.trim() || "(Menyusul via chat)"}`,
       `• Catatan / Referensi: ${catatan.trim() || "-"}`,
       ``,
-      `Saya siap kirim foto untuk mulai proses desain (Tanpa DP — bayar setelah desain disetujui ya!) 🚀`,
+      `Saya siap kirim foto untuk mulai proses desain (Tanpa DP, bayar setelah desain disetujui).`,
     ].join("\n");
 
     const waUrl = buildWhatsAppUrl(settings.whatsapp_number, message);
@@ -363,9 +359,9 @@ export function OrderFormModal({
                 </div>
                 <h2
                   id="order-modal-title"
-                  className="mt-1.5 text-lg font-extrabold tracking-tight text-[#1D1D1F] dark:text-white sm:text-xl"
+                  className="mt-1.5 text-lg font-semibold tracking-tight text-[#1D1D1F] dark:text-[#F5F5F7] sm:text-xl"
                 >
-                  Form Order &amp; Kalkulator Harga 🚀
+                  Form Order &amp; Kalkulator Harga
                 </h2>
                 <p className="mt-0.5 text-xs text-[#6E6E73] dark:text-slate-400">
                   Data otomatis tercatat rapi di sistem studio &amp; langsung
@@ -415,7 +411,7 @@ export function OrderFormModal({
                   <div className="flex items-center gap-2 text-[#424245] dark:text-slate-300">
                     <Gift className="h-4 w-4 shrink-0 text-sky-500" />
                     <span>
-                      <strong>Bisa order langsung tanpa daftar!</strong> Atau
+                      <strong>Bisa order langsung tanpa daftar.</strong> Atau
                       daftar Member untuk dapat{" "}
                       <strong>+{WELCOME_BONUS_POINTS} Poin</strong> &amp;{" "}
                       <strong>+{estimatedPoints} Poin</strong> dari order ini.
@@ -467,7 +463,6 @@ export function OrderFormModal({
                 onSubmit={handleSubmit}
                 className="space-y-5"
               >
-                {/* 1. Nama Lengkap */}
                 <div>
                   <label
                     htmlFor="modal-order-nama"
@@ -531,30 +526,53 @@ export function OrderFormModal({
                   </div>
                 </div>
 
-                {/* 4. Kategori Momen / Acara * + Dynamic Follow-Up Fields */}
                 <div>
-                  <label
-                    htmlFor="modal-order-moment"
-                    className="mb-1.5 block text-sm font-semibold text-[#1D1D1F] dark:text-slate-100"
-                  >
-                    4. Kategori Momen / Acara{" "}
-                    <span className="text-rose-500">*</span>
+                  <label className="mb-2 block text-sm font-semibold text-[#1D1D1F] dark:text-slate-100">
+                    4. Pilih Tema Desain <span className="text-rose-500">*</span>
                   </label>
-                  <select
-                    id="modal-order-moment"
-                    required
-                    value={momentCategory}
-                    onChange={(e) =>
-                      handleCategoryChange(e.target.value as PortfolioCategory)
-                    }
-                    className="w-full rounded-2xl border border-black/10 bg-white px-4 py-3 text-sm font-semibold text-[#1D1D1F] outline-none transition-all focus:border-black/30 dark:border-white/12 dark:bg-[#222224] dark:text-white"
-                  >
-                    {PORTFOLIO_CATEGORY_OPTIONS.map((opt) => (
-                      <option key={opt.value} value={opt.value}>
-                        {opt.emoji} {opt.label}
-                      </option>
+
+                  <div className="space-y-3 rounded-2xl border border-black/[0.08] bg-[#F5F5F7]/70 p-3.5 dark:border-white/10 dark:bg-[#1C1C1C]">
+                    {PORTFOLIO_CATEGORY_GROUPS.map((groupBlock) => (
+                      <div key={groupBlock.group}>
+                        <p className="mb-1.5 text-[10.5px] font-semibold uppercase tracking-[0.14em] text-[#6E6E73] dark:text-zinc-400">
+                          {groupBlock.group}
+                        </p>
+                        <div className="flex flex-wrap gap-1.5">
+                          {groupBlock.items.map((opt) => {
+                            const active = momentCategory === opt.value;
+                            return (
+                              <button
+                                key={opt.value}
+                                type="button"
+                                onClick={() => handleCategoryChange(opt.value)}
+                                title={opt.hint}
+                                className={cn(
+                                  "cursor-pointer rounded-full px-3 py-1.5 text-xs font-medium transition-all",
+                                  active
+                                    ? "bg-[#1D1D1F] text-white shadow-sm dark:bg-white dark:text-[#1D1D1F]"
+                                    : "border border-black/[0.08] bg-white text-[#424245] hover:border-black/20 hover:text-[#1D1D1F] dark:border-white/10 dark:bg-[#262629] dark:text-zinc-300 dark:hover:border-white/25 dark:hover:text-white"
+                                )}
+                              >
+                                {opt.label}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
                     ))}
-                  </select>
+
+                    <p className="border-t border-black/[0.06] pt-2.5 text-[11px] leading-relaxed text-[#6E6E73] dark:border-white/[0.08] dark:text-zinc-400">
+                      Tema kamu belum tercantum di atas? Pilih{" "}
+                      <button
+                        type="button"
+                        onClick={() => handleCategoryChange("Lainnya")}
+                        className="cursor-pointer font-semibold text-[#1D1D1F] underline decoration-black/25 underline-offset-2 dark:text-white dark:decoration-white/30"
+                      >
+                        Lainnya
+                      </button>{" "}
+                      ya, tetap bisa kami desain sesuai kebutuhanmu.
+                    </p>
+                  </div>
 
                   {/* Dynamic Category-Specific Detail Fields */}
                   <motion.div
@@ -562,13 +580,12 @@ export function OrderFormModal({
                     initial={{ opacity: 0, y: -6 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.22 }}
-                    className="mt-3 space-y-3 rounded-2xl border border-sky-500/20 bg-sky-50/60 p-4 dark:border-sky-400/20 dark:bg-sky-500/[0.08]"
+                    className="mt-3 space-y-3 rounded-2xl border border-black/[0.08] bg-white p-4 dark:border-white/10 dark:bg-[#222224]"
                   >
-                    <div className="flex items-center gap-1.5 text-xs font-bold text-sky-800 dark:text-sky-200">
-                      <Sparkles className="h-3.5 w-3.5" />
-                      <span>
-                        Detail Khusus {getCategoryEmoji(momentCategory)}{" "}
-                        {momentCategory}
+                    <div className="flex items-center justify-between gap-2 text-xs font-semibold text-[#1D1D1F] dark:text-white">
+                      <span>Detail Tema: {momentCategory}</span>
+                      <span className="text-[11px] font-normal text-[#6E6E73] dark:text-zinc-400">
+                        Membantu desainer memahami ceritamu
                       </span>
                     </div>
 
@@ -611,7 +628,6 @@ export function OrderFormModal({
                   </motion.div>
                 </div>
 
-                {/* 5. Tema & Konsep Desain yang Diinginkan * */}
                 <div>
                   <label
                     htmlFor="modal-order-concept"
@@ -648,7 +664,6 @@ export function OrderFormModal({
                   )}
                 </div>
 
-                {/* 6. Jenis Layanan */}
                 <div>
                   <span className="mb-2 block text-sm font-semibold text-[#1D1D1F] dark:text-slate-100">
                     6. Jenis Layanan
@@ -746,7 +761,7 @@ export function OrderFormModal({
                               )}
                             >
                               <span className="text-xs font-extrabold sm:text-sm">
-                                {preset} Slide {preset === 10 ? "🔥" : ""}
+                                {preset} Slide
                               </span>
                               <span
                                 className={cn(
@@ -869,7 +884,7 @@ export function OrderFormModal({
                         Layanan Fast Track (Pengerjaan Prioritas)
                       </span>
                       <span className="rounded-full bg-amber-500/15 px-2.5 py-0.5 text-[11px] font-extrabold text-amber-700 dark:bg-amber-400/20 dark:text-amber-300">
-                        Opsional ⚡
+                        Opsional
                       </span>
                     </div>
                     <p className="mt-0.5 text-xs leading-relaxed text-[#6E6E73] dark:text-slate-300">
@@ -900,11 +915,11 @@ export function OrderFormModal({
                       className="w-full rounded-xl border border-emerald-500/25 bg-white px-3.5 py-2.5 text-xs font-semibold text-[#1D1D1F] outline-none dark:bg-[#222224] dark:text-white"
                     >
                       <option value="">
-                        — Tidak pakai voucher (simpan untuk nanti) —
+                        Tidak pakai voucher (simpan untuk nanti)
                       </option>
                       {activeMemberVouchers.map((v) => (
                         <option key={v.code} value={v.code}>
-                          🎟️ {v.code} — {v.title}
+                          {v.code} · {v.title}
                         </option>
                       ))}
                     </select>
@@ -978,11 +993,11 @@ export function OrderFormModal({
                     </span>
                     {useFastTrack && (
                       <span className="rounded-full bg-amber-500/15 px-2 py-0.5 text-[10px] font-bold text-amber-600 dark:text-amber-300">
-                        + Fast Track ⚡
+                        + Fast Track
                       </span>
                     )}
                     <span className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
-                      Revisi Tanpa Batas 💖
+                      Revisi Tanpa Batas
                     </span>
                   </div>
                 </div>
@@ -1001,7 +1016,7 @@ export function OrderFormModal({
                   ) : (
                     <>
                       <Send className="h-4 w-4" />
-                      Kirim ke WhatsApp ✨
+                      Kirim ke WhatsApp
                     </>
                   )}
                 </button>

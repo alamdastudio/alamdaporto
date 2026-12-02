@@ -43,6 +43,7 @@ import {
   ORDER_STATUS_OPTIONS,
   OrderStatus,
   PointTransaction,
+  PORTFOLIO_CATEGORY_GROUPS,
   PORTFOLIO_CATEGORY_OPTIONS,
   PortfolioCategory,
   SiteSettings,
@@ -232,7 +233,7 @@ export function AdminOrdersClient({
           )
         );
         showToast(
-          `Selesai! +${updated.points_just_awarded} Poin otomatis masuk ke akun member 🎉`
+          `Selesai. +${updated.points_just_awarded} Poin otomatis masuk ke akun member.`
         );
       } else {
         showToast(`Status diubah ke "${getStatusMeta(nextStatus).label}".`);
@@ -480,20 +481,20 @@ export function AdminOrdersClient({
 
   return (
     <div className="min-h-screen bg-transparent pb-20">
-      {/* Floating Liquid Glass Admin Top Bar */}
-      <header className="sticky top-0 z-30 border-b border-white/60 bg-white/75 backdrop-blur-2xl dark:border-white/12 dark:bg-[#181818]/80">
+      {/* Sticky translucent admin top bar */}
+      <header className="liquid-glass-nav sticky top-0 z-30">
         <div className="mx-auto flex min-h-16 max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-2.5 sm:px-6 lg:px-8">
           <div className="flex items-center gap-3">
             <Link
               href="/admin"
-              className="liquid-glass-pill inline-flex h-9 w-9 items-center justify-center rounded-full text-[#1D1D1F] transition-transform hover:scale-105 dark:text-white"
+              className="liquid-glass-pill inline-flex h-10 w-10 items-center justify-center rounded-full text-[#1D1D1F] dark:text-white sm:h-9 sm:w-9"
               title="Kembali ke Dashboard Studio"
             >
               <ArrowLeft className="h-4 w-4" />
             </Link>
             <div>
               <div className="flex items-center gap-2">
-                <h1 className="text-base font-extrabold leading-tight text-[#1D1D1F] dark:text-white">
+                <h1 className="text-base font-semibold leading-tight tracking-tight text-[#1D1D1F] dark:text-[#F5F5F7]">
                   Database Klien &amp; Dashboard Order
                 </h1>
                 <span className="hidden items-center gap-1 rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[10px] font-bold text-emerald-700 dark:text-emerald-300 sm:inline-flex">
@@ -561,7 +562,6 @@ export function AdminOrdersClient({
       )}
 
       <main className="mx-auto max-w-7xl space-y-6 px-4 pt-7 sm:px-6 lg:px-8">
-        {/* 1. KPI ANALYTICS CARDS (Responsive Mobile 2-col -> iPad 2-col -> PC 4-col) */}
         <section className="grid grid-cols-2 gap-3.5 lg:grid-cols-4 lg:gap-5">
           <div className="liquid-glass-card rounded-[26px] p-4 sm:p-5">
             <div className="flex items-center justify-between">
@@ -581,7 +581,7 @@ export function AdminOrdersClient({
               {stats.totalOrders}
             </p>
             <p className="mt-1 text-[11px] text-[#86868B] dark:text-slate-400">
-              ⚡ {stats.fastTrackCount} Fast Track · 🎞️ {stats.addonCount} Add-On
+              {stats.fastTrackCount} Fast Track · {stats.addonCount} Add-On
             </p>
           </div>
 
@@ -644,7 +644,6 @@ export function AdminOrdersClient({
           </div>
         </section>
 
-        {/* 2. MINI DASHBOARD ANALYTICS (Category Distribution + Status Breakdown) */}
         <section className="grid gap-5 lg:grid-cols-12">
           <div className="liquid-glass-card rounded-[28px] p-5 sm:p-6 lg:col-span-7">
             <div className="flex items-center justify-between">
@@ -750,7 +749,7 @@ export function AdminOrdersClient({
               <div className="flex items-center gap-2">
                 <Trophy className="h-4 w-4 text-amber-500" />
                 <h2 className="text-sm font-extrabold text-[#1D1D1F] dark:text-white">
-                  Peringkat Member Tersering — Nama, Rank &amp; Dashboard Klien
+                  Peringkat Member Tersering · Nama, Rank &amp; Dashboard Klien
                 </h2>
               </div>
               <span className="text-xs font-semibold text-[#6E6E73] dark:text-slate-400">
@@ -761,14 +760,7 @@ export function AdminOrdersClient({
             <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
               {rankedMembers.slice(0, 5).map((entry) => {
                 const tier = getMemberTier(entry.member.lifetime_points || 0);
-                const medal =
-                  entry.rank === 1
-                    ? "🥇 #1"
-                    : entry.rank === 2
-                    ? "🥈 #2"
-                    : entry.rank === 3
-                    ? "🥉 #3"
-                    : `#${entry.rank}`;
+                const medal = `#${entry.rank}`;
                 return (
                   <button
                     key={entry.member.id}
@@ -826,7 +818,6 @@ export function AdminOrdersClient({
           </section>
         )}
 
-        {/* 3. VIEW SWITCHER: DATABASE ORDER KLIEN vs DATABASE MEMBER & POIN */}
         <section className="flex flex-wrap items-center gap-2">
           <button
             type="button"
@@ -920,14 +911,7 @@ export function AdminOrdersClient({
                       delta: "",
                       desc: "",
                     };
-                    const rankMedal =
-                      m._rank === 1
-                        ? "🥇 #1"
-                        : m._rank === 2
-                        ? "🥈 #2"
-                        : m._rank === 3
-                        ? "🥉 #3"
-                        : `#${m._rank}`;
+                    const rankMedal = `#${m._rank}`;
 
                     return (
                       <div
@@ -1005,10 +989,9 @@ export function AdminOrdersClient({
                                 Order: {memberOrderCount}x
                               </span>
                               <span className="rounded-full bg-emerald-500/15 px-2.5 py-1 text-emerald-700 dark:text-emerald-300">
-                                🎟️ {activeVouchersCount} Voucher
+                                {activeVouchersCount} Voucher
                               </span>
                               <span className="rounded-full bg-indigo-500/15 px-2.5 py-1 text-indigo-700 dark:text-indigo-200">
-                                📸{" "}
                                 {
                                   initialMemberShowcases.filter(
                                     (s) => s.member_id === m.id
@@ -1096,11 +1079,15 @@ export function AdminOrdersClient({
                 }
                 className="w-full rounded-2xl border border-black/10 bg-white/90 px-3.5 py-2.5 text-sm font-semibold text-[#1D1D1F] outline-none dark:border-white/12 dark:bg-[#222224] dark:text-white"
               >
-                <option value="Semua">Semua Kategori Momen</option>
-                {PORTFOLIO_CATEGORY_OPTIONS.map((c) => (
-                  <option key={c.value} value={c.value}>
-                    {c.emoji} {c.label}
-                  </option>
+                <option value="Semua">Semua Tema Desain</option>
+                {PORTFOLIO_CATEGORY_GROUPS.map((grp) => (
+                  <optgroup key={grp.group} label={grp.group}>
+                    {grp.items.map((c) => (
+                      <option key={c.value} value={c.value}>
+                        {c.label}
+                      </option>
+                    ))}
+                  </optgroup>
                 ))}
               </select>
             </div>
@@ -1140,7 +1127,6 @@ export function AdminOrdersClient({
           </div>
         </section>
 
-        {/* 4. CLIENT ORDERS DATABASE LIST */}
         <section className="space-y-4">
           <div className="flex items-center justify-between px-1">
             <h2 className="text-base font-extrabold text-[#1D1D1F] dark:text-white">

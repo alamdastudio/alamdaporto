@@ -25,7 +25,7 @@ import {
   MemberPublic,
   ORDER_STATUS_OPTIONS,
   OrderStatus,
-  PORTFOLIO_CATEGORY_OPTIONS,
+  PORTFOLIO_CATEGORY_GROUPS,
   PortfolioCategory,
   SiteSettings,
 } from "@/types/database";
@@ -251,7 +251,6 @@ export function AdminManualOrderModal({
           onSubmit={handleSubmit}
           className="flex-1 space-y-5 overflow-y-auto px-5 py-5 sm:px-7"
         >
-          {/* 1. Optional Member Link */}
           <div className="rounded-2xl border border-black/[0.07] bg-white/75 p-4 dark:border-white/10 dark:bg-[#222224]/80">
             <label className="mb-1.5 flex items-center gap-1.5 text-xs font-bold text-[#1D1D1F] dark:text-zinc-200">
               <UserCheck
@@ -266,7 +265,7 @@ export function AdminManualOrderModal({
               className="w-full rounded-xl border border-black/10 bg-white px-3.5 py-2.5 text-sm font-medium text-[#1D1D1F] outline-none focus:border-black/30 dark:border-white/12 dark:bg-[#1C1C1C] dark:text-white"
             >
               <option value="">
-                — Klien Non-Member (Tamu) —
+                Klien Non-Member (Tamu)
               </option>
               {members.map((m) => (
                 <option key={m.id} value={m.id}>
@@ -280,17 +279,16 @@ export function AdminManualOrderModal({
               <p className="mt-2 flex items-center gap-1.5 text-[11px] font-semibold text-emerald-700 dark:text-emerald-300">
                 <Sparkles className="h-3.5 w-3.5 shrink-0" />
                 <span>
-                  Terhubung ke <strong>{selectedMember.full_name}</strong> —
+                  Terhubung ke <strong>{selectedMember.full_name}</strong> ·
                   estimasi bonus <strong>+{previewPoints} Poin</strong>{" "}
                   {status === "selesai"
-                    ? "(langsung masuk ke saldo member saat disimpan!)"
+                    ? "(langsung masuk ke saldo member saat disimpan)"
                     : "(otomatis masuk saat status diubah ke Selesai)."}
                 </span>
               </p>
             )}
           </div>
 
-          {/* 2. Client Identity */}
           <div className="grid gap-3.5 sm:grid-cols-2">
             <div>
               <label className="mb-1.5 block text-xs font-bold text-[#1D1D1F] dark:text-zinc-200">
@@ -355,11 +353,10 @@ export function AdminManualOrderModal({
             </div>
           </div>
 
-          {/* 3. Moment Category & Dynamic Follow-Up Details */}
           <div className="grid gap-3.5 sm:grid-cols-2">
             <div>
               <label className="mb-1.5 block text-xs font-bold text-[#1D1D1F] dark:text-zinc-200">
-                Kategori Momen
+                Tema Desain
               </label>
               <select
                 value={momentCategory}
@@ -369,10 +366,14 @@ export function AdminManualOrderModal({
                 }}
                 className="w-full rounded-2xl border border-black/10 bg-white px-3.5 py-2.5 text-sm font-medium text-[#1D1D1F] outline-none focus:border-black/30 dark:border-white/12 dark:bg-[#222224] dark:text-white"
               >
-                {PORTFOLIO_CATEGORY_OPTIONS.map((opt) => (
-                  <option key={opt.value} value={opt.value}>
-                    {opt.emoji} {opt.label}
-                  </option>
+                {PORTFOLIO_CATEGORY_GROUPS.map((grp) => (
+                  <optgroup key={grp.group} label={grp.group}>
+                    {grp.items.map((opt) => (
+                      <option key={opt.value} value={opt.value}>
+                        {opt.label}
+                      </option>
+                    ))}
+                  </optgroup>
                 ))}
               </select>
             </div>
@@ -419,7 +420,6 @@ export function AdminManualOrderModal({
             </div>
           )}
 
-          {/* 4. Service Type, Quantity, Add-on & Fast Track */}
           <div className="space-y-3 rounded-2xl border border-black/[0.07] bg-white/75 p-4 dark:border-white/10 dark:bg-[#222224]/80">
             <div className="grid grid-cols-2 gap-2">
               <button
@@ -533,7 +533,7 @@ export function AdminManualOrderModal({
                   className="h-4 w-4 rounded accent-amber-500"
                 />
                 <Zap className="h-3.5 w-3.5 text-amber-500" />
-                <span>Fast Track ⚡</span>
+                <span>Fast Track</span>
               </label>
             </div>
 
@@ -549,7 +549,6 @@ export function AdminManualOrderModal({
             </div>
           </div>
 
-          {/* 5. Initial Status, Target Deadline & Drive Link */}
           <div className="grid gap-3.5 sm:grid-cols-3">
             <div>
               <label className="mb-1.5 block text-xs font-bold text-[#1D1D1F] dark:text-zinc-200">

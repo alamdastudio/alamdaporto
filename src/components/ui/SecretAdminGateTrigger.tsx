@@ -85,7 +85,7 @@ export function SecretAdminGateTrigger() {
         <button
           type="button"
           onClick={() => setOpen(false)}
-          className="absolute right-4 top-4 inline-flex h-8 w-8 items-center justify-center rounded-full bg-black/[0.06] text-[#6E6E73] transition-colors hover:bg-black/10 hover:text-[#1D1D1F] dark:bg-white/10 dark:text-slate-300 dark:hover:text-white"
+          className="absolute right-4 top-4 inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full bg-black/[0.06] text-[#6E6E73] transition-colors hover:bg-black/10 hover:text-[#1D1D1F] dark:bg-white/10 dark:text-slate-300 dark:hover:text-white sm:h-9 sm:w-9"
           aria-label="Tutup"
         >
           <X className="h-4 w-4" />

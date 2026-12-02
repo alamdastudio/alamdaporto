@@ -145,7 +145,7 @@ export function HeroSection({ featuredPortfolios }: HeroSectionProps) {
           className="spatial-horizon-plane pointer-events-none absolute -bottom-24 left-1/2 h-[420px] w-[130%] max-w-6xl -translate-x-1/2 opacity-80"
         />
 
-        {/* FLOATING 3D SPATIAL PORTFOLIO CARDS (Desktop Orbiting Flanks — real studio works) */}
+        {/* Floating 3D portfolio cards flanking the Hero on desktop */}
         {orbitCards.length > 0 && (
           <motion.div
             style={{ scale: floatCardsScale, opacity: floatCardsOpacity }}
@@ -291,7 +291,7 @@ export function HeroSection({ featuredPortfolios }: HeroSectionProps) {
           </motion.div>
         )}
 
-        {/* CENTER 3D KINETIC TYPOGRAPHY BLOCK (tilts gently in 3D space with cursor) */}
+        {/* Center kinetic typography block with cursor tilt */}
         <motion.div
           style={{
             rotateX: stageRotateX,
@@ -390,7 +390,7 @@ export function HeroSection({ featuredPortfolios }: HeroSectionProps) {
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.16, ease: [0.22, 1, 0.36, 1] }}
-            className="mx-auto mt-4 max-w-xl text-[15px] leading-relaxed text-[#6E6E73] dark:text-zinc-400 sm:mt-6 sm:text-lg md:text-xl"
+            className="mx-auto mt-4 max-w-[34ch] text-[15px] font-normal leading-[1.65] tracking-[-0.01em] text-[#6E6E73] [text-wrap:balance] dark:text-[#A1A1A6] sm:mt-6 sm:max-w-[600px] sm:text-[17px] md:max-w-[660px] md:text-[18px] md:leading-[1.6]"
           >
             Feed estetik bukan hanya milik yang jago desain. Kirim foto
             mentahmu, kami susun dari nol agar setiap cerita tampil rapi dan

@@ -27,7 +27,7 @@ import {
   DESIGN_CONCEPT_OPTIONS,
   getCategoryEmoji,
   Portfolio,
-  PORTFOLIO_CATEGORY_OPTIONS,
+  PORTFOLIO_CATEGORY_GROUPS,
   PortfolioCategory,
   PortfolioMediaType,
   PortfolioStatus,
@@ -74,29 +74,35 @@ function getDynamicTitlePlaceholder(
   switch (category) {
     case "Pendakian Gunung":
       return isStory
-        ? "Contoh: Summit Recap Mt. Sumbing — Instastory Series"
-        : `Contoh: MT. Mongkrang — ${shortConcept} Mountain Series`;
-    case "Wedding / Pre-wedding":
+        ? "Contoh: Summit Recap Mt. Sumbing · Instastory Series"
+        : `Contoh: MT. Mongkrang · ${shortConcept} Mountain Series`;
+    case "Wedding":
+    case "Lamaran":
       return isStory
-        ? "Contoh: Behind The Vows — Instastory Pre-Wedding Nadia & Dimas"
-        : `Contoh: Eternal Vows — Pre-Wedding ${shortConcept} Series`;
-    case "Graduation / Wisuda":
+        ? "Contoh: Behind The Vows · Instastory Nadia & Dimas"
+        : `Contoh: Eternal Vows · ${category} ${shortConcept} Series`;
+    case "Wisuda":
       return isStory
-        ? "Contoh: Graduation Day Recap — Instastory Class of 2026"
-        : `Contoh: Graduation of Ellyta — ${shortConcept} Wisuda Series`;
-    case "Canyoning / Outdoor":
+        ? "Contoh: Graduation Day Recap · Instastory Class of 2026"
+        : `Contoh: Graduation of Ellyta · ${shortConcept} Wisuda Series`;
+    case "Canyoneering":
+    case "Air Terjun":
+    case "Pantai & Sunset":
+    case "Camping":
+    case "Touring Motor":
       return isStory
-        ? "Contoh: Canyoning & Waterfall Escape — Instastory Recap"
-        : `Contoh: Petualangan Canyoning & Outdoor — ${shortConcept} Feed`;
-    case "Event / Acara":
+        ? `Contoh: ${category} Escape · Instastory Recap`
+        : `Contoh: Petualangan ${category} · ${shortConcept} Feed`;
+    case "Konser & Event":
+    case "Ngopi & Kafe":
+    case "City Trip":
       return isStory
-        ? "Contoh: Highlight Event & Gathering — Instastory Series"
-        : `Contoh: Recap Acara & Dokumentasi Event — ${shortConcept} Layout`;
-    case "Other (Lainnya)":
+        ? `Contoh: Highlight ${category} · Instastory Series`
+        : `Contoh: Recap ${category} · ${shortConcept} Layout`;
     default:
       return isStory
-        ? "Contoh: Brand Launch & Daily Showcase — Instastory Series"
-        : `Contoh: Official Merchandise & Creative Showcase — ${shortConcept}`;
+        ? `Contoh: ${category} Showcase · Instastory Series`
+        : `Contoh: ${category} Creative Showcase · ${shortConcept}`;
   }
 }
 
@@ -112,17 +118,21 @@ function getDynamicCaptionPlaceholder(
   switch (category) {
     case "Pendakian Gunung":
       return `Ceritakan momen pendakian, jalur atau suasana puncak, dan sentuhan ${conceptHint} yang dipakai...`;
-    case "Wedding / Pre-wedding":
-      return `Ceritakan nuansa romantis pre-wedding / akad, palet warna, dan sentuhan ${conceptHint}...`;
-    case "Graduation / Wisuda":
-      return `Ceritakan momen kelulusan, kampus/fakultas, dan gaya ${conceptHint} yang digunakan...`;
-    case "Canyoning / Outdoor":
-      return `Ceritakan keseruan petualangan outdoor / canyoning, suasana alam, dan sentuhan ${conceptHint}...`;
-    case "Event / Acara":
+    case "Wedding":
+    case "Lamaran":
+      return `Ceritakan nuansa romantis ${category.toLowerCase()}, palet warna, dan sentuhan ${conceptHint}...`;
+    case "Wisuda":
+      return `Ceritakan momen kelulusan, kampus, dan gaya ${conceptHint} yang digunakan...`;
+    case "Canyoneering":
+    case "Air Terjun":
+    case "Pantai & Sunset":
+    case "Camping":
+    case "Touring Motor":
+      return `Ceritakan keseruan momen ${category.toLowerCase()}, suasana alam, dan sentuhan ${conceptHint}...`;
+    case "Konser & Event":
       return `Ceritakan highlight acara, nama kegiatan, dan penataan visual ${conceptHint}...`;
-    case "Other (Lainnya)":
     default:
-      return `Ceritakan konsep visual, tone warna, dan detail menarik dari desain ${conceptHint} ini...`;
+      return `Ceritakan konsep visual, tone warna, dan detail menarik dari desain ${category} ini...`;
   }
 }
 
@@ -463,11 +473,10 @@ export function PortfolioFormModal({
         <div className="flex items-center justify-between border-b border-black/[0.06] px-5 py-4 dark:border-white/[0.08] sm:px-7">
           <div>
             <h2 className="text-lg font-extrabold text-[#1D1D1F] dark:text-white sm:text-xl">
-              {isEdit ? "Edit Portfolio" : "Posting Portfolio Baru ✨"}
+              {isEdit ? "Edit Portfolio" : "Posting Portfolio Baru"}
             </h2>
             <p className="text-xs text-[#86868B] dark:text-zinc-400">
-              Semudah posting di Instagram / TikTok — pilih format, kategori,
-              konsep, lalu Publish!
+              Pilih format, kategori, konsep desain, lalu publish langsung ke galeri.
             </p>
           </div>
           <button
@@ -529,7 +538,7 @@ export function PortfolioFormModal({
                   htmlFor="pf-category"
                   className="mb-1.5 block text-sm font-bold text-[#1D1D1F] dark:text-zinc-100"
                 >
-                  Kategori Momen / Acara
+                  Tema Desain
                 </label>
                 <select
                   id="pf-category"
@@ -539,10 +548,14 @@ export function PortfolioFormModal({
                   }
                   className="w-full rounded-2xl border border-black/10 bg-[#FBFBFD] px-4 py-3 text-sm font-medium text-[#1D1D1F] outline-none focus:border-black/30 focus:bg-white dark:border-white/10 dark:bg-[#1C1C20] dark:text-white"
                 >
-                  {PORTFOLIO_CATEGORY_OPTIONS.map((opt) => (
-                    <option key={opt.value} value={opt.value}>
-                      {opt.emoji} {opt.label}
-                    </option>
+                  {PORTFOLIO_CATEGORY_GROUPS.map((grp) => (
+                    <optgroup key={grp.group} label={grp.group}>
+                      {grp.items.map((opt) => (
+                        <option key={opt.value} value={opt.value}>
+                          {opt.label}
+                        </option>
+                      ))}
+                    </optgroup>
                   ))}
                 </select>
               </div>
@@ -610,7 +623,7 @@ export function PortfolioFormModal({
                       )}
                     >
                       <Scissors className="h-3.5 w-3.5" />
-                      Auto-Potong 1 Panorama ✨
+                      Auto-Potong 1 Panorama
                     </button>
                   )}
                 </div>
@@ -737,7 +750,7 @@ export function PortfolioFormModal({
                         ? "Langsung dipotong presisi tanpa celah & dioptimalkan otomatis"
                         : isStory
                         ? "Pilih 1 atau beberapa frame Instastory (urutan bisa diatur bebas sebelum Publish)"
-                        : "Pilih banyak foto bebas urutannya — bisa atur posisi lewat drag & drop atau tap 1-2-3 ala IG"}
+                        : "Pilih banyak foto bebas urutannya, lalu atur posisi lewat drag & drop atau tap 1-2-3 ala IG"}
                     </p>
                   </>
                 )}
@@ -1190,7 +1203,7 @@ export function PortfolioFormModal({
               {savingStatus === "published" && (
                 <Loader2 className="h-4 w-4 animate-spin" />
               )}
-              Publish Sekarang 🚀
+              Publish Sekarang
             </button>
           </div>
         </div>

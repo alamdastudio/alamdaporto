@@ -16,7 +16,7 @@ import {
   ClientOrder,
   MemberPublic,
   MemberShowcasePost,
-  PORTFOLIO_CATEGORY_OPTIONS,
+  PORTFOLIO_CATEGORY_GROUPS,
   PortfolioCategory,
   PortfolioMediaType,
 } from "@/types/database";
@@ -39,7 +39,7 @@ interface MemberAreaUploadModalProps {
 
 function buildSuggestedTitle(order: ClientOrder): string {
   const details = Object.values(order.moment_details || {}).filter(Boolean);
-  if (details.length >= 2) return `${details[0]} — ${details[1]}`;
+  if (details.length >= 2) return `${details[0]} · ${details[1]}`;
   if (details.length === 1) return `${order.moment_category}: ${details[0]}`;
   return `${order.moment_category} · ALAMDA CREACTIVE STUDIO`;
 }
@@ -233,21 +233,18 @@ export function MemberAreaUploadModal({
         <button
           type="button"
           onClick={onClose}
-          className="absolute right-4 top-4 inline-flex h-8 w-8 items-center justify-center rounded-full bg-black/[0.06] text-[#6E6E73] transition-colors hover:bg-black/10 hover:text-[#1D1D1F] dark:bg-white/10 dark:text-slate-300 dark:hover:text-white"
+          className="absolute right-4 top-4 inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full bg-black/[0.06] text-[#6E6E73] transition-colors hover:bg-black/10 hover:text-[#1D1D1F] dark:bg-white/10 dark:text-slate-300 dark:hover:text-white sm:h-9 sm:w-9"
           aria-label="Tutup"
         >
           <X className="h-4 w-4" />
         </button>
 
-        <div className="pr-8">
-          <div className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 px-3 py-1 text-[11px] font-bold text-emerald-700 dark:bg-emerald-400/20 dark:text-emerald-200">
-            <Sparkles className="h-3.5 w-3.5" />
-            <span>
-              Khusus Member Area · Bonus +{PORTFOLIO_UPLOAD_BONUS_POINTS} Poin
-            </span>
-          </div>
-          <h2 className="mt-2 text-xl font-extrabold text-[#1D1D1F] dark:text-white sm:text-2xl">
-            Upload Hasil Desain Orderanmu ke Member Area 📸
+        <div className="pr-10">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-emerald-700 dark:text-emerald-300">
+            Khusus Member Area · Bonus +{PORTFOLIO_UPLOAD_BONUS_POINTS} Poin
+          </p>
+          <h2 className="mt-1.5 text-xl font-semibold tracking-tight text-[#1D1D1F] dark:text-[#F5F5F7] sm:text-2xl">
+            Upload Hasil Desain Orderanmu ke Member Area
           </h2>
           <p className="mt-1 text-xs text-[#6E6E73] dark:text-slate-400">
             Pamerkan hasil desain orderanmu dari{" "}
@@ -289,9 +286,9 @@ export function MemberAreaUploadModal({
             </select>
             {willEarnBonus ? (
               <p className="mt-1.5 text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
-                ✨ Order ini langsung memberi bonus{" "}
+                Order ini langsung memberi bonus{" "}
                 <strong>+{PORTFOLIO_UPLOAD_BONUS_POINTS} Poin</strong> begitu
-                kamu upload di Member Area!
+                kamu upload di Member Area.
               </p>
             ) : (
               <p className="mt-1.5 text-[11px] text-[#86868B] dark:text-slate-400">
@@ -428,7 +425,7 @@ export function MemberAreaUploadModal({
               maxLength={120}
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              placeholder="Contoh: MT. Prau Via Patak Banteng — Sunrise Edition"
+              placeholder="Contoh: MT. Prau Via Patak Banteng · Sunrise Edition"
               className="w-full rounded-2xl border border-black/10 bg-white/90 px-4 py-2.5 text-sm text-[#1D1D1F] outline-none focus:border-sky-500/50 dark:border-white/12 dark:bg-[#222224] dark:text-white"
             />
           </div>
@@ -437,7 +434,7 @@ export function MemberAreaUploadModal({
           <div className="grid gap-3 sm:grid-cols-2">
             <div>
               <label className="mb-1 block text-xs font-bold text-[#1D1D1F] dark:text-slate-200">
-                Kategori Momen
+                Tema Desain
               </label>
               <select
                 value={category}
@@ -446,10 +443,14 @@ export function MemberAreaUploadModal({
                 }
                 className="w-full rounded-2xl border border-black/10 bg-white/90 px-4 py-2.5 text-sm text-[#1D1D1F] outline-none focus:border-sky-500/50 dark:border-white/12 dark:bg-[#222224] dark:text-white"
               >
-                {PORTFOLIO_CATEGORY_OPTIONS.map((opt) => (
-                  <option key={opt.value} value={opt.value}>
-                    {opt.emoji} {opt.label}
-                  </option>
+                {PORTFOLIO_CATEGORY_GROUPS.map((grp) => (
+                  <optgroup key={grp.group} label={grp.group}>
+                    {grp.items.map((opt) => (
+                      <option key={opt.value} value={opt.value}>
+                        {opt.label}
+                      </option>
+                    ))}
+                  </optgroup>
                 ))}
               </select>
             </div>
@@ -538,9 +539,9 @@ export function MemberAreaUploadModal({
                   Mengupload...
                 </>
               ) : willEarnBonus ? (
-                `Upload ke Member Area & Klaim +${PORTFOLIO_UPLOAD_BONUS_POINTS} Poin ✨`
+                `Upload ke Member Area & Klaim +${PORTFOLIO_UPLOAD_BONUS_POINTS} Poin`
               ) : (
-                "Upload ke Member Area ✨"
+                "Upload ke Member Area"
               )}
             </button>
           </div>

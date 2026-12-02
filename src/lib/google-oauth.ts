@@ -114,7 +114,7 @@ export async function findOrCreateGoogleMember(
       member_id: created.id,
       type: "bonus",
       points: WELCOME_BONUS_POINTS,
-      description: "🎁 Bonus sambutan daftar via Google (Member Club)",
+      description: "Bonus sambutan daftar via Google (Member Club)",
     });
 
     revalidatePath("/");
@@ -173,7 +173,7 @@ export async function findOrCreateGoogleMember(
     member_id: newMember.id,
     type: "bonus",
     points: WELCOME_BONUS_POINTS,
-    description: "🎁 Bonus sambutan daftar via Google (Member Club)",
+    description: "Bonus sambutan daftar via Google (Member Club)",
     order_code: null,
     created_at: nowIso,
   };

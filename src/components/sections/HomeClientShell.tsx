@@ -95,7 +95,7 @@ export function HomeClientShell({
           ? prev.map((p) => (p.id === saved.id ? saved : p))
           : [saved, ...prev]
       );
-      showToast("Portfolio baru langsung tayang di Feed! 🚀✨");
+      showToast("Portfolio baru langsung tayang di Feed.");
     } else {
       if (isEdit) {
         setPortfolios((prev) => prev.filter((p) => p.id !== saved.id));

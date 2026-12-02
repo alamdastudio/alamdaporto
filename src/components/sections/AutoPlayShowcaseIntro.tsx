@@ -74,7 +74,7 @@ function selectIntroPortfolios(portfolios: Portfolio[]): Portfolio[] {
         (p) =>
           !usedIds.has(p.id) &&
           !usedCategories.has(p.category) &&
-          p.category !== "Other (Lainnya)" &&
+          p.category !== "Lainnya" &&
           p.is_featured_hero &&
           Boolean(p.design_concept)
       ) ||

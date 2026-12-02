@@ -267,7 +267,7 @@ export function DarkShowcaseCarousel({
       <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-black/[0.06] dark:hidden" />
       <div className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-black/[0.06] dark:hidden" />
 
-      {/* Rich Dedicated Neon Stage Glow (Showcase Spotlight in Dark Mode — controlled by Admin Dark Neon Color) */}
+      {/* Dedicated dark-mode neon spotlight driven by Admin settings */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute left-1/2 top-1/2 h-[500px] w-[660px] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-0 blur-[125px] dark:opacity-55 sm:h-[600px] sm:w-[860px]"
@@ -436,7 +436,7 @@ export function DarkShowcaseCarousel({
                   </div>
                 </div>
 
-                {/* CENTER: Mockup Karya Desain (Instastory tampil 9:16 utuh tanpa terpotong!) */}
+                {/* Instastory renders full 9:16 uncropped over a blurred backdrop */}
                 <div className="relative flex-1 overflow-hidden rounded-[20px] bg-[#F5F5F7] ring-1 ring-black/[0.06] dark:bg-[#141414] dark:ring-white/10">
                   {isStory && (
                     // eslint-disable-next-line @next/next/no-img-element
@@ -486,7 +486,6 @@ export function DarkShowcaseCarousel({
                   )}
                 </div>
 
-                {/* BOTTOM: Judul Proyek & Kategori Peran */}
                 <div className="mt-3.5 flex items-end justify-between gap-2 px-0.5">
                   <div className="min-w-0 flex-1">
                     <h3 className="truncate text-[15px] font-bold tracking-tight text-[#1D1D1F] dark:text-white sm:text-base">

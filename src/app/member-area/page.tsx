@@ -13,7 +13,7 @@ import { MemberAreaClient } from "@/components/member/MemberAreaClient";
 export const dynamic = "force-dynamic";
 
 export const metadata = {
-  title: "Member Area — ALAMDA CREACTIVE STUDIO",
+  title: "Member Area | ALAMDA CREACTIVE STUDIO",
   description:
     "Ruang komunitas khusus Member ALAMDA CREACTIVE STUDIO untuk berbagi hasil desain orderan, saling like & komentar, melihat peringkat member tersering, dan klaim bonus poin.",
 };

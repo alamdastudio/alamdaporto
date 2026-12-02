@@ -44,7 +44,7 @@ export const DUMMY_PORTFOLIOS: Portfolio[] = [
     category: "Pendakian Gunung",
     media_type: "feed",
     caption:
-      "Premium Mountain Carousel — Panorama sunrise megah di bibir kawah Rinjani, dipotong presisi 6 slide 1080×1440 biar transisi danau Segara Anak sampai lautan awannya nyambung tanpa putus. Dilengkapi storytelling jalur & elevasi! 🏔️✨",
+      "Mountain Carousel: panorama sunrise megah di bibir kawah Rinjani, dipotong presisi 6 slide 1080×1440 agar transisi danau Segara Anak sampai lautan awan nyambung tanpa putus, lengkap dengan storytelling jalur & elevasi.",
     cover_image: "/images/portfolios/rinjani/slide-1.webp",
     slides: [
       "/images/portfolios/rinjani/slide-1.webp",
@@ -63,12 +63,12 @@ export const DUMMY_PORTFOLIOS: Portfolio[] = [
   },
   {
     id: "demo-story-rinjani-09",
-    title: "Summit Recap Mt. Rinjani — Instastory Series",
+    title: "Summit Recap Mt. Rinjani · Instastory Series",
     slug: "summit-recap-rinjani-instastory",
     category: "Pendakian Gunung",
     media_type: "instastory",
     caption:
-      "Desain Instastory Kekinian 9:16 (1080×1920) untuk recap pendakian Gunung Rinjani! Lengkap dengan tipografi modern, timestamp puncak, elevasi, dan color grading dramatis yang langsung siap masuk Highlight IG. 📱🏔️✨",
+      "Desain Instastory 9:16 (1080×1920) untuk recap pendakian Gunung Rinjani, lengkap dengan tipografi modern, timestamp puncak, elevasi, dan color grading yang siap masuk Highlight IG.",
     cover_image: "/images/portfolios/story-rinjani/story-2.webp",
     slides: [
       "/images/portfolios/story-rinjani/story-1.webp",
@@ -84,12 +84,12 @@ export const DUMMY_PORTFOLIOS: Portfolio[] = [
   },
   {
     id: "demo-wedding-07",
-    title: "Eternal Vows — Intimate Pre-Wedding Editorial",
+    title: "Eternal Vows · Intimate Pre-Wedding Editorial",
     slug: "eternal-vows-prewedding-editorial",
-    category: "Wedding / Pre-wedding",
+    category: "Wedding",
     media_type: "feed",
     caption:
-      "Momen sakral pre-wedding & akad tampil makin elegan dan timeless dalam format 3 slide seamless 1080×1440 dengan tipografi romantis dan color grading hangat. 💍✨",
+      "Momen sakral pre-wedding & akad tampil elegan dalam format 3 slide seamless 1080×1440 dengan tipografi romantis dan color grading hangat.",
     cover_image: "/images/portfolios/wedding/slide-1.webp",
     slides: [
       "/images/portfolios/wedding/slide-1.webp",
@@ -105,12 +105,12 @@ export const DUMMY_PORTFOLIOS: Portfolio[] = [
   },
   {
     id: "demo-graduation-08",
-    title: "Class of 2026 — Cinematic Graduation Story",
+    title: "Class of 2026 · Cinematic Graduation Story",
     slug: "class-of-2026-graduation-wisuda",
-    category: "Graduation / Wisuda",
+    category: "Wisuda",
     media_type: "feed",
     caption:
-      "Rayakan momen kelulusan yang tak terlupakan dengan desain feed wisuda nyambung 3 slide! Tipografi editorial berkelas, retouch bersih, dan palet warna premium. 🎓✨",
+      "Rayakan momen kelulusan dengan desain feed wisuda nyambung 3 slide, tipografi editorial, retouch bersih, dan palet warna serasi.",
     cover_image: "/images/portfolios/graduation/slide-1.webp",
     slides: [
       "/images/portfolios/graduation/slide-1.webp",
@@ -126,12 +126,12 @@ export const DUMMY_PORTFOLIOS: Portfolio[] = [
   },
   {
     id: "demo-story-bromo-10",
-    title: "Bromo Sunrise & Lautan Awan — Instastory Vibes",
+    title: "Bromo Sunrise & Lautan Awan · Instastory Vibes",
     slug: "bromo-sunrise-instastory-vibes",
     category: "Pendakian Gunung",
     media_type: "instastory",
     caption:
-      "3 Frame Instastory 1080×1920 bernuansa sinematik dari fajar biru Penanjakan hingga cahaya emas Gunung Bromo. Bikin story pendakianmu tampil beda dan estetik! 📱🔥",
+      "3 Frame Instastory 1080×1920 bernuansa sinematik dari fajar biru Penanjakan hingga cahaya emas Gunung Bromo.",
     cover_image: "/images/portfolios/story-bromo/story-2.webp",
     slides: [
       "/images/portfolios/story-bromo/story-1.webp",
@@ -147,12 +147,12 @@ export const DUMMY_PORTFOLIOS: Portfolio[] = [
   },
   {
     id: "demo-nusapenida-02",
-    title: "Calming Vibes Series — Tebing Kelingking Nusa Penida",
+    title: "Calming Vibes Series · Tebing Kelingking Nusa Penida",
     slug: "biru-toska-nusa-penida",
-    category: "Canyoning / Outdoor",
+    category: "Pantai & Sunset",
     media_type: "feed",
     caption:
-      "Terinspirasi dari Calming Vibes Series kami untuk konten petualangan alam terbuka & canyoning. Gradasi air laut toska dan lekukan tebing kapur jadi panggung sinematik 6 slide seamless. 🧗✨",
+      "Terinspirasi dari Calming Vibes Series untuk konten petualangan alam terbuka & canyoning. Gradasi air laut toska dan lekukan tebing kapur dalam 6 slide seamless.",
     cover_image: "/images/portfolios/nusapenida/slide-1.webp",
     slides: [
       "/images/portfolios/nusapenida/slide-1.webp",
@@ -171,12 +171,12 @@ export const DUMMY_PORTFOLIOS: Portfolio[] = [
   },
   {
     id: "demo-story-nusapenida-11",
-    title: "Nusa Penida Escape — Calming Instastory 9:16",
+    title: "Nusa Penida Escape · Calming Instastory 9:16",
     slug: "nusa-penida-calming-instastory",
-    category: "Canyoning / Outdoor",
+    category: "Pantai & Sunset",
     media_type: "instastory",
     caption:
-      "Instastory 9:16 untuk petualangan pantai & outdoor — memadukan warna laut toska alami, tipografi editorial Inner Peace, dan ritme storytelling yang enak diikuti dari story 1 sampai 3. 📱🌊",
+      "Instastory 9:16 untuk petualangan pantai & outdoor, memadukan warna laut toska alami, tipografi editorial Inner Peace, dan ritme storytelling yang runtut dari story 1 sampai 3.",
     cover_image: "/images/portfolios/story-nusapenida/story-1.webp",
     slides: [
       "/images/portfolios/story-nusapenida/story-1.webp",
@@ -192,12 +192,12 @@ export const DUMMY_PORTFOLIOS: Portfolio[] = [
   },
   {
     id: "demo-cafe-04",
-    title: "Slow Morning Gathering — Senja Coffee Event",
+    title: "Slow Morning Gathering · Senja Coffee Event",
     slug: "slow-morning-senja-coffee",
-    category: "Event / Acara",
+    category: "Ngopi & Kafe",
     media_type: "feed",
     caption:
-      "Dokumentasi acara komunitas, coffee workshop, & gathering tampil makin kohesif dalam 6 slide seamless bernuansa hangat Japandi. 🎪✨",
+      "Dokumentasi acara komunitas, coffee workshop, & gathering tampil kohesif dalam 6 slide seamless bernuansa hangat Japandi.",
     cover_image: "/images/portfolios/cafe/slide-1.webp",
     slides: [
       "/images/portfolios/cafe/slide-1.webp",
@@ -221,7 +221,7 @@ export const DUMMY_PORTFOLIOS: Portfolio[] = [
     category: "Pendakian Gunung",
     media_type: "feed",
     caption:
-      "Carousel Pendakian Gunung 9 slide paling epik untuk storytelling ekspedisi penuh! Transisi palet warna alam dari biru fajar yang tenang menuju cahaya emas mentari pagi, lengkap dengan content cleanup. 🏔️🔥",
+      "Carousel Pendakian Gunung 9 slide untuk storytelling ekspedisi penuh. Transisi palet warna alam dari biru fajar menuju cahaya emas mentari pagi, lengkap dengan content cleanup.",
     cover_image: "/images/portfolios/bromo/slide-1.webp",
     slides: [
       "/images/portfolios/bromo/slide-1.webp",
@@ -243,12 +243,12 @@ export const DUMMY_PORTFOLIOS: Portfolio[] = [
   },
   {
     id: "demo-tokyo-06",
-    title: "Shibuya After Rain — Editorial Street Series",
+    title: "Shibuya After Rain · Editorial Street Series",
     slug: "shibuya-after-rain-street",
-    category: "Other (Lainnya)",
+    category: "Street Fotografi",
     media_type: "feed",
     caption:
-      "Pantulan neon di aspal basah Tokyo dipadukan tipografi modern dalam format 3 slide seamless. Cocok untuk foto street photography, arsitektur kota, produk, atau recap trip luar negeri. 🚀✨",
+      "Pantulan neon di aspal basah Tokyo dipadukan tipografi modern dalam format 3 slide seamless. Cocok untuk foto street photography, arsitektur kota, produk, atau recap trip luar negeri.",
     cover_image: "/images/portfolios/tokyo/slide-1.webp",
     slides: [
       "/images/portfolios/tokyo/slide-1.webp",
@@ -295,7 +295,7 @@ export const DUMMY_TESTIMONIALS: Testimonial[] = [
     client_handle: "@dimas.visuals",
     role_or_category: "Komunitas Pendaki Jogja",
     content:
-      "Berasa banget Daooo paham jiwa pendaki! Bukan cuma estetik, tapi detail fotonya juga dibersihin (cleanup) dari objek mengganggu dan resolusi 1080×1440 tetap super tajam!",
+      "Berasa banget ALAMDA CREACTIVE STUDIO paham jiwa pendaki. Bukan cuma estetik, tapi detail fotonya juga dibersihin dari objek mengganggu dan resolusi 1080×1440 tetap tajam.",
     chat_reply:
       "Presisi visual & storytelling pendakian memang fokus utama kami Mas Dimas. Thank you! 📸",
     chat_time: "16:08",

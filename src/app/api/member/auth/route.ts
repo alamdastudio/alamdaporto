@@ -80,8 +80,9 @@ export async function POST(req: Request) {
       );
     }
 
-    await setMemberSessionCookie(account.id);
-    return NextResponse.json({ ok: true, member: toPublicMember(account) });
+    const publicMember = toPublicMember(account);
+    await setMemberSessionCookie(account.id, publicMember);
+    return NextResponse.json({ ok: true, member: publicMember });
   } catch {
     return NextResponse.json(
       { error: "Gagal memproses login member." },

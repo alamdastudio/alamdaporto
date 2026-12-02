@@ -1,10 +1,33 @@
+export type PortfolioCategoryGroup =
+  | "Alam & Petualangan"
+  | "Momen Spesial"
+  | "Travel & Gaya Hidup"
+  | "Aktivitas & Lainnya";
+
 export type PortfolioCategory =
+  // Alam & Petualangan
   | "Pendakian Gunung"
-  | "Wedding / Pre-wedding"
-  | "Graduation / Wisuda"
-  | "Canyoning / Outdoor"
-  | "Event / Acara"
-  | "Other (Lainnya)";
+  | "Canyoneering"
+  | "Pantai & Sunset"
+  | "Camping"
+  | "Air Terjun"
+  | "Touring Motor"
+  // Momen Spesial
+  | "Wedding"
+  | "Lamaran"
+  | "Wisuda"
+  | "Ulang Tahun"
+  | "Liburan Keluarga"
+  // Travel & Gaya Hidup
+  | "City Trip"
+  | "Ngopi & Kafe"
+  | "Konser & Event"
+  // Aktivitas & Lainnya
+  | "Pasangan"
+  | "Maternity"
+  | "Olahraga"
+  | "Street Fotografi"
+  | "Lainnya";
 
 export type PortfolioStatus = "published" | "draft";
 
@@ -294,51 +317,129 @@ export const CATEGORY_FOLLOWUP_FIELDS: Record<
     {
       key: "Nama Gunung",
       label: "Gunung Apa?",
-      placeholder: "Contoh: MT. Merbabu / MT. Rinjani / MT. Slamet",
+      placeholder: "Contoh: MT. Merbabu, MT. Rinjani, atau MT. Slamet",
       required: true,
     },
     {
       key: "Via Jalur Pendakian",
       label: "Via Jalur Mana?",
-      placeholder: "Contoh: Via Selo / Via Suwanting / Via Bambangan",
+      placeholder: "Contoh: Via Selo, Via Suwanting, atau Via Bambangan",
       required: true,
     },
     {
-      key: "Tanggal / Elevasi",
-      label: "Tanggal Pendakian / Elevasi (Opsional)",
-      placeholder: "Contoh: 24–25 Nov 2026 · 3.142 MDPL",
+      key: "Tanggal & Elevasi",
+      label: "Tanggal Pendakian & Elevasi (Opsional)",
+      placeholder: "Contoh: 24-25 Nov 2026 · 3.142 MDPL",
     },
   ],
-  "Wedding / Pre-wedding": [
+  Canyoneering: [
+    {
+      key: "Lokasi Canyoneering",
+      label: "Lokasi Canyoneering",
+      placeholder: "Contoh: Kali Kebo, Curug Cikaso, atau Goa Jomblang",
+      required: true,
+    },
+    {
+      key: "Tanggal & Tim",
+      label: "Tanggal atau Nama Tim (Opsional)",
+      placeholder: "Contoh: Trip November 2026 bersama tim outdoor",
+    },
+  ],
+  "Pantai & Sunset": [
+    {
+      key: "Nama Pantai",
+      label: "Lokasi Pantai",
+      placeholder: "Contoh: Pantai Kelingking, Parangtritis, atau Uluwatu",
+      required: true,
+    },
+    {
+      key: "Nuansa Foto",
+      label: "Nuansa atau Aktivitas (Opsional)",
+      placeholder: "Contoh: Surfing pagi, golden hour, atau santai sore",
+    },
+  ],
+  Camping: [
+    {
+      key: "Lokasi Camping",
+      label: "Lokasi Camping atau Glamping",
+      placeholder: "Contoh: Ranca Upas, Dieng, atau Kaliurang",
+      required: true,
+    },
+    {
+      key: "Tanggal & Suasana",
+      label: "Tanggal atau Suasana (Opsional)",
+      placeholder: "Contoh: Weekend camping kabut pagi",
+    },
+  ],
+  "Air Terjun": [
+    {
+      key: "Nama Air Terjun",
+      label: "Nama Air Terjun atau Sungai",
+      placeholder: "Contoh: Tumpak Sewu, Curug Lawe, atau River Tubing Oyo",
+      required: true,
+    },
+    {
+      key: "Aktivitas",
+      label: "Aktivitas Utama (Opsional)",
+      placeholder: "Contoh: Eksplor curug, river tubing, atau healing alam",
+    },
+  ],
+  "Touring Motor": [
+    {
+      key: "Rute Touring",
+      label: "Rute atau Destinasi Touring",
+      placeholder: "Contoh: Sunmori Kaliurang, Touring Dieng, atau Lintas Selatan",
+      required: true,
+    },
+    {
+      key: "Komunitas atau Motor",
+      label: "Nama Komunitas atau Motor (Opsional)",
+      placeholder: "Contoh: XBI Kendal atau Solo Riding",
+    },
+  ],
+  Wedding: [
     {
       key: "Nama Pasangan",
-      label: "Wedding / Pre-wedding Siapa?",
+      label: "Nama Pasangan",
       placeholder: "Contoh: Rizki & Dania",
       required: true,
     },
     {
-      key: "Jenis Momen",
-      label: "Jenis Momen",
-      placeholder: "Contoh: Pre-wedding / Lamaran / Akad & Resepsi",
+      key: "Sesi Foto",
+      label: "Sesi Foto",
+      placeholder: "Contoh: Pre-wedding, Akad, atau Resepsi",
       required: true,
     },
     {
-      key: "Tanggal / Lokasi Acara",
-      label: "Tanggal & Lokasi Acara (Opsional)",
+      key: "Tanggal & Lokasi",
+      label: "Tanggal & Lokasi (Opsional)",
       placeholder: "Contoh: Yogyakarta, 15 Des 2026",
     },
   ],
-  "Graduation / Wisuda": [
+  Lamaran: [
     {
-      key: "Nama Kampus",
-      label: "Graduation di Kampus Mana?",
-      placeholder: "Contoh: Universitas Ahmad Dahlan / UGM / UII",
+      key: "Nama Pasangan",
+      label: "Nama Pasangan",
+      placeholder: "Contoh: Dimas & Nadya",
       required: true,
     },
     {
-      key: "Jurusan / Fakultas",
-      label: "Jurusan / Fakultas & Gelar",
-      placeholder: "Contoh: Pendidikan Dokter / Informatika (S.Kom)",
+      key: "Tanggal & Lokasi",
+      label: "Tanggal & Lokasi Lamaran (Opsional)",
+      placeholder: "Contoh: Semarang, 20 Des 2026",
+    },
+  ],
+  Wisuda: [
+    {
+      key: "Nama Kampus",
+      label: "Nama Kampus",
+      placeholder: "Contoh: Universitas Ahmad Dahlan, UGM, atau UII",
+      required: true,
+    },
+    {
+      key: "Jurusan & Gelar",
+      label: "Jurusan, Fakultas & Gelar",
+      placeholder: "Contoh: Pendidikan Dokter atau Informatika (S.Kom)",
       required: true,
     },
     {
@@ -347,44 +448,134 @@ export const CATEGORY_FOLLOWUP_FIELDS: Record<
       placeholder: "Contoh: Ellyta Putri, S.Pd (kosongkan jika sama)",
     },
   ],
-  "Canyoning / Outdoor": [
+  "Ulang Tahun": [
     {
-      key: "Lokasi / Destinasi",
-      label: "Lokasi / Nama Destinasi Outdoor",
-      placeholder: "Contoh: Kali Kebo / Curug Cikaso / Goa Jomblang",
+      key: "Nama & Usia",
+      label: "Ulang Tahun Siapa & Usia ke-Berapa?",
+      placeholder: "Contoh: Nabila · Sweet 17 atau Raka · 25th",
       required: true,
     },
     {
-      key: "Jenis Aktivitas",
-      label: "Jenis Aktivitas Outdoor",
-      placeholder: "Contoh: Canyoning / Rafting / Trekking / Camping",
-      required: true,
+      key: "Tema Acara",
+      label: "Nuansa atau Lokasi (Opsional)",
+      placeholder: "Contoh: Intimate dinner atau party bernuansa monokrom",
     },
   ],
-  "Event / Acara": [
+  "Liburan Keluarga": [
     {
-      key: "Nama Event / Acara",
-      label: "Nama Event / Acara",
-      placeholder: "Contoh: CERMAS PK FK UAD / Gathering XBI Kendal",
+      key: "Destinasi Liburan",
+      label: "Destinasi Liburan Keluarga",
+      placeholder: "Contoh: Bali, Bandung, atau Labuan Bajo",
+      required: true,
+    },
+    {
+      key: "Judul atau Tahun",
+      label: "Judul atau Momen (Opsional)",
+      placeholder: "Contoh: Family Trip Akhir Tahun 2026",
+    },
+  ],
+  "City Trip": [
+    {
+      key: "Kota Tujuan",
+      label: "Kota atau Negara Tujuan",
+      placeholder: "Contoh: Tokyo, Singapura, Yogyakarta, atau Bandung",
+      required: true,
+    },
+    {
+      key: "Gaya Perjalanan",
+      label: "Gaya Perjalanan (Opsional)",
+      placeholder: "Contoh: Solo traveling, jalan sore, atau eksplor kota",
+    },
+  ],
+  "Ngopi & Kafe": [
+    {
+      key: "Nama Kafe",
+      label: "Nama Kafe atau Coffee Shop",
+      placeholder: "Contoh: ODDS Tugu atau Senja Coffee",
+      required: true,
+    },
+    {
+      key: "Nuansa Visual",
+      label: "Nuansa yang Diinginkan (Opsional)",
+      placeholder: "Contoh: Hangat minimalis, slow morning, atau estetik bersih",
+    },
+  ],
+  "Konser & Event": [
+    {
+      key: "Nama Acara",
+      label: "Nama Konser, Festival, atau Event",
+      placeholder: "Contoh: CERMAS PK FK UAD atau Pestapora 2026",
       required: true,
     },
     {
       key: "Penyelenggara & Lokasi",
-      label: "Penyelenggara / Lokasi & Tanggal",
+      label: "Penyelenggara, Lokasi & Tanggal",
       placeholder: "Contoh: BEM FK UAD · Yogyakarta, Nov 2026",
       required: true,
     },
   ],
-  "Other (Lainnya)": [
+  Pasangan: [
     {
-      key: "Jenis Momen / Kebutuhan",
-      label: "Jenis Momen / Kebutuhan Desain",
-      placeholder: "Contoh: Katalog Merchandise, Liburan Keluarga, Personal Brand",
+      key: "Nama Pasangan",
+      label: "Nama Pasangan atau Momen",
+      placeholder: "Contoh: 2nd Anniversary atau Date Weekend",
       required: true,
     },
     {
-      key: "Judul / Detail Tambahan",
-      label: "Judul / Nama Brand / Detail Utama",
+      key: "Lokasi atau Catatan",
+      label: "Lokasi atau Nuansa (Opsional)",
+      placeholder: "Contoh: Hangat romantis ala film analog",
+    },
+  ],
+  Maternity: [
+    {
+      key: "Jenis Sesi",
+      label: "Sesi Maternity atau Newborn",
+      placeholder: "Contoh: Maternity 8 Bulan atau Newborn Baby Al",
+      required: true,
+    },
+    {
+      key: "Nuansa Warna",
+      label: "Nuansa Warna (Opsional)",
+      placeholder: "Contoh: Lembut, hangat, dan bersih",
+    },
+  ],
+  Olahraga: [
+    {
+      key: "Jenis Olahraga",
+      label: "Jenis Olahraga atau Event",
+      placeholder: "Contoh: Marathon 10K, Gowes Pagi, atau Trail Run",
+      required: true,
+    },
+    {
+      key: "Catatan Statistik",
+      label: "Jarak, Pace, atau Lokasi (Opsional)",
+      placeholder: "Contoh: 21K Half Marathon · Borobudur",
+    },
+  ],
+  "Street Fotografi": [
+    {
+      key: "Lokasi Hunting",
+      label: "Lokasi Hunting Foto",
+      placeholder: "Contoh: Malioboro, Blok M, atau Braga Bandung",
+      required: true,
+    },
+    {
+      key: "Nuansa Warna",
+      label: "Mood Foto (Opsional)",
+      placeholder: "Contoh: Moody malam hari, analog film, atau hitam putih",
+    },
+  ],
+  Lainnya: [
+    {
+      key: "Tema Desain",
+      label: "Ceritakan Tema atau Kebutuhan Desainmu",
+      placeholder: "Contoh: Katalog Merchandise, Personal Brand, atau Proyek Bebas",
+      required: true,
+    },
+    {
+      key: "Judul Utama",
+      label: "Judul atau Nama Brand (Opsional)",
       placeholder: "Contoh: Official Merchandise XBI Kendal",
     },
   ],
@@ -510,18 +701,169 @@ export interface SiteSettings {
 
 export interface CategoryMeta {
   value: PortfolioCategory;
+  group: PortfolioCategoryGroup;
   emoji: string;
   label: string;
+  hint?: string;
 }
 
 export const PORTFOLIO_CATEGORY_OPTIONS: CategoryMeta[] = [
-  { value: "Pendakian Gunung", emoji: "🏔️", label: "Pendakian Gunung" },
-  { value: "Wedding / Pre-wedding", emoji: "💍", label: "Wedding / Pre-wedding" },
-  { value: "Graduation / Wisuda", emoji: "🎓", label: "Graduation / Wisuda" },
-  { value: "Canyoning / Outdoor", emoji: "🧗", label: "Canyoning / Outdoor" },
-  { value: "Event / Acara", emoji: "🎪", label: "Event / Acara" },
-  { value: "Other (Lainnya)", emoji: "✨", label: "Other (Lainnya)" },
+  // Alam & Petualangan
+  {
+    value: "Pendakian Gunung",
+    group: "Alam & Petualangan",
+    emoji: "🏔️",
+    label: "Pendakian Gunung",
+    hint: "Jalur pendakian & puncak",
+  },
+  {
+    value: "Canyoneering",
+    group: "Alam & Petualangan",
+    emoji: "🧗",
+    label: "Canyoneering",
+    hint: "Tebing & eksplorasi sungai",
+  },
+  {
+    value: "Pantai & Sunset",
+    group: "Alam & Petualangan",
+    emoji: "🏖️",
+    label: "Pantai & Sunset",
+    hint: "Pantai, surfing, senja",
+  },
+  {
+    value: "Camping",
+    group: "Alam & Petualangan",
+    emoji: "⛺",
+    label: "Camping",
+    hint: "Camping & glamping",
+  },
+  {
+    value: "Air Terjun",
+    group: "Alam & Petualangan",
+    emoji: "💧",
+    label: "Air Terjun",
+    hint: "Curug & river tubing",
+  },
+  {
+    value: "Touring Motor",
+    group: "Alam & Petualangan",
+    emoji: "🏍️",
+    label: "Touring Motor",
+    hint: "Motoran & sunmori",
+  },
+
+  // Momen Spesial
+  {
+    value: "Wedding",
+    group: "Momen Spesial",
+    emoji: "💍",
+    label: "Wedding",
+    hint: "Wedding & pre-wedding",
+  },
+  {
+    value: "Lamaran",
+    group: "Momen Spesial",
+    emoji: "💐",
+    label: "Lamaran",
+    hint: "Engagement & tunangan",
+  },
+  {
+    value: "Wisuda",
+    group: "Momen Spesial",
+    emoji: "🎓",
+    label: "Wisuda",
+    hint: "Graduation & kelulusan",
+  },
+  {
+    value: "Ulang Tahun",
+    group: "Momen Spesial",
+    emoji: "🎂",
+    label: "Ulang Tahun",
+    hint: "Birthday & sweet 17",
+  },
+  {
+    value: "Liburan Keluarga",
+    group: "Momen Spesial",
+    emoji: "🧳",
+    label: "Liburan Keluarga",
+    hint: "Family trip",
+  },
+
+  // Travel & Gaya Hidup
+  {
+    value: "City Trip",
+    group: "Travel & Gaya Hidup",
+    emoji: "🏙️",
+    label: "City Trip",
+    hint: "Jalan kota & solo travel",
+  },
+  {
+    value: "Ngopi & Kafe",
+    group: "Travel & Gaya Hidup",
+    emoji: "☕",
+    label: "Ngopi & Kafe",
+    hint: "Cafe hopping & coffee shop",
+  },
+  {
+    value: "Konser & Event",
+    group: "Travel & Gaya Hidup",
+    emoji: "🎪",
+    label: "Konser & Event",
+    hint: "Konser, festival, acara",
+  },
+
+  // Aktivitas & Lainnya
+  {
+    value: "Pasangan",
+    group: "Aktivitas & Lainnya",
+    emoji: "🤍",
+    label: "Pasangan",
+    hint: "Couple & anniversary",
+  },
+  {
+    value: "Maternity",
+    group: "Aktivitas & Lainnya",
+    emoji: "🍼",
+    label: "Maternity",
+    hint: "Kehamilan & newborn",
+  },
+  {
+    value: "Olahraga",
+    group: "Aktivitas & Lainnya",
+    emoji: "🏃",
+    label: "Olahraga",
+    hint: "Lari, sepeda, sport",
+  },
+  {
+    value: "Street Fotografi",
+    group: "Aktivitas & Lainnya",
+    emoji: "📷",
+    label: "Street Fotografi",
+    hint: "Hunting foto jalanan",
+  },
+  {
+    value: "Lainnya",
+    group: "Aktivitas & Lainnya",
+    emoji: "✨",
+    label: "Lainnya",
+    hint: "Tema bebas tetap bisa kami desain",
+  },
 ];
+
+export const PORTFOLIO_CATEGORY_GROUP_ORDER: PortfolioCategoryGroup[] = [
+  "Alam & Petualangan",
+  "Momen Spesial",
+  "Travel & Gaya Hidup",
+  "Aktivitas & Lainnya",
+];
+
+export const PORTFOLIO_CATEGORY_GROUPS: {
+  group: PortfolioCategoryGroup;
+  items: CategoryMeta[];
+}[] = PORTFOLIO_CATEGORY_GROUP_ORDER.map((group) => ({
+  group,
+  items: PORTFOLIO_CATEGORY_OPTIONS.filter((opt) => opt.group === group),
+}));
 
 export const PORTFOLIO_CATEGORIES: PortfolioCategory[] =
   PORTFOLIO_CATEGORY_OPTIONS.map((opt) => opt.value);
@@ -533,7 +875,7 @@ export function getCategoryEmoji(category: string): string {
   );
 }
 
-/** Migrasi aman untuk kategori lama ke klasifikasi Momen / Acara terbaru */
+/** Migrasi aman untuk kategori lama ke klasifikasi Tema Desain terbaru (tanpa kehilangan data lama) */
 export function normalizePortfolioCategory(raw?: string): PortfolioCategory {
   if (!raw) return "Pendakian Gunung";
   if (PORTFOLIO_CATEGORIES.includes(raw as PortfolioCategory)) {
@@ -541,12 +883,18 @@ export function normalizePortfolioCategory(raw?: string): PortfolioCategory {
   }
   const map: Record<string, PortfolioCategory> = {
     Gunung: "Pendakian Gunung",
-    Travel: "Canyoning / Outdoor",
-    Cafe: "Event / Acara",
-    Produk: "Other (Lainnya)",
-    Lainnya: "Other (Lainnya)",
+    "Wedding / Pre-wedding": "Wedding",
+    "Graduation / Wisuda": "Wisuda",
+    "Canyoning / Outdoor": "Canyoneering",
+    "Event / Acara": "Konser & Event",
+    "Other (Lainnya)": "Lainnya",
+    Travel: "City Trip",
+    Cafe: "Ngopi & Kafe",
+    Produk: "Lainnya",
+    Other: "Lainnya",
+    Others: "Lainnya",
   };
-  return map[raw] || "Other (Lainnya)";
+  return map[raw] || "Lainnya";
 }
 
 export const ACCENT_PRESETS = [

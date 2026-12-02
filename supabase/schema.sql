@@ -215,22 +215,15 @@ create policy "Admin hapus order klien"
   to authenticated
   using (true);
 
--- Migrasi aman constraint kategori bila tabel portfolios sudah ada sebelumnya
+-- Migrasi aman constraint kategori agar mendukung seluruh 19 tema desain baru
 alter table public.portfolios drop constraint if exists portfolios_category_check;
 update public.portfolios set category = 'Pendakian Gunung' where category = 'Gunung';
-update public.portfolios set category = 'Canyoning / Outdoor' where category = 'Travel';
-update public.portfolios set category = 'Event / Acara' where category = 'Cafe';
-update public.portfolios set category = 'Other (Lainnya)' where category in ('Produk', 'Lainnya');
-alter table public.portfolios add constraint portfolios_category_check check (
-  category in (
-    'Pendakian Gunung',
-    'Wedding / Pre-wedding',
-    'Graduation / Wisuda',
-    'Canyoning / Outdoor',
-    'Event / Acara',
-    'Other (Lainnya)'
-  )
-);
+update public.portfolios set category = 'Canyoneering' where category in ('Travel', 'Canyoning / Outdoor');
+update public.portfolios set category = 'Wedding' where category = 'Wedding / Pre-wedding';
+update public.portfolios set category = 'Wisuda' where category = 'Graduation / Wisuda';
+update public.portfolios set category = 'Konser & Event' where category in ('Event / Acara');
+update public.portfolios set category = 'Ngopi & Kafe' where category = 'Cafe';
+update public.portfolios set category = 'Lainnya' where category in ('Produk', 'Other (Lainnya)', 'Others');
 
 create index if not exists idx_portfolios_status_created on public.portfolios (status, created_at desc);
 create index if not exists idx_portfolios_category on public.portfolios (category);

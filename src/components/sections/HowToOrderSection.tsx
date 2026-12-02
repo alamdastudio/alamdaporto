@@ -230,7 +230,7 @@ export function HowToOrderSection({
           </div>
         </div>
 
-        {/* ALAMDA CREACTIVE STUDIO Member Club & Member Area Strip */}
+        {/* Member Club & Member Area strip */}
         <div className="liquid-glass-card mt-5 flex flex-col items-start justify-between gap-5 rounded-[24px] p-6 sm:flex-row sm:items-center sm:px-8">
           <div className="flex items-start gap-4">
             <span

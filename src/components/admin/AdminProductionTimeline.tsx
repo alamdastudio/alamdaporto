@@ -237,7 +237,7 @@ export function AdminProductionTimeline({
               },
               {
                 id: "fast_track",
-                label: `Fast Track ⚡ (${counts.fastTrack})`,
+                label: `Fast Track (${counts.fastTrack})`,
               },
               { id: "completed", label: `Selesai (${counts.selesai})` },
               { id: "all", label: `Semua (${nonCancelled.length})` },

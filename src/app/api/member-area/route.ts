@@ -192,7 +192,7 @@ export async function POST(req: Request) {
             member_id: sessionMember.id,
             type: "bonus",
             points: pointsAwarded,
-            description: `📸 Bonus upload karya di Member Area: "${title}"`,
+            description: `Bonus upload karya di Member Area: "${title}"`,
             order_code: matchedOrder.order_code,
           });
         }
@@ -213,7 +213,7 @@ export async function POST(req: Request) {
       );
     }
 
-    // Local persistent mode — writes ONLY to store.memberShowcases (NEVER touches store.portfolios!)
+    // Local persistent mode: writes ONLY to store.memberShowcases (never touches store.portfolios)
     const store = readLocalStore();
     const validOrders = store.orders.filter(
       (o) => o.member_id === sessionMember.id && o.status !== "dibatalkan"
@@ -292,7 +292,7 @@ export async function POST(req: Request) {
         member_id: sessionMember.id,
         type: "bonus",
         points: pointsAwarded,
-        description: `📸 Bonus upload karya di Member Area: "${title}"`,
+        description: `Bonus upload karya di Member Area: "${title}"`,
         order_code: matchedOrder.order_code,
         created_at: nowIso,
       };

@@ -77,12 +77,7 @@
   transform-style: preserve-3d;
 }
 
-/* ==========================================================================
-   APPLE ARCHITECTURAL SURFACE SYSTEM
-   - Glassmorphism strictly reserved for floating overlays (Navbar & Modals)
-   - Content cards use crisp matte surfaces with 1px hairline borders
-   - Dark Mode preserves exact #1C1C1C official logo charcoal + custom neon
-   ========================================================================== */
+/* Apple architectural surface system */
 
 /* 1. Sticky Translucent Apple Navigation Bar */
 .liquid-glass-nav {

@@ -19,7 +19,6 @@ import {
 } from "lucide-react";
 import {
   ClientOrder,
-  getCategoryEmoji,
   MemberPublic,
   MemberShowcasePost,
   ORDER_STATUS_OPTIONS,
@@ -51,9 +50,6 @@ function formatDateTimeId(iso: string): string {
 }
 
 function getRankMedal(rank: number): string {
-  if (rank === 1) return "🥇 #1";
-  if (rank === 2) return "🥈 #2";
-  if (rank === 3) return "🥉 #3";
   return `#${rank}`;
 }
 
@@ -255,8 +251,7 @@ export function AdminClientDashboardModal({
                       {p.title}
                     </p>
                     <p className="text-[11px] text-[#6E6E73] dark:text-slate-400">
-                      {getCategoryEmoji(p.category)} {p.category} ·{" "}
-                      {p.slide_count} slide · ❤️ {p.likes_count || 0}
+                      {p.category} · {p.slide_count} slide · {p.likes_count || 0} suka
                     </p>
                     {p.order_code && (
                       <p className="font-mono text-[10px] text-sky-600 dark:text-sky-300">
@@ -292,7 +287,7 @@ export function AdminClientDashboardModal({
                   className="rounded-2xl border border-emerald-500/25 bg-emerald-500/10 px-3 py-2 text-xs"
                 >
                   <p className="font-mono font-bold text-emerald-700 dark:text-emerald-300">
-                    🎟️ {v.code} (Aktif)
+                    {v.code} (Aktif)
                   </p>
                   <p className="text-[11px] text-[#424245] dark:text-slate-200">
                     {v.title}
@@ -357,9 +352,8 @@ export function AdminClientDashboardModal({
                         </span>
                       </div>
                       <p className="mt-1 text-xs font-bold text-[#1D1D1F] dark:text-white">
-                        {getCategoryEmoji(ord.moment_category)}{" "}
                         {ord.moment_category}
-                        {detail ? ` — ${detail}` : ""}
+                        {detail ? ` · ${detail}` : ""}
                       </p>
                       <div className="mt-1 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#6E6E73] dark:text-slate-400">
                         <span>

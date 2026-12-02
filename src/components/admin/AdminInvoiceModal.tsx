@@ -232,11 +232,11 @@ export function AdminInvoiceModal({
 
   const whatsappInvoiceMessage = useMemo(() => {
     if (!order) return "";
-    const statusLabel = paymentStatus === "lunas" ? "PAID (LUNAS) ✅" : "UNPAID (Menunggu Pembayaran)";
+    const statusLabel = paymentStatus === "lunas" ? "PAID (LUNAS)" : "UNPAID (Menunggu Pembayaran)";
     const lines = [
-      `*INVOICE — ${studioDisplayName.toUpperCase()}*`,
+      `*INVOICE | ${studioDisplayName.toUpperCase()}*`,
       `_Creative & Visual Production_`,
-      `────────────────────────`,
+      `---`,
       `Invoice No  : *${invoiceNumber}*`,
       `Invoice Date: ${issuedDateStr}`,
       `Status      : *${statusLabel}*`,
@@ -253,12 +253,12 @@ export function AdminInvoiceModal({
       order.include_addon
         ? `2. Add-On Footage Color Grading = ${formatRupiahCompact(order.addon_price)}`
         : "",
-      order.use_fast_track ? `• Layanan Prioritas: Fast Track ⚡` : "",
-      `────────────────────────`,
+      order.use_fast_track ? `• Layanan Prioritas: Fast Track` : "",
+      `---`,
       `Subtotal : ${formatRupiahCompact(subtotalAll)}`,
       `Discount : ${formatRupiahCompact(discountAmount)}`,
       `*Total Due: ${formatRupiahCompact(totalDue)}*`,
-      `────────────────────────`,
+      `---`,
       ``,
       `*PAYMENT DETAILS:*`,
       `Bank    : ${paymentCfg.bank}`,
@@ -270,7 +270,7 @@ export function AdminInvoiceModal({
       ``,
       `_Warm Regards,_`,
       `*${paymentCfg.signerName}*`,
-      `${paymentCfg.signerRole} — ${studioDisplayName}`,
+      `${paymentCfg.signerRole}, ${studioDisplayName}`,
     ];
     return lines.filter((l) => l !== "").join("\n");
   }, [
@@ -384,7 +384,7 @@ export function AdminInvoiceModal({
 <html lang="id">
 <head>
   <meta charset="utf-8" />
-  <title>${invoiceNumber} — ${order.client_name}</title>
+  <title>${invoiceNumber} | ${order.client_name}</title>
   <style>
     @page { size: A4; margin: 12mm; }
     * { box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif; }
@@ -1017,7 +1017,7 @@ export function AdminInvoiceModal({
               {copied ? (
                 <>
                   <Check className="h-3.5 w-3.5 text-emerald-500" />
-                  <span>Tersalin!</span>
+                  <span>Tersalin</span>
                 </>
               ) : (
                 <>

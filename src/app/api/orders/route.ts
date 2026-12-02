@@ -307,7 +307,7 @@ export async function POST(req: Request) {
             member_id: memberId,
             type: "earn",
             points: pointsEarned,
-            description: `✨ Poin dari order manual selesai ${orderCode}`,
+            description: `Poin dari order manual selesai ${orderCode}`,
             order_code: orderCode,
           });
         }
@@ -368,7 +368,7 @@ export async function POST(req: Request) {
         member_id: memberId,
         type: "earn",
         points: pointsEarned,
-        description: `✨ Poin dari order manual selesai ${orderCode}`,
+        description: `Poin dari order manual selesai ${orderCode}`,
         order_code: orderCode,
         created_at: nowIso,
       };

@@ -29,14 +29,6 @@ interface PortfolioGridSectionProps {
   onDeletePortfolio?: (item: Portfolio) => void;
 }
 
-const FILTER_TABS: { value: "Semua" | PortfolioCategory; label: string }[] = [
-  { value: "Semua", label: "Semua" },
-  ...PORTFOLIO_CATEGORY_OPTIONS.map((opt) => ({
-    value: opt.value,
-    label: opt.label,
-  })),
-];
-
 export function PortfolioGridSection({
   portfolios,
   isAdmin = false,
@@ -50,6 +42,21 @@ export function PortfolioGridSection({
   const [activeCategory, setActiveCategory] = useState<
     "Semua" | PortfolioCategory
   >("Semua");
+
+  const filterTabs = useMemo(() => {
+    const used = new Set(portfolios.map((p) => p.category));
+    const activeOptions = PORTFOLIO_CATEGORY_OPTIONS.filter((opt) =>
+      used.has(opt.value)
+    );
+    const list =
+      activeOptions.length > 0
+        ? activeOptions
+        : PORTFOLIO_CATEGORY_OPTIONS.slice(0, 6);
+    return [
+      { value: "Semua" as const, label: "Semua" },
+      ...list.map((opt) => ({ value: opt.value, label: opt.label })),
+    ];
+  }, [portfolios]);
 
   const feedCount = useMemo(
     () => portfolios.filter((p) => (p.media_type || "feed") === "feed").length,
@@ -180,7 +187,7 @@ export function PortfolioGridSection({
 
         {/* Moment / Event Category Filter Bar */}
         <div className="no-scrollbar mt-7 flex items-center gap-2 overflow-x-auto pb-2">
-          {FILTER_TABS.map((tab) => {
+          {filterTabs.map((tab) => {
             const active = tab.value === activeCategory;
             return (
               <button

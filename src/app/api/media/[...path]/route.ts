@@ -1,7 +1,7 @@
 import fs from "fs";
 import path from "path";
 import { NextResponse } from "next/server";
-import { UPLOADS_DIR } from "@/lib/local-store";
+import { BUNDLED_UPLOADS_DIR, UPLOADS_DIR } from "@/lib/local-store";
 
 const MIME_MAP: Record<string, string> = {
   ".webp": "image/webp",
@@ -11,6 +11,28 @@ const MIME_MAP: Record<string, string> = {
   ".gif": "image/gif",
   ".avif": "image/avif",
 };
+
+function findExistingMediaPath(cleaned: string[]): string | null {
+  const candidates =
+    UPLOADS_DIR === BUNDLED_UPLOADS_DIR
+      ? [UPLOADS_DIR]
+      : [UPLOADS_DIR, BUNDLED_UPLOADS_DIR];
+
+  for (const baseDir of candidates) {
+    const rootDir = path.resolve(baseDir);
+    const resolvedPath = path.resolve(baseDir, ...cleaned);
+    if (
+      !resolvedPath.startsWith(rootDir + path.sep) &&
+      resolvedPath !== rootDir
+    ) {
+      continue;
+    }
+    if (fs.existsSync(resolvedPath) && fs.statSync(resolvedPath).isFile()) {
+      return resolvedPath;
+    }
+  }
+  return null;
+}
 
 export async function GET(
   _req: Request,
@@ -23,14 +45,9 @@ export async function GET(
 
   // Prevent directory traversal
   const cleaned = segments.map((s) => path.basename(s));
-  const resolvedPath = path.resolve(UPLOADS_DIR, ...cleaned);
-  const rootDir = path.resolve(UPLOADS_DIR);
+  const resolvedPath = findExistingMediaPath(cleaned);
 
-  if (!resolvedPath.startsWith(rootDir + path.sep) && resolvedPath !== rootDir) {
-    return new NextResponse("Forbidden", { status: 403 });
-  }
-
-  if (!fs.existsSync(resolvedPath) || !fs.statSync(resolvedPath).isFile()) {
+  if (!resolvedPath) {
     return new NextResponse("Not Found", { status: 404 });
   }
 

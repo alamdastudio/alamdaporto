@@ -708,7 +708,7 @@ export function MemberAreaClient({
 
   const mindaoooWaUrl = buildWhatsAppUrl(
     settings.whatsapp_number,
-    `Halo Mindaooo (ALAMDA CREACTIVE STUDIO)! Saya mau tanya-tanya soal Member Area & jasa desain ✨`
+    `Halo Mindaooo (ALAMDA CREACTIVE STUDIO)! Saya mau tanya-tanya soal Member Area & jasa desain.`
   );
 
   return (
@@ -727,7 +727,6 @@ export function MemberAreaClient({
       )}
 
       <main className="mx-auto max-w-6xl space-y-8 px-4 pb-20 pt-24 sm:px-6 sm:pt-28 lg:px-8">
-        {/* 1. HERO MEMBER AREA (Apple Spatial 3D Panel) */}
         <SpatialCard3D
           intensity="subtle"
           className="liquid-glass-highlight relative overflow-hidden rounded-[28px] p-6 text-white sm:p-10"
@@ -846,7 +845,6 @@ export function MemberAreaClient({
           </div>
         </SpatialCard3D>
 
-        {/* 2. TOP 3 PODIUM MEMBER TERSERING */}
         {initialLeaderboard.leaderboard.length > 0 && (
           <section className="liquid-glass-card rounded-[32px] p-5 sm:p-6">
             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -873,8 +871,8 @@ export function MemberAreaClient({
                     key={entry.member_id}
                     className="flex items-center gap-3 rounded-2xl border border-black/[0.06] bg-white/70 p-3.5 dark:border-white/10 dark:bg-[#222224]/90"
                   >
-                    <span className="text-2xl">
-                      {entry.rank === 1 ? "🥇" : entry.rank === 2 ? "🥈" : "🥉"}
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-amber-500/15 text-xs font-black text-amber-700 dark:bg-amber-400/20 dark:text-amber-200">
+                      #{entry.rank}
                     </span>
                     {entry.avatar_url ? (
                       /* eslint-disable-next-line @next/next/no-img-element */
@@ -915,7 +913,6 @@ export function MemberAreaClient({
           </section>
         )}
 
-        {/* 3. FILTER & FEED GALERI KARYA MEMBER */}
         <section className="space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto pb-1">
@@ -931,7 +928,11 @@ export function MemberAreaClient({
               >
                 Semua ({showcases.length})
               </button>
-              {PORTFOLIO_CATEGORY_OPTIONS.map((cat) => (
+              {PORTFOLIO_CATEGORY_OPTIONS.filter(
+                (cat) =>
+                  showcases.length === 0 ||
+                  showcases.some((s) => s.category === cat.value)
+              ).map((cat) => (
                 <button
                   key={cat.value}
                   type="button"
@@ -1034,8 +1035,8 @@ export function MemberAreaClient({
             setUploadModalOpen(false);
             showToast(
               pointsAwarded && pointsAwarded > 0
-                ? `Karya kamu tayang di Member Area & dapat +${pointsAwarded} Poin! 🎉`
-                : `Karya "${post.title}" berhasil dibagikan di Member Area! ✨`
+                ? `Karya kamu tayang di Member Area & dapat +${pointsAwarded} Poin.`
+                : `Karya "${post.title}" berhasil dibagikan di Member Area.`
             );
             router.refresh();
           }}

@@ -163,7 +163,7 @@ export async function PATCH(
             member_id: existing.member_id,
             type: "earn",
             points: pts,
-            description: `✨ Poin dari order selesai ${existing.order_code}`,
+            description: `Poin dari order selesai ${existing.order_code}`,
             order_code: existing.order_code,
           });
         }
@@ -218,7 +218,7 @@ export async function PATCH(
         member_id: exists.member_id,
         type: "earn",
         points: pts,
-        description: `✨ Poin dari order selesai ${exists.order_code}`,
+        description: `Poin dari order selesai ${exists.order_code}`,
         order_code: exists.order_code,
         created_at: nowIso,
       };

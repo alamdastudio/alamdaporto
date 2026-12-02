@@ -86,9 +86,6 @@ function getInitials(name: string): string {
 }
 
 function getRankMedal(rank: number): string {
-  if (rank === 1) return "🥇";
-  if (rank === 2) return "🥈";
-  if (rank === 3) return "🥉";
   return `#${rank}`;
 }
 
@@ -224,7 +221,7 @@ export function MemberDashboardClient({
 
   const mindaoooWaUrl = buildWhatsAppUrl(
     whatsappNumber,
-    `Halo Mindaooo (ALAMDA CREACTIVE STUDIO)! 👋 Saya ${member.full_name} (Member ${member.member_code}), ingin konsultasi / tanya seputar pesanan saya ✨`
+    `Halo Mindaooo (ALAMDA CREACTIVE STUDIO)! Saya ${member.full_name} (Member ${member.member_code}), ingin konsultasi seputar pesanan saya.`
   );
 
   // Profile editor & avatar upload states
@@ -337,7 +334,7 @@ export function MemberDashboardClient({
               }
             : prev.currentRank,
       }));
-      showToast("Foto profil berhasil diperbarui! 📸");
+      showToast("Foto profil berhasil diperbarui.");
       router.refresh();
     } catch {
       showToast("Terjadi kesalahan saat mengupload foto profil.");
@@ -399,7 +396,7 @@ export function MemberDashboardClient({
             : prev.currentRank,
       }));
       setProfileModalOpen(false);
-      showToast("Profil member berhasil diperbarui ✨");
+      showToast("Profil member berhasil diperbarui.");
       router.refresh();
     } catch {
       setProfileError("Terjadi kendala koneksi saat menyimpan profil.");
@@ -453,7 +450,7 @@ export function MemberDashboardClient({
         },
         ...prev,
       ]);
-      showToast(`Berhasil! Kode voucher ${data.voucher.code} siap dipakai 🎉`);
+      showToast(`Kode voucher ${data.voucher.code} siap dipakai.`);
       router.refresh();
     } finally {
       setRedeemingId(null);
@@ -596,7 +593,6 @@ export function MemberDashboardClient({
       )}
 
       <main className="mx-auto max-w-6xl space-y-8 px-4 pt-7 sm:px-6 lg:px-8">
-        {/* 1. PROFIL MEMBER & APPLE WALLET 3D DIGITAL CARD + CARA KUMPULKAN POIN */}
         <section className="grid gap-6 lg:grid-cols-12">
           {/* Interactive 3D Metallic Apple Wallet Member Pass */}
           <SpatialCard3D
@@ -626,7 +622,7 @@ export function MemberDashboardClient({
                     disabled={uploadingAvatar}
                     onClick={() => avatarInputRef.current?.click()}
                     title="Ganti Foto Profil"
-                    className="absolute -bottom-1 -right-1 flex h-8 w-8 items-center justify-center rounded-full bg-white text-[#1D1D1F] shadow-lg ring-2 ring-[#181818]/60 transition-transform hover:scale-110 active:scale-95 disabled:opacity-60"
+                    className="absolute -bottom-1 -right-1 flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-white text-[#1D1D1F] shadow-lg ring-2 ring-[#181818]/60 transition-transform hover:scale-110 active:scale-95 disabled:opacity-60 sm:h-9 sm:w-9"
                   >
                     {uploadingAvatar ? (
                       <Loader2 className="h-4 w-4 animate-spin text-sky-600" />
@@ -713,7 +709,7 @@ export function MemberDashboardClient({
                 >
                   {tier.nextTierPoints
                     ? `${Math.max(0, tier.nextTierPoints - member.lifetime_points)} poin lagi ke ${tier.nextTierName}`
-                    : "Level Tertinggi Tercapai 👑"}
+                    : "Level Tertinggi Tercapai"}
                 </span>
               </div>
               <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-white/15">
@@ -823,7 +819,6 @@ export function MemberDashboardClient({
           </SpatialCard3D>
         </section>
 
-        {/* 2. SISTEM PERINGKAT MEMBER TERSERING (HALL OF FAME & LEADERBOARD) */}
         <section className="liquid-glass-card rounded-[28px] p-6 sm:p-8">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
@@ -862,8 +857,8 @@ export function MemberDashboardClient({
                 <span className="text-[11px] font-bold uppercase tracking-wider text-sky-700 dark:text-sky-300">
                   Status Peringkat Kamu
                 </span>
-                <span className="text-2xl">
-                  {myRank ? getRankMedal(myRank.rank) : "🧭"}
+                <span className="rounded-full bg-sky-500/15 px-3 py-1 text-xs font-black text-sky-700 dark:bg-sky-400/20 dark:text-sky-200">
+                  {myRank ? getRankMedal(myRank.rank) : "#1"}
                 </span>
               </div>
 
@@ -878,13 +873,13 @@ export function MemberDashboardClient({
 
               <div className="mt-3 flex flex-wrap gap-2 text-[11px] font-bold">
                 <span className="rounded-full bg-white/80 px-3 py-1 text-[#1D1D1F] shadow-sm dark:bg-white/10 dark:text-white">
-                  📦 {myRank?.total_orders ?? 0}x Total Order
+                  {myRank?.total_orders ?? 0}x Total Order
                 </span>
                 <span className="rounded-full bg-emerald-500/15 px-3 py-1 text-emerald-700 dark:text-emerald-300">
-                  ✅ {myRank?.completed_orders ?? 0}x Selesai
+                  {myRank?.completed_orders ?? 0}x Selesai
                 </span>
                 <span className="rounded-full bg-indigo-500/15 px-3 py-1 text-indigo-700 dark:text-indigo-200">
-                  ✨ {member.lifetime_points} Lifetime Poin
+                  {member.lifetime_points} Lifetime Poin
                 </span>
               </div>
 
@@ -1104,7 +1099,7 @@ export function MemberDashboardClient({
                 </span>
               </div>
               <h2 className="mt-2 text-2xl font-extrabold tracking-tight text-[#1D1D1F] dark:text-white">
-                Karya Saya di Member Area ({memberShowcases.length}) 📸
+                Karya Saya di Member Area ({memberShowcases.length})
               </h2>
               <p className="mt-1 text-xs text-[#6E6E73] dark:text-slate-400 sm:text-sm">
                 Sudah menerima hasil desain dari ALAMDA CREACTIVE STUDIO? Upload
@@ -1208,7 +1203,7 @@ export function MemberDashboardClient({
                         className="inline-flex flex-1 items-center justify-center gap-1 rounded-full bg-sky-500/15 px-3 py-1.5 text-[11px] font-bold text-sky-700 transition-colors hover:bg-sky-500/25 dark:bg-sky-400/20 dark:text-sky-200"
                       >
                         <ExternalLink className="h-3 w-3" />
-                        Lihat di Member Area (❤️ {item.likes_count || 0})
+                        Lihat di Member Area ({item.likes_count || 0} suka)
                       </Link>
                       <button
                         type="button"
@@ -1227,7 +1222,6 @@ export function MemberDashboardClient({
           )}
         </section>
 
-        {/* 3. KATALOG TUKAR POIN (REWARD STORE) */}
         <section>
           <div className="mb-4 flex flex-wrap items-end justify-between gap-2">
             <div>
@@ -1235,7 +1229,7 @@ export function MemberDashboardClient({
                 Katalog Hadiah Loyalitas
               </p>
               <h2 className="mt-1 text-2xl font-extrabold tracking-tight text-[#1D1D1F] dark:text-white">
-                Tukar Poin Jadi Desain Gratis &amp; Diskon 🎁
+                Tukar Poin Jadi Desain Gratis &amp; Diskon
               </h2>
             </div>
             <span className="liquid-glass-pill rounded-full px-4 py-1.5 text-xs font-bold text-[#1D1D1F] dark:text-sky-200">
@@ -1346,7 +1340,6 @@ export function MemberDashboardClient({
           </div>
         </section>
 
-        {/* 4. VOUCHER SAYA */}
         <section className="liquid-glass-card rounded-[32px] p-6 sm:p-7">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
@@ -1433,7 +1426,6 @@ export function MemberDashboardClient({
           )}
         </section>
 
-        {/* 5. RIWAYAT ORDER & RIWAYAT POIN */}
         <section className="grid gap-6 lg:grid-cols-12">
           {/* Riwayat Order Member */}
           <div className="liquid-glass-card rounded-[32px] p-6 lg:col-span-7">
@@ -1454,7 +1446,7 @@ export function MemberDashboardClient({
                   onClick={() => setOrderModalOpen(true)}
                   className="liquid-glass-btn-primary mt-3 inline-flex items-center gap-1.5 rounded-full px-5 py-2 text-xs font-bold text-white"
                 >
-                  Buat Order Pertama ✨
+                  Buat Order Pertama
                 </button>
               </div>
             ) : (
@@ -1486,16 +1478,15 @@ export function MemberDashboardClient({
                       </div>
 
                       <p className="mt-2 text-sm font-bold text-[#1D1D1F] dark:text-white">
-                        {getCategoryEmoji(ord.moment_category)}{" "}
                         {ord.moment_category}
-                        {detailSummary ? ` — ${detailSummary}` : ""}
+                        {detailSummary ? ` · ${detailSummary}` : ""}
                       </p>
                       <p className="mt-0.5 text-xs text-[#6E6E73] dark:text-slate-400">
                         {ord.service_type === "instastory"
                           ? `Instastory · ${ord.quantity} Story`
                           : `Feed Carousel · ${ord.quantity} Slide`}{" "}
                         · {formatRupiah(ord.estimated_total)}
-                        {ord.voucher_code ? ` · 🎟️ ${ord.voucher_code}` : ""}
+                        {ord.voucher_code ? ` · Voucher ${ord.voucher_code}` : ""}
                       </p>
 
                       <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 border-t border-black/[0.05] pt-2 text-[11px] dark:border-white/10">
@@ -1606,7 +1597,7 @@ export function MemberDashboardClient({
         </section>
       </main>
 
-      {/* EDIT PROFILE MODAL (Nama, Bio, Foto Profil, Sosmed) */}
+      {/* Edit profile modal */}
       {profileModalOpen && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-md"
@@ -1619,14 +1610,14 @@ export function MemberDashboardClient({
             <button
               type="button"
               onClick={() => setProfileModalOpen(false)}
-              className="absolute right-4 top-4 inline-flex h-8 w-8 items-center justify-center rounded-full bg-black/[0.06] text-[#6E6E73] transition-colors hover:bg-black/10 hover:text-[#1D1D1F] dark:bg-white/10 dark:text-slate-300 dark:hover:text-white"
+              className="absolute right-4 top-4 inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full bg-black/[0.06] text-[#6E6E73] transition-colors hover:bg-black/10 hover:text-[#1D1D1F] dark:bg-white/10 dark:text-slate-300 dark:hover:text-white sm:h-9 sm:w-9"
               aria-label="Tutup"
             >
               <X className="h-4 w-4" />
             </button>
 
-            <h2 className="text-xl font-extrabold text-[#1D1D1F] dark:text-white">
-              Edit Profil Member ✨
+            <h2 className="text-xl font-semibold tracking-tight text-[#1D1D1F] dark:text-white">
+              Edit Profil Member
             </h2>
             <p className="mt-1 text-xs text-[#6E6E73] dark:text-slate-400">
               Nama, bio, dan foto profilmu akan tampil di Kartu Member &amp;
@@ -1711,7 +1702,7 @@ export function MemberDashboardClient({
                   maxLength={160}
                   value={editBio}
                   onChange={(e) => setEditBio(e.target.value)}
-                  placeholder="Contoh: Pendaki santai & pecinta visual estetik 🏔️✨"
+                  placeholder="Contoh: Pendaki santai & pecinta visual estetik"
                   className="w-full resize-none rounded-2xl border border-black/10 bg-white/90 px-4 py-2.5 text-sm text-[#1D1D1F] outline-none focus:border-sky-500/50 dark:border-white/12 dark:bg-[#222224] dark:text-white dark:placeholder:text-slate-500"
                 />
               </div>
@@ -1820,7 +1811,7 @@ export function MemberDashboardClient({
                 member_id: member.id,
                 type: "bonus",
                 points: pointsAwarded,
-                description: `📸 Bonus upload karya di Member Area: "${post.title}"`,
+                description: `Bonus upload karya di Member Area: "${post.title}"`,
                 order_code: post.order_code,
                 created_at: new Date().toISOString(),
               },
@@ -1830,8 +1821,8 @@ export function MemberDashboardClient({
           setShowcaseModalOpen(false);
           showToast(
             pointsAwarded && pointsAwarded > 0
-              ? `Karya tayang di Member Area & kamu dapat +${pointsAwarded} Poin! 🎉`
-              : `Karya "${post.title}" berhasil diupload di Member Area! 🚀`
+              ? `Karya tayang di Member Area & kamu dapat +${pointsAwarded} Poin.`
+              : `Karya "${post.title}" berhasil diupload di Member Area.`
           );
           router.refresh();
         }}

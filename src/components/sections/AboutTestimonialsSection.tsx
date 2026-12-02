@@ -127,7 +127,6 @@ export function AboutTestimonialsSection({
       className="scroll-mt-20 border-t border-black/[0.06] bg-[#FBFBFD] py-14 transition-colors duration-300 dark:border-white/[0.07] dark:bg-[#1C1C1C] sm:py-20 lg:py-28"
     >
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-        {/* 1. BUSINESS PROFILE HERO ROW */}
         <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-14">
           {/* Studio Official Logo Visual (3D Interactive Plaque) */}
           <div className="lg:col-span-5">
@@ -209,7 +208,6 @@ export function AboutTestimonialsSection({
           </div>
         </div>
 
-        {/* 2. LAYANAN UTAMA */}
         <div className="mt-16 border-t border-black/[0.06] pt-14 dark:border-white/[0.08]">
           <div className="max-w-2xl">
             <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#6E6E73] dark:text-zinc-400">
@@ -250,7 +248,6 @@ export function AboutTestimonialsSection({
           </div>
         </div>
 
-        {/* 3. KENAPA PILIH KAMI */}
         <div className="mt-14">
           <div className="max-w-2xl">
             <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#6E6E73] dark:text-zinc-400">
@@ -284,7 +281,6 @@ export function AboutTestimonialsSection({
           </div>
         </div>
 
-        {/* 4. REKAM JEJAK & IDENTITAS RESMI PELAKU USAHA */}
         <div className="mt-14 grid gap-5 lg:grid-cols-12">
           <div className="liquid-glass-highlight rounded-[24px] p-7 text-white sm:p-8 lg:col-span-6">
             <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-amber-300">
@@ -413,7 +409,6 @@ export function AboutTestimonialsSection({
           </div>
         </div>
 
-        {/* 5. HORIZONTAL SCROLLABLE CLIENT TESTIMONIALS */}
         <div className="mt-20 border-t border-black/[0.06] pt-16 dark:border-white/[0.08]">
           <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
             <div>

@@ -114,7 +114,7 @@ export async function POST(req: Request) {
         member_id: created.id,
         type: "bonus",
         points: WELCOME_BONUS_POINTS,
-        description: "🎁 Bonus sambutan daftar Member ALAMDA CREACTIVE STUDIO",
+        description: "Bonus sambutan daftar Member ALAMDA CREACTIVE STUDIO",
       });
 
       await setMemberSessionCookie(created.id);
@@ -159,7 +159,7 @@ export async function POST(req: Request) {
       member_id: newMember.id,
       type: "bonus",
       points: WELCOME_BONUS_POINTS,
-      description: "🎁 Bonus sambutan daftar Member ALAMDA CREACTIVE STUDIO",
+      description: "Bonus sambutan daftar Member ALAMDA CREACTIVE STUDIO",
       order_code: null,
       created_at: nowIso,
     };
@@ -170,17 +170,21 @@ export async function POST(req: Request) {
       pointTransactions: [welcomeTx, ...store.pointTransactions],
     });
 
-    await setMemberSessionCookie(newMember.id);
+    const publicMember = toPublicMember(newMember);
+    await setMemberSessionCookie(newMember.id, publicMember);
     revalidatePath("/");
+    revalidatePath("/member");
+    revalidatePath("/member-area");
     revalidatePath("/admin/orders");
     return NextResponse.json(
-      { ok: true, member: toPublicMember(newMember) },
+      { ok: true, member: publicMember },
       { status: 201 }
     );
-  } catch {
+  } catch (err) {
+    console.error("[api/member/register] Registration error:", err);
     return NextResponse.json(
-      { error: "Terjadi kesalahan saat pendaftaran member." },
-      { status: 400 }
+      { error: "Terjadi kesalahan saat pendaftaran member. Silakan coba lagi." },
+      { status: 500 }
     );
   }
 }

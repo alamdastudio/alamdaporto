@@ -74,8 +74,8 @@ export async function sharePortfolioLink(
   if (typeof navigator !== "undefined" && typeof navigator.share === "function") {
     try {
       await navigator.share({
-        title: `${title} — ALAMDA CREACTIVE STUDIO`,
-        text: `Lihat karya "${title}" dari ALAMDA CREACTIVE STUDIO ✨`,
+        title: `${title} | ALAMDA CREACTIVE STUDIO`,
+        text: `Lihat karya "${title}" dari ALAMDA CREACTIVE STUDIO`,
         url,
       });
       return "shared";

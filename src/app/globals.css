@@ -21,6 +21,8 @@
 
 @layer base {
   html {
+    max-width: 100%;
+    overflow-x: clip;
     scroll-behavior: smooth;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -35,6 +37,7 @@
   body {
     background-color: #fbfbfd;
     color: #1d1d1f;
+    max-width: 100vw;
     overflow-x: hidden;
     transition: background-color 220ms ease, color 220ms ease;
   }

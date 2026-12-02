@@ -117,7 +117,7 @@ export function HeroSection({ featuredPortfolios }: HeroSectionProps) {
   const rightBottom = orbitCards[3];
 
   return (
-    <section className="relative overflow-x-clip bg-[#FBFBFD] transition-colors duration-300 dark:bg-[#1C1C1C]">
+    <section className="relative w-full max-w-[100vw] overflow-x-clip bg-[#FBFBFD] transition-colors duration-300 dark:bg-[#1C1C1C]">
       {/* Full-Viewport Interactive 3D Spatial Hero Stage (dynamic dvh for iPhone/Android/iPad Safari) */}
       <div
         ref={heroRef}
@@ -300,7 +300,7 @@ export function HeroSection({ featuredPortfolios }: HeroSectionProps) {
             opacity: heroTextOpacity,
             transformStyle: "preserve-3d",
           }}
-          className="relative z-10 mx-auto max-w-3xl text-center"
+          className="relative z-10 mx-auto w-full min-w-0 max-w-3xl text-center"
         >
           <motion.div
             initial={{ opacity: 0, y: 10 }}
@@ -424,7 +424,7 @@ export function HeroSection({ featuredPortfolios }: HeroSectionProps) {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ duration: 0.6, delay: 0.32 }}
-            className="apple-marquee-mask mx-auto mt-9 max-w-2xl overflow-hidden py-1"
+            className="apple-marquee-mask mx-auto mt-9 w-full max-w-2xl overflow-hidden py-1"
             aria-label="Keunggulan layanan ALAMDA CREACTIVE STUDIO"
           >
             <div className="apple-marquee-track items-center gap-6 text-xs font-medium tracking-wide text-[#6E6E73] dark:text-zinc-400">

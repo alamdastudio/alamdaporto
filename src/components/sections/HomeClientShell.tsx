@@ -3,7 +3,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Check } from "lucide-react";
-import { MemberPublic, Portfolio, Testimonial } from "@/types/database";
+import { MemberPublic, Portfolio, PortfolioCategory, Testimonial } from "@/types/database";
 import { Navbar } from "@/components/ui/Navbar";
 import { Footer } from "@/components/ui/Footer";
 import { HeroSection } from "@/components/sections/HeroSection";
@@ -48,6 +48,9 @@ export function HomeClientShell({
       quantity: 10,
       includeAddon: false,
     });
+  const [selectedOrderCategory, setSelectedOrderCategory] = useState<
+    PortfolioCategory | undefined
+  >(undefined);
   const [orderModalOpen, setOrderModalOpen] = useState(false);
 
   // Auto-open pop-up order modal when navigated via /?order=1 from subpages
@@ -64,10 +67,14 @@ export function HomeClientShell({
     }
   }, []);
 
-  const handleOpenOrderModal = (preset?: SelectedOrderPreset) => {
+  const handleOpenOrderModal = (
+    preset?: SelectedOrderPreset,
+    category?: PortfolioCategory
+  ) => {
     if (preset) {
       setSelectedOrderPreset(preset);
     }
+    setSelectedOrderCategory(category);
     setOrderModalOpen(true);
   };
 
@@ -156,6 +163,7 @@ export function HomeClientShell({
             setModalOpen(true);
           }}
           onDeletePortfolio={handleDeletePortfolio}
+          onOrderTheme={(cat) => handleOpenOrderModal(undefined, cat)}
         />
         <HowToOrderSection
           selectedPreset={selectedOrderPreset}
@@ -176,6 +184,7 @@ export function HomeClientShell({
         isOpen={orderModalOpen}
         selectedPreset={selectedOrderPreset}
         member={initialMember}
+        initialCategory={selectedOrderCategory}
         onClose={() => setOrderModalOpen(false)}
       />
 

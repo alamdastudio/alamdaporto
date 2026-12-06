@@ -10,11 +10,15 @@ import {
   Trash2,
   Layers,
   Smartphone,
+  ChevronDown,
+  X,
 } from "lucide-react";
 import {
   Portfolio,
+  PORTFOLIO_CATEGORY_GROUPS,
   PORTFOLIO_CATEGORY_OPTIONS,
   PortfolioCategory,
+  PortfolioCategoryGroup,
   PortfolioMediaType,
 } from "@/types/database";
 import { TiltPortfolioCard } from "@/components/carousel/TiltPortfolioCard";
@@ -27,6 +31,7 @@ interface PortfolioGridSectionProps {
   onOpenUpload?: () => void;
   onEditPortfolio?: (item: Portfolio) => void;
   onDeletePortfolio?: (item: Portfolio) => void;
+  onOrderTheme?: (category: PortfolioCategory) => void;
 }
 
 export function PortfolioGridSection({
@@ -35,28 +40,43 @@ export function PortfolioGridSection({
   onOpenUpload,
   onEditPortfolio,
   onDeletePortfolio,
+  onOrderTheme,
 }: PortfolioGridSectionProps) {
   const [activeFormat, setActiveFormat] = useState<"all" | PortfolioMediaType>(
     "all"
   );
+  const [activeGroup, setActiveGroup] = useState<
+    "Semua" | PortfolioCategoryGroup
+  >("Semua");
   const [activeCategory, setActiveCategory] = useState<
     "Semua" | PortfolioCategory
   >("Semua");
+  const [allThemesOpen, setAllThemesOpen] = useState(false);
 
-  const filterTabs = useMemo(() => {
-    const used = new Set(portfolios.map((p) => p.category));
-    const activeOptions = PORTFOLIO_CATEGORY_OPTIONS.filter((opt) =>
-      used.has(opt.value)
+  const formatFiltered = useMemo(() => {
+    return portfolios.filter((p) => {
+      const itemFormat = p.media_type || "feed";
+      return activeFormat === "all" || itemFormat === activeFormat;
+    });
+  }, [portfolios, activeFormat]);
+
+  const categoryCounts = useMemo(() => {
+    const counts = new Map<PortfolioCategory, number>();
+    for (const p of formatFiltered) {
+      counts.set(p.category, (counts.get(p.category) || 0) + 1);
+    }
+    return counts;
+  }, [formatFiltered]);
+
+  const visibleThemes = useMemo(() => {
+    if (activeGroup === "Semua") {
+      return PORTFOLIO_CATEGORY_OPTIONS;
+    }
+    const found = PORTFOLIO_CATEGORY_GROUPS.find(
+      (g) => g.group === activeGroup
     );
-    const list =
-      activeOptions.length > 0
-        ? activeOptions
-        : PORTFOLIO_CATEGORY_OPTIONS.slice(0, 6);
-    return [
-      { value: "Semua" as const, label: "Semua" },
-      ...list.map((opt) => ({ value: opt.value, label: opt.label })),
-    ];
-  }, [portfolios]);
+    return found ? found.items : PORTFOLIO_CATEGORY_OPTIONS;
+  }, [activeGroup]);
 
   const feedCount = useMemo(
     () => portfolios.filter((p) => (p.media_type || "feed") === "feed").length,
@@ -68,15 +88,34 @@ export function PortfolioGridSection({
   );
 
   const filtered = useMemo(() => {
-    return portfolios.filter((p) => {
-      const itemFormat = p.media_type || "feed";
-      const matchFormat =
-        activeFormat === "all" || itemFormat === activeFormat;
-      const matchCategory =
-        activeCategory === "Semua" || p.category === activeCategory;
-      return matchFormat && matchCategory;
+    return formatFiltered.filter((p) => {
+      if (activeCategory !== "Semua") {
+        return p.category === activeCategory;
+      }
+      if (activeGroup !== "Semua") {
+        const grp = PORTFOLIO_CATEGORY_GROUPS.find(
+          (g) => g.group === activeGroup
+        );
+        return grp ? grp.items.some((item) => item.value === p.category) : true;
+      }
+      return true;
     });
-  }, [portfolios, activeFormat, activeCategory]);
+  }, [formatFiltered, activeGroup, activeCategory]);
+
+  const handleSelectGroup = (nextGroup: "Semua" | PortfolioCategoryGroup) => {
+    setActiveGroup(nextGroup);
+    setActiveCategory("Semua");
+    setAllThemesOpen(false);
+  };
+
+  const handleSelectThemeFromDirectory = (
+    group: PortfolioCategoryGroup,
+    category: PortfolioCategory
+  ) => {
+    setActiveGroup(group);
+    setActiveCategory(category);
+    setAllThemesOpen(false);
+  };
 
   return (
     <MotionSection
@@ -185,56 +224,272 @@ export function PortfolioGridSection({
           </div>
         )}
 
-        {/* Moment / Event Category Filter Bar */}
-        <div className="no-scrollbar mt-7 flex items-center gap-2 overflow-x-auto pb-2">
-          {filterTabs.map((tab) => {
-            const active = tab.value === activeCategory;
-            return (
-              <button
-                key={tab.value}
-                type="button"
-                onClick={() => setActiveCategory(tab.value)}
+        {/* Apple-Style Minimalist Theme Navigation */}
+        <div className="mt-8">
+          {/* Row 1: Hairline Editorial Group Tabs + 19-Theme Index Toggle */}
+          <div className="flex items-center justify-between gap-4 border-b border-black/[0.08] dark:border-white/[0.08]">
+            <div
+              role="tablist"
+              aria-label="Grup tema desain"
+              className="no-scrollbar flex items-center gap-5 overflow-x-auto sm:gap-7"
+            >
+              {(
+                [
+                  { id: "Semua" as const, label: "Semua" },
+                  ...PORTFOLIO_CATEGORY_GROUPS.map((g) => ({
+                    id: g.group,
+                    label: g.group,
+                  })),
+                ] as { id: "Semua" | PortfolioCategoryGroup; label: string }[]
+              ).map((tab) => {
+                const isSelected = activeGroup === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={isSelected}
+                    onClick={() => handleSelectGroup(tab.id)}
+                    className={cn(
+                      "relative shrink-0 cursor-pointer py-3 text-[13px] tracking-[-0.01em] transition-colors duration-200 sm:text-[14px]",
+                      isSelected
+                        ? "font-semibold text-[#1D1D1F] dark:text-[#F5F5F7]"
+                        : "font-normal text-[#6E6E73] hover:text-[#1D1D1F] dark:text-[#8E8E93] dark:hover:text-[#F5F5F7]"
+                    )}
+                  >
+                    {tab.label}
+                    {isSelected && (
+                      <motion.span
+                        layoutId="portfolio-group-underline"
+                        transition={{
+                          type: "spring",
+                          stiffness: 420,
+                          damping: 36,
+                        }}
+                        className="absolute inset-x-0 -bottom-px h-[2px] rounded-full bg-[#1D1D1F] dark:bg-[#F5F5F7]"
+                      />
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setAllThemesOpen((prev) => !prev)}
+              aria-expanded={allThemesOpen}
+              className={cn(
+                "inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-full px-2.5 py-1.5 text-xs font-medium transition-colors duration-150",
+                allThemesOpen
+                  ? "bg-black/[0.06] text-[#1D1D1F] dark:bg-white/[0.1] dark:text-white"
+                  : "text-[#6E6E73] hover:bg-black/[0.04] hover:text-[#1D1D1F] dark:text-[#8E8E93] dark:hover:bg-white/[0.06] dark:hover:text-white"
+              )}
+            >
+              <span className="hidden sm:inline">Semua 19 Tema</span>
+              <span className="sm:hidden">Tema</span>
+              <ChevronDown
                 className={cn(
-                  "shrink-0 cursor-pointer rounded-full px-4 py-2 text-xs font-medium transition-colors duration-150 sm:px-4 sm:py-2 sm:text-[13px]",
-                  active
-                    ? "bg-[#1D1D1F] text-white dark:bg-white dark:text-[#1D1D1F]"
-                    : "border border-black/[0.08] bg-white text-[#424245] hover:bg-black/[0.04] hover:text-[#1D1D1F] dark:border-white/10 dark:bg-[#242426] dark:text-zinc-300 dark:hover:bg-white/10 dark:hover:text-white"
+                  "h-3.5 w-3.5 transition-transform duration-200",
+                  allThemesOpen && "rotate-180"
                 )}
+              />
+            </button>
+          </div>
+
+          {/* Progressive Disclosure: Single Airy Sub-Theme Row when a Group is Selected */}
+          <AnimatePresence initial={false}>
+            {activeGroup !== "Semua" && !allThemesOpen && (
+              <motion.div
+                key={`sub-${activeGroup}`}
+                initial={{ opacity: 0, y: -6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -6 }}
+                transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                className="no-scrollbar mt-3.5 flex items-center gap-1 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible"
               >
-                {tab.label}
-              </button>
-            );
-          })}
+                <button
+                  type="button"
+                  onClick={() => setActiveCategory("Semua")}
+                  className={cn(
+                    "shrink-0 cursor-pointer rounded-full px-3.5 py-1.5 text-[12.5px] transition-colors duration-150",
+                    activeCategory === "Semua"
+                      ? "bg-[#1D1D1F] font-medium text-white dark:bg-[#F5F5F7] dark:text-[#1D1D1F]"
+                      : "font-normal text-[#6E6E73] hover:bg-black/[0.05] hover:text-[#1D1D1F] dark:text-[#98989D] dark:hover:bg-white/[0.07] dark:hover:text-white"
+                  )}
+                >
+                  Semua
+                </button>
+                {visibleThemes.map((theme) => {
+                  const active = theme.value === activeCategory;
+                  const count = categoryCounts.get(theme.value) || 0;
+                  return (
+                    <button
+                      key={theme.value}
+                      type="button"
+                      onClick={() => setActiveCategory(theme.value)}
+                      title={theme.hint}
+                      className={cn(
+                        "inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[12.5px] transition-colors duration-150",
+                        active
+                          ? "bg-[#1D1D1F] font-medium text-white dark:bg-[#F5F5F7] dark:text-[#1D1D1F]"
+                          : "font-normal text-[#6E6E73] hover:bg-black/[0.05] hover:text-[#1D1D1F] dark:text-[#98989D] dark:hover:bg-white/[0.07] dark:hover:text-white"
+                      )}
+                    >
+                      <span>{theme.label}</span>
+                      {count > 0 && (
+                        <span
+                          className={cn(
+                            "text-[11px] tabular-nums",
+                            active ? "opacity-70" : "opacity-50"
+                          )}
+                        >
+                          {count}
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+              </motion.div>
+            )}
+          </AnimatePresence>
+
+          {/* Optional Apple-Style 4-Column Typographic Directory (All 19 Themes) */}
+          <AnimatePresence initial={false}>
+            {allThemesOpen && (
+              <motion.div
+                key="theme-directory"
+                initial={{ opacity: 0, y: -8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -8 }}
+                transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+                className="mt-4 rounded-2xl border border-black/[0.06] bg-white/90 p-5 shadow-apple-card backdrop-blur-xl dark:border-white/[0.08] dark:bg-[#1E1E20]/95 sm:p-6"
+              >
+                <div className="mb-4 flex items-center justify-between gap-2">
+                  <p className="text-xs font-medium text-[#6E6E73] dark:text-[#98989D]">
+                    Pilih dari 19 tema desain studio
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => setAllThemesOpen(false)}
+                    aria-label="Tutup daftar tema"
+                    className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full text-[#6E6E73] transition-colors hover:bg-black/[0.05] hover:text-[#1D1D1F] dark:text-[#98989D] dark:hover:bg-white/[0.08] dark:hover:text-white sm:h-8 sm:w-8"
+                  >
+                    <X className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+
+                <div className="grid grid-cols-2 gap-x-6 gap-y-5 md:grid-cols-4">
+                  {PORTFOLIO_CATEGORY_GROUPS.map((grp) => (
+                    <div key={grp.group}>
+                      <p className="mb-2 text-[11px] font-semibold tracking-[0.02em] text-[#86868B] dark:text-[#8E8E93]">
+                        {grp.group}
+                      </p>
+                      <ul className="space-y-0.5">
+                        {grp.items.map((theme) => {
+                          const isSelected = activeCategory === theme.value;
+                          const count = categoryCounts.get(theme.value) || 0;
+                          return (
+                            <li key={theme.value}>
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  handleSelectThemeFromDirectory(
+                                    grp.group,
+                                    theme.value
+                                  )
+                                }
+                                title={theme.hint}
+                                className={cn(
+                                  "flex w-full cursor-pointer items-center justify-between rounded-lg px-2 py-1.5 text-left text-[13px] transition-colors duration-150",
+                                  isSelected
+                                    ? "bg-black/[0.06] font-semibold text-[#1D1D1F] dark:bg-white/[0.1] dark:text-white"
+                                    : "text-[#424245] hover:bg-black/[0.04] hover:text-[#1D1D1F] dark:text-[#D1D1D6] dark:hover:bg-white/[0.06] dark:hover:text-white"
+                                )}
+                              >
+                                <span className="truncate">{theme.label}</span>
+                                {count > 0 && (
+                                  <span className="ml-2 shrink-0 text-[11px] tabular-nums text-[#86868B] dark:text-[#8E8E93]">
+                                    {count}
+                                  </span>
+                                )}
+                              </button>
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    </div>
+                  ))}
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
         </div>
 
         {/* Grid */}
         {filtered.length === 0 ? (
           <div className="mt-10 rounded-2xl border border-dashed border-black/15 bg-white px-6 py-16 text-center dark:border-white/15 dark:bg-[#242426]">
             <p className="text-lg font-semibold text-[#1D1D1F] dark:text-white">
-              Belum ada{" "}
+              Belum ada sample{" "}
               {activeFormat === "instastory"
                 ? "Instastory"
                 : activeFormat === "feed"
                 ? "Feed Carousel"
                 : "portfolio"}{" "}
-              di kategori{" "}
-              {activeCategory === "Semua" ? "ini" : activeCategory}
+              di tema{" "}
+              {activeCategory !== "Semua"
+                ? activeCategory
+                : activeGroup !== "Semua"
+                ? activeGroup
+                : "ini"}
             </p>
-            <p className="mt-1 text-sm text-[#6E6E73] dark:text-zinc-400">
-              Coba pilih kategori atau format lain, atau upload karya baru
-              sekarang.
+            <p className="mx-auto mt-1.5 max-w-md text-sm text-[#6E6E73] dark:text-zinc-400">
+              Tema ini tetap tersedia untuk dipesan. Kirim foto mentahmu dan
+              kami susun desainnya dari nol sesuai karakter ceritamu.
             </p>
-            {isAdmin && onOpenUpload && (
+            <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5">
+              {onOrderTheme && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    onOrderTheme(
+                      activeCategory !== "Semua"
+                        ? activeCategory
+                        : visibleThemes[0]?.value || "Lainnya"
+                    )
+                  }
+                  className="liquid-glass-btn-primary inline-flex cursor-pointer items-center gap-1.5 rounded-full px-5 py-2.5 text-sm font-semibold text-white"
+                >
+                  Pesan Tema{" "}
+                  {activeCategory !== "Semua"
+                    ? activeCategory
+                    : activeGroup !== "Semua"
+                    ? activeGroup
+                    : "Ini"}
+                </button>
+              )}
               <button
                 type="button"
-                onClick={onOpenUpload}
-                className="mt-4 inline-flex items-center gap-1.5 rounded-full px-5 py-2.5 text-sm font-bold text-white"
-                style={{ backgroundColor: "var(--accent-color)" }}
+                onClick={() => {
+                  setActiveGroup("Semua");
+                  setActiveCategory("Semua");
+                  setActiveFormat("all");
+                }}
+                className="cursor-pointer rounded-full border border-black/10 bg-white px-4 py-2.5 text-sm font-medium text-[#1D1D1F] transition-colors hover:bg-black/[0.04] dark:border-white/15 dark:bg-[#1C1C1C] dark:text-zinc-200 dark:hover:bg-white/10"
               >
-                <Plus className="h-4 w-4" />
-                Posting Portfolio Baru
+                Lihat Semua Karya
               </button>
-            )}
+              {isAdmin && onOpenUpload && (
+                <button
+                  type="button"
+                  onClick={onOpenUpload}
+                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-full px-5 py-2.5 text-sm font-bold text-white"
+                  style={{ backgroundColor: "var(--accent-color)" }}
+                >
+                  <Plus className="h-4 w-4" />
+                  Posting Portfolio Baru
+                </button>
+              )}
+            </div>
           </div>
         ) : (
           <motion.div

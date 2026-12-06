@@ -42,6 +42,7 @@ interface OrderFormModalProps {
   selectedPreset: SelectedOrderPreset;
   member?: MemberPublic | null;
   initialVoucherCode?: string;
+  initialCategory?: PortfolioCategory;
   onClose: () => void;
 }
 
@@ -52,6 +53,7 @@ export function OrderFormModal({
   selectedPreset,
   member = null,
   initialVoucherCode = "",
+  initialCategory,
   onClose,
 }: OrderFormModalProps) {
   const { settings } = useSiteSettings();
@@ -109,6 +111,10 @@ export function OrderFormModal({
       setSubmittedInfo(null);
       setErrorMsg("");
       setSelectedVoucherCode(initialVoucherCode || "");
+      if (initialCategory) {
+        setMomentCategory(initialCategory);
+        setMomentDetails({});
+      }
       if (member) {
         setNama((prev) => prev || member.full_name);
         setInstagramUsername((prev) => prev || member.instagram_username);
@@ -117,7 +123,7 @@ export function OrderFormModal({
         }
       }
     }
-  }, [selectedPreset, isOpen, member, initialVoucherCode]);
+  }, [selectedPreset, isOpen, member, initialVoucherCode, initialCategory]);
 
   // Lock page scroll & allow Escape key to close while pop-up is open
   useEffect(() => {

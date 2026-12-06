@@ -8,6 +8,7 @@ import {
   Heart,
   ChevronLeft,
   ChevronRight,
+  ChevronDown,
   Trophy,
   Instagram,
   Trash2,
@@ -29,8 +30,10 @@ import {
   MemberPublic,
   MemberShowcaseComment,
   MemberShowcasePost,
+  PORTFOLIO_CATEGORY_GROUPS,
   PORTFOLIO_CATEGORY_OPTIONS,
   PortfolioCategory,
+  PortfolioCategoryGroup,
   SiteSettings,
 } from "@/types/database";
 import { getMemberTier, PORTFOLIO_UPLOAD_BONUS_POINTS } from "@/lib/loyalty";
@@ -634,9 +637,13 @@ export function MemberAreaClient({
   const [allComments, setAllComments] =
     useState<MemberShowcaseComment[]>(initialComments);
   const [member, setMember] = useState<MemberPublic | null>(initialMember);
+  const [selectedGroup, setSelectedGroup] = useState<
+    "Semua" | PortfolioCategoryGroup
+  >("Semua");
   const [selectedCategory, setSelectedCategory] = useState<
     "Semua" | PortfolioCategory
   >("Semua");
+  const [allThemesOpen, setAllThemesOpen] = useState(false);
   const [onlyMine, setOnlyMine] = useState(false);
   const [uploadModalOpen, setUploadModalOpen] = useState(false);
   const [orderModalOpen, setOrderModalOpen] = useState(false);
@@ -675,14 +682,29 @@ export function MemberAreaClient({
     return map;
   }, [allComments]);
 
+  const visibleThemes = useMemo(() => {
+    if (selectedGroup === "Semua") return PORTFOLIO_CATEGORY_OPTIONS;
+    const found = PORTFOLIO_CATEGORY_GROUPS.find(
+      (g) => g.group === selectedGroup
+    );
+    return found ? found.items : PORTFOLIO_CATEGORY_OPTIONS;
+  }, [selectedGroup]);
+
   const filteredShowcases = useMemo(() => {
     return showcases.filter((post) => {
       if (onlyMine && member && post.member_id !== member.id) return false;
-      if (selectedCategory !== "Semua" && post.category !== selectedCategory)
-        return false;
+      if (selectedCategory !== "Semua") {
+        return post.category === selectedCategory;
+      }
+      if (selectedGroup !== "Semua") {
+        const grp = PORTFOLIO_CATEGORY_GROUPS.find(
+          (g) => g.group === selectedGroup
+        );
+        return grp ? grp.items.some((item) => item.value === post.category) : true;
+      }
       return true;
     });
-  }, [showcases, selectedCategory, onlyMine, member]);
+  }, [showcases, selectedGroup, selectedCategory, onlyMine, member]);
 
   const showToast = (msg: string) => {
     setToast(msg);
@@ -914,54 +936,169 @@ export function MemberAreaClient({
         )}
 
         <section className="space-y-5">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto pb-1">
-              <button
-                type="button"
-                onClick={() => setSelectedCategory("Semua")}
-                className={cn(
-                  "shrink-0 cursor-pointer rounded-full px-4 py-2 text-xs font-medium transition-colors",
-                  selectedCategory === "Semua"
-                    ? "bg-[#1D1D1F] text-white dark:bg-white dark:text-[#1D1D1F]"
-                    : "liquid-glass-pill text-[#424245] dark:text-zinc-200"
-                )}
+          <div>
+            <div className="flex items-center justify-between gap-4 border-b border-black/[0.08] dark:border-white/[0.08]">
+              <div
+                role="tablist"
+                aria-label="Grup tema karya member"
+                className="no-scrollbar flex items-center gap-5 overflow-x-auto sm:gap-7"
               >
-                Semua ({showcases.length})
-              </button>
-              {PORTFOLIO_CATEGORY_OPTIONS.filter(
-                (cat) =>
-                  showcases.length === 0 ||
-                  showcases.some((s) => s.category === cat.value)
-              ).map((cat) => (
+                {(
+                  [
+                    { id: "Semua" as const, label: "Semua" },
+                    ...PORTFOLIO_CATEGORY_GROUPS.map((g) => ({
+                      id: g.group,
+                      label: g.group,
+                    })),
+                  ] as { id: "Semua" | PortfolioCategoryGroup; label: string }[]
+                ).map((tab) => {
+                  const isSelected = selectedGroup === tab.id;
+                  return (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={isSelected}
+                      onClick={() => {
+                        setSelectedGroup(tab.id);
+                        setSelectedCategory("Semua");
+                        setAllThemesOpen(false);
+                      }}
+                      className={cn(
+                        "relative shrink-0 cursor-pointer py-3 text-[13px] tracking-[-0.01em] transition-colors duration-200 sm:text-[14px]",
+                        isSelected
+                          ? "font-semibold text-[#1D1D1F] dark:text-[#F5F5F7]"
+                          : "font-normal text-[#6E6E73] hover:text-[#1D1D1F] dark:text-[#8E8E93] dark:hover:text-[#F5F5F7]"
+                      )}
+                    >
+                      {tab.label}
+                      {isSelected && (
+                        <span className="absolute inset-x-0 -bottom-px h-[2px] rounded-full bg-[#1D1D1F] dark:bg-[#F5F5F7]" />
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="flex shrink-0 items-center gap-2">
+                {member && (
+                  <button
+                    type="button"
+                    onClick={() => setOnlyMine((v) => !v)}
+                    className={cn(
+                      "cursor-pointer rounded-full px-3 py-1.5 text-xs font-medium transition-colors",
+                      onlyMine
+                        ? "bg-[#1D1D1F] text-white dark:bg-[#F5F5F7] dark:text-[#1D1D1F]"
+                        : "text-[#6E6E73] hover:bg-black/[0.04] hover:text-[#1D1D1F] dark:text-[#8E8E93] dark:hover:bg-white/[0.06] dark:hover:text-white"
+                    )}
+                  >
+                    {onlyMine ? "✓ Karya Saya" : "Karya Saya"}
+                  </button>
+                )}
                 <button
-                  key={cat.value}
                   type="button"
-                  onClick={() => setSelectedCategory(cat.value)}
+                  onClick={() => setAllThemesOpen((prev) => !prev)}
+                  aria-expanded={allThemesOpen}
                   className={cn(
-                    "shrink-0 cursor-pointer rounded-full px-3.5 py-2 text-xs font-medium transition-colors",
-                    selectedCategory === cat.value
-                      ? "bg-[#1D1D1F] text-white dark:bg-white dark:text-[#1D1D1F]"
-                      : "liquid-glass-pill text-[#424245] dark:text-zinc-200"
+                    "inline-flex cursor-pointer items-center gap-1 rounded-full px-2.5 py-1.5 text-xs font-medium transition-colors",
+                    allThemesOpen
+                      ? "bg-black/[0.06] text-[#1D1D1F] dark:bg-white/[0.1] dark:text-white"
+                      : "text-[#6E6E73] hover:bg-black/[0.04] hover:text-[#1D1D1F] dark:text-[#8E8E93] dark:hover:bg-white/[0.06] dark:hover:text-white"
                   )}
                 >
-                  {cat.label}
+                  <span className="hidden sm:inline">Semua 19 Tema</span>
+                  <span className="sm:hidden">Tema</span>
+                  <ChevronDown
+                    className={cn(
+                      "h-3.5 w-3.5 transition-transform duration-200",
+                      allThemesOpen && "rotate-180"
+                    )}
+                  />
                 </button>
-              ))}
+              </div>
             </div>
 
-            {member && (
-              <button
-                type="button"
-                onClick={() => setOnlyMine((v) => !v)}
-                className={cn(
-                  "shrink-0 rounded-full px-4 py-2 text-xs font-bold transition-all",
-                  onlyMine
-                    ? "bg-[#1D1D1F] text-white dark:bg-white dark:text-[#1C1C1C]"
-                    : "liquid-glass-pill text-[#1D1D1F] dark:text-zinc-200"
-                )}
-              >
-                {onlyMine ? "✓ Hanya Karya Saya" : "Filter: Karya Saya"}
-              </button>
+            {selectedGroup !== "Semua" && !allThemesOpen && (
+              <div className="no-scrollbar mt-3.5 flex items-center gap-1 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible">
+                <button
+                  type="button"
+                  onClick={() => setSelectedCategory("Semua")}
+                  className={cn(
+                    "shrink-0 cursor-pointer rounded-full px-3.5 py-1.5 text-[12.5px] transition-colors",
+                    selectedCategory === "Semua"
+                      ? "bg-[#1D1D1F] font-medium text-white dark:bg-[#F5F5F7] dark:text-[#1D1D1F]"
+                      : "font-normal text-[#6E6E73] hover:bg-black/[0.05] hover:text-[#1D1D1F] dark:text-[#98989D] dark:hover:bg-white/[0.07] dark:hover:text-white"
+                  )}
+                >
+                  Semua
+                </button>
+                {visibleThemes.map((cat) => (
+                  <button
+                    key={cat.value}
+                    type="button"
+                    onClick={() => setSelectedCategory(cat.value)}
+                    title={cat.hint}
+                    className={cn(
+                      "shrink-0 cursor-pointer rounded-full px-3.5 py-1.5 text-[12.5px] transition-colors",
+                      selectedCategory === cat.value
+                        ? "bg-[#1D1D1F] font-medium text-white dark:bg-[#F5F5F7] dark:text-[#1D1D1F]"
+                        : "font-normal text-[#6E6E73] hover:bg-black/[0.05] hover:text-[#1D1D1F] dark:text-[#98989D] dark:hover:bg-white/[0.07] dark:hover:text-white"
+                    )}
+                  >
+                    {cat.label}
+                  </button>
+                ))}
+              </div>
+            )}
+
+            {allThemesOpen && (
+              <div className="mt-4 rounded-2xl border border-black/[0.06] bg-white/90 p-5 shadow-apple-card backdrop-blur-xl dark:border-white/[0.08] dark:bg-[#1E1E20]/95 sm:p-6">
+                <div className="mb-4 flex items-center justify-between gap-2">
+                  <p className="text-xs font-medium text-[#6E6E73] dark:text-[#98989D]">
+                    Pilih dari 19 tema desain studio
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => setAllThemesOpen(false)}
+                    aria-label="Tutup daftar tema"
+                    className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full text-[#6E6E73] transition-colors hover:bg-black/[0.05] hover:text-[#1D1D1F] dark:text-[#98989D] dark:hover:bg-white/[0.08] dark:hover:text-white sm:h-8 sm:w-8"
+                  >
+                    <X className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+                <div className="grid grid-cols-2 gap-x-6 gap-y-5 md:grid-cols-4">
+                  {PORTFOLIO_CATEGORY_GROUPS.map((grp) => (
+                    <div key={grp.group}>
+                      <p className="mb-2 text-[11px] font-semibold tracking-[0.02em] text-[#86868B] dark:text-[#8E8E93]">
+                        {grp.group}
+                      </p>
+                      <ul className="space-y-0.5">
+                        {grp.items.map((cat) => (
+                          <li key={cat.value}>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setSelectedGroup(grp.group);
+                                setSelectedCategory(cat.value);
+                                setAllThemesOpen(false);
+                              }}
+                              title={cat.hint}
+                              className={cn(
+                                "w-full cursor-pointer rounded-lg px-2 py-1.5 text-left text-[13px] transition-colors",
+                                selectedCategory === cat.value
+                                  ? "bg-black/[0.06] font-semibold text-[#1D1D1F] dark:bg-white/[0.1] dark:text-white"
+                                  : "text-[#424245] hover:bg-black/[0.04] hover:text-[#1D1D1F] dark:text-[#D1D1D6] dark:hover:bg-white/[0.06] dark:hover:text-white"
+                              )}
+                            >
+                              {cat.label}
+                            </button>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  ))}
+                </div>
+              </div>
             )}
           </div>
 

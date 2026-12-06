@@ -3,7 +3,7 @@ import {
   DUMMY_PORTFOLIOS,
   DUMMY_TESTIMONIALS,
 } from "@/data/dummy-data";
-import { readLocalStore } from "@/lib/local-store";
+import { readLocalStore, readStoreAsync } from "@/lib/local-store";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import {
@@ -70,7 +70,7 @@ export async function fetchCommentsByPortfolioId(
 
 export async function fetchPublishedPortfolios(): Promise<Portfolio[]> {
   if (!isSupabaseConfigured()) {
-    const store = readLocalStore();
+    const store = await readStoreAsync();
     return store.portfolios.filter((p) => p.status === "published");
   }
 
@@ -99,7 +99,7 @@ export async function fetchPublishedPortfolios(): Promise<Portfolio[]> {
 
 export async function fetchAllPortfoliosAdmin(): Promise<Portfolio[]> {
   if (!isSupabaseConfigured()) {
-    return readLocalStore().portfolios;
+    return (await readStoreAsync()).portfolios;
   }
 
   try {
@@ -127,7 +127,7 @@ export async function fetchPortfolioBySlugOrId(
   slugOrId: string
 ): Promise<Portfolio | null> {
   if (!isSupabaseConfigured()) {
-    const store = readLocalStore();
+    const store = await readStoreAsync();
     return (
       store.portfolios.find(
         (p) => p.slug === slugOrId || p.id === slugOrId
@@ -185,7 +185,7 @@ export async function fetchPortfolioBySlugOrId(
 
 export async function fetchSettings(): Promise<SiteSettings> {
   if (!isSupabaseConfigured()) {
-    return readLocalStore().settings;
+    return (await readStoreAsync()).settings;
   }
 
   try {
@@ -210,7 +210,7 @@ export async function fetchSettings(): Promise<SiteSettings> {
 
 export async function fetchTestimonials(): Promise<Testimonial[]> {
   if (!isSupabaseConfigured()) {
-    return readLocalStore().testimonials;
+    return (await readStoreAsync()).testimonials;
   }
 
   try {

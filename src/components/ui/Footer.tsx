@@ -146,7 +146,7 @@ export function Footer() {
               href="/#portfolio"
               className="transition-colors hover:text-[#1D1D1F] dark:hover:text-white"
             >
-              Portfolio
+              Portofolio
             </Link>
             <Link
               href="/member-area"

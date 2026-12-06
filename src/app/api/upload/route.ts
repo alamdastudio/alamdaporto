@@ -1,6 +1,9 @@
 import { NextResponse } from "next/server";
 import { getAdminSession } from "@/lib/admin-auth";
-import { saveUploadedFileLocally } from "@/lib/local-store";
+import {
+  isRedisStoreConfigured,
+  saveUploadedFileLocally,
+} from "@/lib/local-store";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 
@@ -68,6 +71,42 @@ export async function POST(req: Request) {
         .getPublicUrl(filePath);
 
       return NextResponse.json({ url: urlData.publicUrl });
+    }
+
+    // Vercel Blob REST upload (zero-config when BLOB_READ_WRITE_TOKEN is connected in Vercel)
+    const blobToken = (process.env.BLOB_READ_WRITE_TOKEN || "").trim();
+    if (blobToken) {
+      const safeFolder =
+        folder.replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 64) || "portfolio";
+      const blobRes = await fetch(
+        `https://blob.vercel-storage.com/portfolio/${safeFolder}/${filename}`,
+        {
+          method: "PUT",
+          headers: {
+            Authorization: `Bearer ${blobToken}`,
+            "x-content-type": file.type || "image/webp",
+            "x-add-random-suffix": "1",
+          },
+          body: buffer,
+        }
+      );
+      if (blobRes.ok) {
+        const blobJson = (await blobRes.json()) as { url?: string };
+        if (blobJson.url) {
+          return NextResponse.json({ url: blobJson.url });
+        }
+      }
+    }
+
+    // When running on Vercel with Upstash Redis (without Blob/Supabase Storage), inline compact WebP so every container renders the image
+    if (
+      (process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME) &&
+      isRedisStoreConfigured() &&
+      buffer.byteLength <= 450 * 1024
+    ) {
+      const mime = file.type || "image/webp";
+      const dataUrl = `data:${mime};base64,${buffer.toString("base64")}`;
+      return NextResponse.json({ url: dataUrl });
     }
 
     // Local server storage (persisted on disk, zero 5MB localStorage limit!)

@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { MotionSection } from "@/components/ui/MotionSection";
 import { SpatialCard3D } from "@/components/ui/SpatialCard3D";
+import { SpatialStage4D } from "@/components/ui/SpatialStage4D";
 import { useSiteSettings } from "@/components/providers/SiteThemeProvider";
 import { SelectedOrderPreset } from "@/components/sections/PricingSection";
 import { calculateOrderPrice } from "@/lib/pricing";
@@ -65,66 +66,75 @@ export function HowToOrderSection({
   return (
     <MotionSection
       id="cara-order"
-      className="scroll-mt-20 border-t border-black/[0.06] bg-[#FBFBFD] py-14 transition-colors duration-300 dark:border-white/[0.07] dark:bg-[#1C1C1C] sm:py-20 lg:py-28"
+      className="flex min-h-[calc(100dvh-4rem)] scroll-mt-16 flex-col justify-center bg-[#FBFBFD] py-6 transition-colors duration-300 dark:bg-[#1C1C1C] sm:py-8"
     >
-      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-        {/* Asymmetric Editorial Header */}
-        <div className="flex flex-col items-start justify-between gap-4 lg:flex-row lg:items-end">
-          <div className="max-w-xl">
-            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#6E6E73] dark:text-zinc-400">
-              Alur Pemesanan
+      <div className="mx-auto max-w-6xl px-3 sm:px-6 lg:px-8">
+        {/* Sculptural Recessed Architectural Process Stage */}
+        <div className="rounded-[28px] border border-black/[0.06] bg-[#EFEFF3] px-5 py-10 shadow-[inset_0_1px_0_rgba(255,255,255,0.7)] dark:border-white/[0.07] dark:bg-[#141416] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] sm:rounded-[40px] sm:px-8 sm:py-14 lg:px-12 lg:py-16">
+          {/* Asymmetric Editorial Header */}
+          <div className="flex flex-col items-start justify-between gap-4 lg:flex-row lg:items-end">
+            <div className="max-w-xl">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#6E6E73] dark:text-[#8E8E93]">
+                Cara Order
+              </p>
+              <h2 className="mt-2 text-3xl font-semibold tracking-[-0.03em] text-[#1D1D1F] dark:text-[#F5F5F7] sm:text-5xl">
+                3 Langkah Menuju Feed Estetik.
+              </h2>
+            </div>
+            <p className="max-w-md text-base leading-relaxed text-[#6E6E73] dark:text-zinc-400">
+              Tanpa DP di awal. Hitung estimasi biaya langsung di form order.
             </p>
-            <h2 className="mt-2 text-3xl font-semibold tracking-[-0.03em] text-[#1D1D1F] dark:text-[#F5F5F7] sm:text-5xl">
-              3 Langkah Menuju Feed Estetik.
-            </h2>
           </div>
-          <p className="max-w-md text-base leading-relaxed text-[#6E6E73] dark:text-zinc-400">
-            Alur ringkas tanpa DP di awal. Buka form order kapan saja untuk
-            menghitung estimasi biaya secara instan.
-          </p>
-        </div>
 
-        {/* 3 Architectural Step Cards (1 col HP -> 2 col iPad -> 3 col Desktop) */}
-        <div className="mt-10 grid gap-4 sm:mt-12 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
-          {STEPS.map((step, index) => {
-            const Icon = step.icon;
-            return (
-              <motion.div
-                key={step.number}
-                initial={{ opacity: 0, y: 18 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.25 }}
-                transition={{ duration: 0.45, delay: index * 0.08 }}
-              >
-                <SpatialCard3D
-                  intensity="medium"
-                  className="liquid-glass-card h-full rounded-2xl p-7"
-                >
-                  <div className="flex items-center justify-between">
-                    <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#F5F5F7] text-[#1D1D1F] dark:bg-white/[0.08] dark:text-[#F5F5F7]">
-                      <Icon className="h-5 w-5" />
-                    </span>
-                    <span className="text-sm font-semibold tabular-nums tracking-wider text-[#86868B] dark:text-zinc-500">
-                      {step.number}
-                    </span>
-                  </div>
-                  <h3 className="mt-6 text-lg font-semibold tracking-tight text-[#1D1D1F] dark:text-[#F5F5F7]">
-                    {step.title}
-                  </h3>
-                  <p className="mt-2 text-sm leading-relaxed text-[#6E6E73] dark:text-zinc-400">
-                    {step.desc}
-                  </p>
-                </SpatialCard3D>
-              </motion.div>
-            );
-          })}
-        </div>
+          {/* 3 Architectural Step Cards with Subtle Oversized Watermark Numerals */}
+          <SpatialStage4D className="mt-10 sm:mt-12">
+            <div className="relative grid gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
+              {STEPS.map((step, index) => {
+                const Icon = step.icon;
+                return (
+                  <motion.div
+                    key={step.number}
+                    initial={{ opacity: 0, y: 20 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, amount: 0.25 }}
+                    transition={{ duration: 0.48, delay: index * 0.08 }}
+                  >
+                    <SpatialCard3D
+                      intensity="medium"
+                      className="liquid-glass-card relative h-full overflow-hidden rounded-2xl p-7"
+                    >
+                      <span
+                        aria-hidden="true"
+                        className="pointer-events-none absolute right-5 top-3 select-none text-6xl font-bold tabular-nums tracking-tighter text-black/[0.045] dark:text-white/[0.045]"
+                      >
+                        {step.number}
+                      </span>
+                      <div className="spatial-layer-2 flex items-center justify-between">
+                        <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#F5F5F7] text-[#1D1D1F] shadow-sm dark:bg-white/[0.09] dark:text-[#F5F5F7]">
+                          <Icon className="h-5 w-5" />
+                        </span>
+                      </div>
+                      <h3 className="spatial-layer-1 mt-6 text-lg font-semibold tracking-tight text-[#1D1D1F] dark:text-[#F5F5F7]">
+                        {step.title}
+                      </h3>
+                      <p className="mt-2 text-sm leading-relaxed text-[#6E6E73] dark:text-zinc-400">
+                        {step.desc}
+                      </p>
+                    </SpatialCard3D>
+                  </motion.div>
+                );
+              })}
+            </div>
+          </SpatialStage4D>
 
-        {/* 2-Column Bento: No-DP Guarantee + Pop-up Order Launcher */}
+        {/* 2-Column 3D Spatial Bento: No-DP Guarantee + Pop-up Order Launcher */}
         <div className="mt-8 grid items-stretch gap-5 lg:grid-cols-12">
-          {/* Left: No-DP Guarantee & Fast Track Highlight Card */}
-          <div className="liquid-glass-highlight flex flex-col justify-between rounded-[24px] p-7 text-white sm:p-8 lg:col-span-7">
-            <div>
+          {/* Left: No-DP Guarantee & Fast Track 3D Highlight Slab */}
+          <SpatialCard3D
+            intensity="medium"
+            className="liquid-glass-highlight flex flex-col justify-between rounded-[24px] p-7 text-white sm:p-8 lg:col-span-7"
+          >
+            <div className="spatial-layer-1">
               <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-emerald-300">
                 <ShieldCheck className="h-4 w-4" />
                 <span>Pembayaran 100% Aman</span>
@@ -140,37 +150,40 @@ export function HowToOrderSection({
               </p>
             </div>
 
-            <div className="mt-6 grid grid-cols-2 gap-3 border-t border-white/10 pt-5 text-xs sm:grid-cols-4">
-              <div className="rounded-xl bg-white/[0.06] p-3.5">
+            <div className="spatial-layer-2 mt-6 grid grid-cols-2 gap-3 border-t border-white/10 pt-5 text-xs sm:grid-cols-4">
+              <div className="rounded-xl bg-white/[0.06] p-3.5 backdrop-blur-sm">
                 <p className="text-white/60">Uang Muka</p>
                 <p className="mt-1 text-sm font-semibold text-emerald-300">
                   Rp 0 (Tanpa DP)
                 </p>
               </div>
-              <div className="rounded-xl bg-white/[0.06] p-3.5">
+              <div className="rounded-xl bg-white/[0.06] p-3.5 backdrop-blur-sm">
                 <p className="text-white/60">Pelunasan</p>
                 <p className="mt-1 text-sm font-semibold text-white">
                   Setelah ACC
                 </p>
               </div>
-              <div className="rounded-xl bg-white/[0.06] p-3.5">
+              <div className="rounded-xl bg-white/[0.06] p-3.5 backdrop-blur-sm">
                 <p className="text-white/60">Reguler</p>
                 <p className="mt-1 text-sm font-semibold text-white">
                   Sesuai Antrean
                 </p>
               </div>
-              <div className="rounded-xl bg-white/[0.08] p-3.5 ring-1 ring-white/15">
+              <div className="rounded-xl bg-white/[0.08] p-3.5 ring-1 ring-white/15 backdrop-blur-sm">
                 <p className="text-amber-200/80">Prioritas</p>
                 <p className="mt-1 text-sm font-semibold text-amber-300">
                   Fast Track
                 </p>
               </div>
             </div>
-          </div>
+          </SpatialCard3D>
 
-          {/* Right: Order Launcher Card */}
-          <div className="liquid-glass-card flex flex-col justify-between rounded-[24px] p-7 sm:p-8 lg:col-span-5">
-            <div>
+          {/* Right: 3D Order Launcher Slab */}
+          <SpatialCard3D
+            intensity="medium"
+            className="liquid-glass-card flex flex-col justify-between rounded-[24px] p-7 sm:p-8 lg:col-span-5"
+          >
+            <div className="spatial-layer-1">
               <div className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.14em] text-[#6E6E73] dark:text-zinc-400">
                 <Calculator className="h-3.5 w-3.5" />
                 <span>Kalkulator &amp; Form Order</span>
@@ -211,7 +224,7 @@ export function HowToOrderSection({
               </div>
             </div>
 
-            <div className="mt-6 space-y-3">
+            <div className="spatial-layer-2 mt-6 space-y-3">
               <button
                 type="button"
                 onClick={onOpenOrderModal}
@@ -224,10 +237,10 @@ export function HowToOrderSection({
                 href="#portfolio"
                 className="block text-center text-xs font-medium text-[#6E6E73] transition-colors hover:text-[#1D1D1F] dark:text-zinc-400 dark:hover:text-white"
               >
-                Masih memilih konsep? Lihat referensi di Portfolio
+                Masih memilih konsep? Lihat referensi di Portofolio
               </a>
             </div>
-          </div>
+          </SpatialCard3D>
         </div>
 
         {/* Member Club & Member Area strip */}
@@ -296,6 +309,7 @@ export function HowToOrderSection({
               </>
             )}
           </div>
+        </div>
         </div>
       </div>
     </MotionSection>

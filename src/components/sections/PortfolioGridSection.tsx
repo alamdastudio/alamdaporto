@@ -1,18 +1,8 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
-import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
-import {
-  Plus,
-  Settings2,
-  Pencil,
-  Trash2,
-  Layers,
-  Smartphone,
-  ChevronDown,
-  X,
-} from "lucide-react";
+import { ChevronDown, Pencil, Plus, Trash2, X } from "lucide-react";
 import {
   Portfolio,
   PORTFOLIO_CATEGORY_GROUPS,
@@ -120,112 +110,76 @@ export function PortfolioGridSection({
   return (
     <MotionSection
       id="portfolio"
-      className="scroll-mt-20 border-t border-black/[0.06] bg-[#F5F5F7] py-14 transition-colors duration-300 dark:border-white/[0.07] dark:bg-[#161617] sm:py-20 lg:py-28"
+      className="scroll-mt-16 bg-[#FBFBFD] pb-16 pt-6 transition-colors duration-300 dark:bg-[#1C1C1C] sm:pb-20 sm:pt-8 lg:pb-24 lg:pt-8"
     >
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-        {/* Header */}
-        <div className="flex flex-col items-start justify-between gap-6 md:flex-row md:items-end">
-          <div className="max-w-xl">
-            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#6E6E73] dark:text-zinc-400">
-              Portfolio Feed &amp; Instastory
-            </p>
-            <h2 className="mt-2 text-3xl font-semibold tracking-[-0.03em] text-[#1D1D1F] dark:text-[#F5F5F7] sm:text-5xl">
-              Karya Pilihan Kami.
+        {/* Ultra-Clean Minimalist Apple Gallery Header */}
+        <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
+          <div className="flex items-baseline gap-3">
+            <h2 className="text-3xl font-semibold tracking-[-0.03em] text-[#1D1D1F] dark:text-[#F5F5F7] sm:text-4xl">
+              Portofolio
             </h2>
-            <p className="mt-3 text-base text-[#6E6E73] dark:text-zinc-400 sm:text-lg">
-              Eksplorasi konsep desain{" "}
-              <strong className="font-semibold text-[#1D1D1F] dark:text-zinc-200">
-                Feed Carousel
-              </strong>{" "}
-              dan{" "}
-              <strong className="font-semibold text-[#1D1D1F] dark:text-zinc-200">
-                Instastory
-              </strong>{" "}
-              dari berbagai proyek studio.
-            </p>
+            <span className="text-xs font-medium tabular-nums text-[#86868B] dark:text-[#8E8E93] sm:text-sm">
+              {filtered.length} karya
+            </span>
           </div>
 
-          {/* Apple macOS/iOS Segmented Format Switcher */}
-          <div className="inline-flex w-full rounded-xl bg-black/[0.06] p-1 dark:bg-white/[0.08] sm:w-auto">
-            <button
-              type="button"
-              onClick={() => setActiveFormat("all")}
-              className={cn(
-                "flex-1 cursor-pointer rounded-lg px-4 py-2 text-xs font-semibold transition-all sm:flex-none",
-                activeFormat === "all"
-                  ? "bg-white text-[#1D1D1F] shadow-sm dark:bg-[#2C2C2E] dark:text-white"
-                  : "text-[#6E6E73] hover:text-[#1D1D1F] dark:text-zinc-400 dark:hover:text-white"
-              )}
-            >
-              Semua ({portfolios.length})
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveFormat("feed")}
-              className={cn(
-                "inline-flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-lg px-4 py-2 text-xs font-semibold transition-all sm:flex-none",
-                activeFormat === "feed"
-                  ? "bg-white text-[#1D1D1F] shadow-sm dark:bg-[#2C2C2E] dark:text-white"
-                  : "text-[#6E6E73] hover:text-[#1D1D1F] dark:text-zinc-400 dark:hover:text-white"
-              )}
-            >
-              <Layers className="h-3.5 w-3.5" />
-              Feed ({feedCount})
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveFormat("instastory")}
-              className={cn(
-                "inline-flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-lg px-4 py-2 text-xs font-semibold transition-all sm:flex-none",
-                activeFormat === "instastory"
-                  ? "bg-white text-[#1D1D1F] shadow-sm dark:bg-[#2C2C2E] dark:text-white"
-                  : "text-[#6E6E73] hover:text-[#1D1D1F] dark:text-zinc-400 dark:hover:text-white"
-              )}
-            >
-              <Smartphone className="h-3.5 w-3.5" />
-              Instastory ({storyCount})
-            </button>
-          </div>
-        </div>
-
-        {/* Admin Direct Posting Bar */}
-        {isAdmin && (
-          <div className="liquid-glass-card mt-6 flex flex-col items-start justify-between gap-3 rounded-2xl p-4 sm:flex-row sm:items-center sm:px-6">
-            <div className="flex items-center gap-3">
-              <span className="flex h-2.5 w-2.5 rounded-full bg-emerald-500" />
-              <div>
-                <p className="text-sm font-semibold text-[#1D1D1F] dark:text-white">
-                  Mode Admin Aktif: Kelola Feed &amp; Instastory
-                </p>
-                <p className="text-xs text-[#6E6E73] dark:text-zinc-400">
-                  Upload karya terbaru dengan berbagai tema &amp; konsep
-                  langsung dari sini.
-                </p>
-              </div>
-            </div>
-
-            <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
+          <div className="flex w-full flex-wrap items-center gap-2.5 sm:w-auto sm:justify-end">
+            {isAdmin && onOpenUpload && (
               <button
                 type="button"
                 onClick={onOpenUpload}
-                className="liquid-glass-btn-primary inline-flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-full px-5 py-2.5 text-xs font-semibold text-white sm:flex-none sm:text-sm"
+                className="liquid-glass-btn-primary inline-flex cursor-pointer items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-semibold text-white"
               >
-                <Plus className="h-4 w-4" />
-                Posting Portfolio Baru
+                <Plus className="h-3.5 w-3.5" />
+                Add Portofolio
               </button>
-              <Link
-                href="/admin"
-                className="liquid-glass-pill inline-flex items-center justify-center gap-1.5 rounded-full px-4 py-2.5 text-xs font-semibold text-[#1D1D1F] dark:text-white"
+            )}
+
+            {/* Minimalist Segmented Format Switcher */}
+            <div className="inline-flex flex-1 rounded-full bg-black/[0.05] p-1 dark:bg-white/[0.07] sm:flex-none">
+              <button
+                type="button"
+                onClick={() => setActiveFormat("all")}
+                className={cn(
+                  "flex-1 cursor-pointer rounded-full px-4 py-1.5 text-xs font-medium transition-all sm:flex-none",
+                  activeFormat === "all"
+                    ? "bg-white text-[#1D1D1F] shadow-sm dark:bg-[#2C2C2E] dark:text-white"
+                    : "text-[#6E6E73] hover:text-[#1D1D1F] dark:text-zinc-400 dark:hover:text-white"
+                )}
               >
-                <Settings2 className="h-3.5 w-3.5" />
-                Dashboard
-              </Link>
+                Semua
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveFormat("feed")}
+                className={cn(
+                  "flex-1 cursor-pointer rounded-full px-4 py-1.5 text-xs font-medium transition-all sm:flex-none",
+                  activeFormat === "feed"
+                    ? "bg-white text-[#1D1D1F] shadow-sm dark:bg-[#2C2C2E] dark:text-white"
+                    : "text-[#6E6E73] hover:text-[#1D1D1F] dark:text-zinc-400 dark:hover:text-white"
+                )}
+              >
+                Feed · {feedCount}
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveFormat("instastory")}
+                className={cn(
+                  "flex-1 cursor-pointer rounded-full px-4 py-1.5 text-xs font-medium transition-all sm:flex-none",
+                  activeFormat === "instastory"
+                    ? "bg-white text-[#1D1D1F] shadow-sm dark:bg-[#2C2C2E] dark:text-white"
+                    : "text-[#6E6E73] hover:text-[#1D1D1F] dark:text-zinc-400 dark:hover:text-white"
+                )}
+              >
+                Story · {storyCount}
+              </button>
             </div>
           </div>
-        )}
+        </div>
 
         {/* Apple-Style Minimalist Theme Navigation */}
-        <div className="mt-8">
+        <div className="mt-4">
           {/* Row 1: Hairline Editorial Group Tabs + 19-Theme Index Toggle */}
           <div className="flex items-center justify-between gap-4 border-b border-black/[0.08] dark:border-white/[0.08]">
             <div
@@ -285,7 +239,9 @@ export function PortfolioGridSection({
                   : "text-[#6E6E73] hover:bg-black/[0.04] hover:text-[#1D1D1F] dark:text-[#8E8E93] dark:hover:bg-white/[0.06] dark:hover:text-white"
               )}
             >
-              <span className="hidden sm:inline">Semua 19 Tema</span>
+              <span className="hidden sm:inline">
+                Semua {PORTFOLIO_CATEGORY_OPTIONS.length} Tema
+              </span>
               <span className="sm:hidden">Tema</span>
               <ChevronDown
                 className={cn(
@@ -366,7 +322,8 @@ export function PortfolioGridSection({
               >
                 <div className="mb-4 flex items-center justify-between gap-2">
                   <p className="text-xs font-medium text-[#6E6E73] dark:text-[#98989D]">
-                    Pilih dari 19 tema desain studio
+                    Pilih dari {PORTFOLIO_CATEGORY_OPTIONS.length} tema desain
+                    studio
                   </p>
                   <button
                     type="button"
@@ -434,7 +391,7 @@ export function PortfolioGridSection({
                 ? "Instastory"
                 : activeFormat === "feed"
                 ? "Feed Carousel"
-                : "portfolio"}{" "}
+                : "portofolio"}{" "}
               di tema{" "}
               {activeCategory !== "Semua"
                 ? activeCategory
@@ -478,37 +435,21 @@ export function PortfolioGridSection({
               >
                 Lihat Semua Karya
               </button>
-              {isAdmin && onOpenUpload && (
-                <button
-                  type="button"
-                  onClick={onOpenUpload}
-                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-full px-5 py-2.5 text-sm font-bold text-white"
-                  style={{ backgroundColor: "var(--accent-color)" }}
-                >
-                  <Plus className="h-4 w-4" />
-                  Posting Portfolio Baru
-                </button>
-              )}
             </div>
           </div>
         ) : (
           <motion.div
             layout
-            className={cn(
-              "mt-8 grid items-start gap-3 sm:gap-5",
-              activeFormat === "instastory"
-                ? "grid-cols-2 md:grid-cols-3 lg:grid-cols-3 lg:gap-7"
-                : "grid-cols-2 md:grid-cols-3 lg:grid-cols-3 lg:gap-7"
-            )}
+            className="mt-6 grid grid-cols-2 items-start gap-x-4 gap-y-8 sm:gap-x-6 sm:gap-y-10 md:grid-cols-3 lg:gap-x-8 lg:gap-y-11"
           >
             <AnimatePresence mode="popLayout">
               {filtered.map((item) => (
                 <motion.div
                   key={item.id}
                   layout
-                  initial={{ opacity: 0, scale: 0.96 }}
+                  initial={{ opacity: 0, scale: 0.97 }}
                   animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0, scale: 0.96 }}
+                  exit={{ opacity: 0, scale: 0.97 }}
                   transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
                   className="relative"
                 >
@@ -518,11 +459,11 @@ export function PortfolioGridSection({
                   />
 
                   {isAdmin && (
-                    <div className="mt-2 flex items-center justify-end gap-1.5 px-1">
+                    <div className="mt-2.5 flex items-center justify-end gap-1.5 px-0.5">
                       <button
                         type="button"
                         onClick={() => onEditPortfolio?.(item)}
-                        className="inline-flex items-center gap-1 rounded-full border border-black/10 bg-white px-3 py-1 text-[11px] font-bold text-[#1D1D1F] shadow-sm hover:bg-[#F5F5F7] dark:border-white/10 dark:bg-[#1C1C20] dark:text-zinc-100 dark:hover:bg-white/10"
+                        className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-black/10 bg-white px-3 py-1 text-[11px] font-semibold text-[#1D1D1F] shadow-sm transition-colors hover:bg-[#F5F5F7] dark:border-white/10 dark:bg-[#1C1C20] dark:text-zinc-100 dark:hover:bg-white/10"
                       >
                         <Pencil className="h-3 w-3" />
                         Edit
@@ -530,7 +471,7 @@ export function PortfolioGridSection({
                       <button
                         type="button"
                         onClick={() => onDeletePortfolio?.(item)}
-                        className="inline-flex items-center gap-1 rounded-full bg-rose-50 px-3 py-1 text-[11px] font-bold text-rose-600 hover:bg-rose-100 dark:bg-rose-500/15 dark:text-rose-300 dark:hover:bg-rose-500/25"
+                        className="inline-flex cursor-pointer items-center gap-1 rounded-full bg-rose-50 px-3 py-1 text-[11px] font-semibold text-rose-600 transition-colors hover:bg-rose-100 dark:bg-rose-500/15 dark:text-rose-300 dark:hover:bg-rose-500/25"
                       >
                         <Trash2 className="h-3 w-3" />
                         Hapus

@@ -103,10 +103,10 @@ export function PortfolioDetailClient({
             <Layers className="h-6 w-6" />
           </div>
           <h1 className="mt-4 text-2xl font-bold text-[#1D1D1F] dark:text-white">
-            Portfolio Tidak Ditemukan
+            Portofolio Tidak Ditemukan
           </h1>
           <p className="mt-2 text-sm text-[#6E6E73] dark:text-zinc-400">
-            Mungkin portfolio ini sudah dihapus atau dipindahkan ke draft.
+            Mungkin portofolio ini sudah dihapus atau dipindahkan ke draft.
           </p>
           <Link
             href="/#portfolio"

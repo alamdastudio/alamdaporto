@@ -146,24 +146,6 @@ html.dark .liquid-glass-highlight {
     0 0 32px -12px var(--highlight-glow);
 }
 
-/* 3D Perspective Floor Reflection Plane for Spatial Stages */
-.spatial-stage-floor {
-  background: radial-gradient(
-    ellipse 62% 50% at 50% 50%,
-    rgba(0, 0, 0, 0.08) 0%,
-    transparent 70%
-  );
-  transform: perspective(900px) rotateX(74deg);
-}
-
-html.dark .spatial-stage-floor {
-  background: radial-gradient(
-    ellipse 62% 50% at 50% 50%,
-    var(--neon-glow-soft) 0%,
-    transparent 72%
-  );
-}
-
 /* 4. Secondary Control / Neutral Surface */
 .liquid-glass-pill {
   background-color: #f5f5f7;
@@ -318,29 +300,25 @@ html.dark .hero-gradient-text {
   );
 }
 
-/* Subtle 3D Spatial Perspective Horizon Grid for Apple Keynote Hero */
-.spatial-horizon-plane {
-  background-image:
-    linear-gradient(to right, rgba(0, 0, 0, 0.055) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(0, 0, 0, 0.055) 1px, transparent 1px);
-  background-size: 56px 56px;
-  transform: perspective(900px) rotateX(74deg);
-  mask-image: radial-gradient(ellipse 68% 60% at 50% 45%, black 0%, transparent 72%);
-  -webkit-mask-image: radial-gradient(ellipse 68% 60% at 50% 45%, black 0%, transparent 72%);
-}
-
-html.dark .spatial-horizon-plane {
-  background-image:
-    linear-gradient(to right, rgba(255, 255, 255, 0.07) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.07) 1px, transparent 1px);
-}
-
 /* Showcase Dedicated Neon Card Accent (Dark Mode only, smooth organic bloom) */
 html.dark .showcase-center-card {
   box-shadow:
     0 28px 68px -18px rgba(0, 0, 0, 0.8),
     0 0 56px -12px var(--neon-glow-showcase);
   border-color: var(--neon-border);
+}
+
+/* Subtle 3D Spatial Z-Depth Layering (fine pointer desktop only) */
+@media (hover: hover) and (pointer: fine) {
+  .spatial-layer-1 {
+    transform: translateZ(14px);
+  }
+  .spatial-layer-2 {
+    transform: translateZ(24px);
+  }
+  .spatial-layer-3 {
+    transform: translateZ(34px);
+  }
 }
 
 /* Legacy glass helper */

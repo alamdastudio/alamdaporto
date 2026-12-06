@@ -11,7 +11,7 @@ import { MemberPublic } from "@/types/database";
 import { cn } from "@/lib/utils";
 
 const NAV_LINKS = [
-  { label: "Portfolio", href: "/#portfolio" },
+  { label: "Portofolio", href: "/#portfolio" },
   { label: "Member Area", href: "/member-area" },
   { label: "Cara Order", href: "/#cara-order" },
   { label: "Harga", href: "/#harga" },
@@ -40,6 +40,24 @@ export function Navbar({
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
+
+  const handleNavClick = (
+    e: React.MouseEvent<HTMLAnchorElement>,
+    href: string
+  ) => {
+    if (href.startsWith("/#") && window.location.pathname === "/") {
+      const id = href.slice(2);
+      const target = document.getElementById(id);
+      if (target) {
+        e.preventDefault();
+        setMobileOpen(false);
+        target.scrollIntoView({ behavior: "smooth", block: "start" });
+        window.history.replaceState(null, "", `/#${id}`);
+        return;
+      }
+    }
+    setMobileOpen(false);
+  };
 
   return (
     <header
@@ -80,6 +98,7 @@ export function Navbar({
             <Link
               key={item.href}
               href={item.href}
+              onClick={(e) => handleNavClick(e, item.href)}
               className="whitespace-nowrap rounded-lg px-3.5 py-2 text-[13px] font-medium text-[#1D1D1F]/75 transition-colors duration-150 hover:text-[#1D1D1F] dark:text-[#F5F5F7]/75 dark:hover:text-white"
             >
               {item.label}
@@ -182,7 +201,7 @@ export function Navbar({
                 <Link
                   key={item.href}
                   href={item.href}
-                  onClick={() => setMobileOpen(false)}
+                  onClick={(e) => handleNavClick(e, item.href)}
                   className="flex min-h-[44px] items-center rounded-xl px-3.5 py-2.5 text-[15px] font-medium text-[#1D1D1F] transition-colors hover:bg-black/[0.04] dark:text-[#F5F5F7] dark:hover:bg-white/[0.06]"
                 >
                   {item.label}

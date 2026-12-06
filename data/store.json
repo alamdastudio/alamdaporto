@@ -1,10 +1,101 @@
 {
   "portfolios": [
     {
+      "id": "pf-1796592973407-xnu5",
+      "title": "Graduation of Putri Pilar Pertiwi - UII Yogyakarta",
+      "slug": "graduation-of-putri-pilar-pertiwi-uii-yogyakarta-rcdu",
+      "category": "Wisuda",
+      "media_type": "feed",
+      "design_concept": "Seamless Carousel Aesthetic (Nyambung & Rapi)",
+      "caption": "",
+      "cover_image": "/api/media/graduation-of-putri-pilar-pertiwi-uii-yogyakarta-rcdu/slide-1-1796592972993.webp",
+      "slides": [
+        "/api/media/graduation-of-putri-pilar-pertiwi-uii-yogyakarta-rcdu/slide-1-1796592972993.webp",
+        "/api/media/graduation-of-putri-pilar-pertiwi-uii-yogyakarta-rcdu/slide-2-1796592973013.webp",
+        "/api/media/graduation-of-putri-pilar-pertiwi-uii-yogyakarta-rcdu/slide-3-1796592973025.webp",
+        "/api/media/graduation-of-putri-pilar-pertiwi-uii-yogyakarta-rcdu/slide-4-1796592973039.webp",
+        "/api/media/graduation-of-putri-pilar-pertiwi-uii-yogyakarta-rcdu/slide-5-1796592973055.webp",
+        "/api/media/graduation-of-putri-pilar-pertiwi-uii-yogyakarta-rcdu/slide-6-1796592973068.webp",
+        "/api/media/graduation-of-putri-pilar-pertiwi-uii-yogyakarta-rcdu/slide-7-1796592973079.webp",
+        "/api/media/graduation-of-putri-pilar-pertiwi-uii-yogyakarta-rcdu/slide-8-1796592973092.webp",
+        "/api/media/graduation-of-putri-pilar-pertiwi-uii-yogyakarta-rcdu/slide-9-1796592973107.webp",
+        "/api/media/graduation-of-putri-pilar-pertiwi-uii-yogyakarta-rcdu/slide-10-1796592973119.webp"
+      ],
+      "slide_count": 10,
+      "instagram_url": null,
+      "status": "published",
+      "is_featured_hero": true,
+      "is_featured_autoplay": true,
+      "posted_at": "2026-12-06",
+      "created_at": "2026-12-06T21:36:13.407Z",
+      "updated_at": "2026-12-06T21:36:13.407Z",
+      "likes_count": 0,
+      "comments_count": 0
+    },
+    {
+      "id": "pf-1796592816185-il98",
+      "title": "Privillage Coffee and Space Yogyakarta",
+      "slug": "privillage-coffee-and-space-yogyakarta-agh9",
+      "category": "Ngopi & Kafe",
+      "media_type": "feed",
+      "design_concept": "Editorial & Clean Typography (Modern Minimalist)",
+      "caption": "Satu lagi tempat baru di Jogja yang wajib masuk list kalian: Privillage Coffee and Space.\n\nLokasinya di tengah kota, tempatnya masih baru, bersih, dan nyaman. Harganya juga masih affordable, jadi aman buat nongkrong lama.\n\nBuat yang butuh wifi kenceng dan tempat tenang buat kerja, tempat ini bisa jadi opsi.\n\nSave dulu, ajak teman kalian explore ke sini.\n\n📍 Privillage Coffee and Space, Jogja\n\n#PrivillageCoffee #CafeJogja #WFCJogja #ExploreJogja #NgopiDiJogja",
+      "cover_image": "/api/media/privillage-coffee-and-space-yogyakarta-agh9/slide-1-1796592815769.webp",
+      "slides": [
+        "/api/media/privillage-coffee-and-space-yogyakarta-agh9/slide-1-1796592815769.webp",
+        "/api/media/privillage-coffee-and-space-yogyakarta-agh9/slide-2-1796592815786.webp",
+        "/api/media/privillage-coffee-and-space-yogyakarta-agh9/slide-3-1796592815799.webp",
+        "/api/media/privillage-coffee-and-space-yogyakarta-agh9/slide-4-1796592815811.webp",
+        "/api/media/privillage-coffee-and-space-yogyakarta-agh9/slide-5-1796592815825.webp",
+        "/api/media/privillage-coffee-and-space-yogyakarta-agh9/slide-6-1796592815837.webp",
+        "/api/media/privillage-coffee-and-space-yogyakarta-agh9/slide-7-1796592815857.webp",
+        "/api/media/privillage-coffee-and-space-yogyakarta-agh9/slide-8-1796592815871.webp",
+        "/api/media/privillage-coffee-and-space-yogyakarta-agh9/slide-9-1796592815884.webp",
+        "/api/media/privillage-coffee-and-space-yogyakarta-agh9/slide-10-1796592815896.webp",
+        "/api/media/privillage-coffee-and-space-yogyakarta-agh9/slide-11-1796592815908.webp"
+      ],
+      "slide_count": 11,
+      "instagram_url": "https://www.instagram.com/p/Dgm97f6EkJt/?jplx=MzRlODBiNWFlZA==&avpt=MzRlODBiNWFlZA==",
+      "status": "published",
+      "is_featured_hero": true,
+      "posted_at": "2026-12-06",
+      "created_at": "2026-12-06T21:33:36.185Z",
+      "updated_at": "2026-12-06T21:46:34.992Z",
+      "likes_count": 0,
+      "comments_count": 0,
+      "is_featured_autoplay": false
+    },
+    {
+      "id": "pf-1796592144263-abus",
+      "title": "Graduation of Masruroh - UNU Yogyakarta",
+      "slug": "graduation-of-masruroh-unu-yogyakarta-qiay",
+      "category": "Wisuda",
+      "media_type": "feed",
+      "design_concept": "Editorial & Clean Typography (Modern Minimalist)",
+      "caption": "Congratulations on your graduation! 🎓✨\nAll the hard work finally paid off. So proud of you🤙\n\n🏫 Universitas Nahdlatul Ulama Yogyakarta\n\n#graduation #feeddesign #unujogja #jogja",
+      "cover_image": "/api/media/graduation-of-masruroh-unu-yogyakarta-qiay/slide-1-1796592143902.webp",
+      "slides": [
+        "/api/media/graduation-of-masruroh-unu-yogyakarta-qiay/slide-1-1796592143902.webp",
+        "/api/media/graduation-of-masruroh-unu-yogyakarta-qiay/slide-2-1796592143916.webp",
+        "/api/media/graduation-of-masruroh-unu-yogyakarta-qiay/slide-3-1796592143928.webp",
+        "/api/media/graduation-of-masruroh-unu-yogyakarta-qiay/slide-4-1796592143942.webp",
+        "/api/media/graduation-of-masruroh-unu-yogyakarta-qiay/slide-5-1796592143954.webp"
+      ],
+      "slide_count": 5,
+      "instagram_url": "https://www.instagram.com/p/Dgh_gniEkIB/?avpt=MzRlODBiNWFlZA==",
+      "status": "published",
+      "is_featured_hero": true,
+      "posted_at": "2026-12-06",
+      "created_at": "2026-12-06T21:22:24.263Z",
+      "updated_at": "2026-12-06T21:30:15.397Z",
+      "likes_count": 0,
+      "comments_count": 0
+    },
+    {
       "id": "pf-1795968170837-e40h",
       "title": "Kali Kebo",
       "slug": "kali-kebo-4mf8",
-      "category": "Other (Lainnya)",
+      "category": "Lainnya",
       "media_type": "feed",
       "design_concept": "Seamless Carousel Aesthetic (Nyambung & Rapi)",
       "caption": "",
@@ -57,7 +148,7 @@
       "id": "pf-1795965532616-494f",
       "title": "Instastory ODDS Tugu",
       "slug": "instastory-odds-tugu-n2i7",
-      "category": "Pendakian Gunung",
+      "category": "Ngopi & Kafe",
       "media_type": "instastory",
       "design_concept": "Seamless Carousel Aesthetic (Nyambung & Rapi)",
       "caption": "",
@@ -80,7 +171,7 @@
       "is_featured_hero": false,
       "posted_at": "2026-11-29",
       "created_at": "2026-11-29T15:18:52.616Z",
-      "updated_at": "2026-11-29T15:18:52.616Z",
+      "updated_at": "2026-12-06T21:33:54.875Z",
       "likes_count": 1,
       "comments_count": 0
     },
@@ -105,15 +196,17 @@
       "is_featured_hero": true,
       "posted_at": "2026-11-29",
       "created_at": "2026-11-29T14:01:54.594Z",
-      "updated_at": "2026-11-29T14:02:38.055Z",
+      "updated_at": "2026-12-06T21:36:31.908Z",
       "likes_count": 1,
-      "comments_count": 0
+      "comments_count": 0,
+      "design_concept": "Seamless Carousel Aesthetic (Nyambung & Rapi)",
+      "is_featured_autoplay": true
     },
     {
       "id": "pf-1795960886981-ukf5",
       "title": "Graduation of Ellyta",
       "slug": "graduation-of-ellyta-h3vi",
-      "category": "Graduation / Wisuda",
+      "category": "Wisuda",
       "media_type": "feed",
       "caption": "",
       "cover_image": "/api/media/graduation-of-ellyta-h3vi/slide-1-1795960886910.webp",
@@ -139,7 +232,7 @@
       "id": "pf-1795960842276-njlr",
       "title": "CERMAS PK Fakultas Kedokteran UAD",
       "slug": "cermas-pk-fakultas-kedokteran-uad-pa9q",
-      "category": "Event / Acara",
+      "category": "Konser & Event",
       "media_type": "feed",
       "caption": "",
       "cover_image": "/api/media/cermas-pk-fakultas-kedokteran-uad-pa9q/slide-1-1795960842164.webp",
@@ -170,7 +263,7 @@
       "id": "pf-1795960790969-no0s",
       "title": "Official Merchandise XBI Kendal",
       "slug": "official-merchandise-xbi-kendal-d7yo",
-      "category": "Other (Lainnya)",
+      "category": "Lainnya",
       "media_type": "feed",
       "caption": "",
       "cover_image": "/api/media/official-merchandise-xbi-kendal-d7yo/slide-1-1795960790826.webp",
@@ -223,18 +316,19 @@
       "is_featured_hero": true,
       "posted_at": "2026-11-29",
       "created_at": "2026-11-29T13:58:36.949Z",
-      "updated_at": "2026-11-30T12:10:10.210Z",
+      "updated_at": "2026-12-06T21:36:44.452Z",
       "likes_count": 0,
       "comments_count": 0,
-      "design_concept": null
+      "design_concept": "Seamless Carousel Aesthetic (Nyambung & Rapi)",
+      "is_featured_autoplay": true
     },
     {
       "id": "pf-1795960633417-iqgk",
-      "title": "ODDS Tugu",
+      "title": "ODDS Coffee Company - Monginsidi Tugu",
       "slug": "odds-tugu-g57m",
-      "category": "Other (Lainnya)",
+      "category": "Ngopi & Kafe",
       "media_type": "feed",
-      "caption": "",
+      "caption": "Satu lagi tempat baru di Jogja yang wajib masuk list explore kalian: ODDS Coffee.\n\nDi Jl. Monginsidi, dekat Tugu. Tempatnya estetik, cozy, dan enak banget buat foto-foto. Cocok buat yang suka explore cafe baru.\n\nDaooo sudah coba ke sini, dan tempatnya masuk list yang bakal Daooo datengin lagi.\n\nSave dulu, ajak teman kalian ke sini.\n\n📍 ODDS Coffee, Monginsidi, Jogja\n\n#ODDSCoffeeJogja #CafeJogja #WFCJogja #ExploreJogja #NgopiDiJogja",
       "cover_image": "/api/media/odds-tugu-g57m/slide-1-1795960630256.webp",
       "slides": [
         "/api/media/odds-tugu-g57m/slide-1-1795960630256.webp",
@@ -256,12 +350,14 @@
       "slide_count": 15,
       "instagram_url": null,
       "status": "published",
-      "is_featured_hero": false,
+      "is_featured_hero": true,
       "posted_at": "2026-11-29",
       "created_at": "2026-11-29T13:57:13.417Z",
-      "updated_at": "2026-11-29T13:57:13.417Z",
+      "updated_at": "2026-12-06T21:46:42.586Z",
       "likes_count": 0,
-      "comments_count": 0
+      "comments_count": 0,
+      "design_concept": "Editorial & Clean Typography (Modern Minimalist)",
+      "is_featured_autoplay": false
     }
   ],
   "settings": {
@@ -353,6 +449,104 @@
   "memberShowcases": [],
   "memberShowcaseComments": [],
   "visits": [
+    {
+      "id": "vst-1796597386358-5o0r",
+      "path": "/",
+      "visitor_id": "v-mx4pdobx-zmeil92",
+      "device": "desktop",
+      "created_at": "2026-12-06T22:49:46.358Z"
+    },
+    {
+      "id": "vst-1796597379314-fytx",
+      "path": "/login",
+      "visitor_id": "v-mx4pdobx-zmeil92",
+      "device": "desktop",
+      "created_at": "2026-12-06T22:49:39.313Z"
+    },
+    {
+      "id": "vst-1796597198424-mzm8",
+      "path": "/",
+      "visitor_id": "v-mx4pdobx-zmeil92",
+      "device": "desktop",
+      "created_at": "2026-12-06T22:46:38.424Z"
+    },
+    {
+      "id": "vst-1796596487711-tqex",
+      "path": "/",
+      "visitor_id": "v-mx4pdobx-zmeil92",
+      "device": "desktop",
+      "created_at": "2026-12-06T22:34:47.710Z"
+    },
+    {
+      "id": "vst-1796594894633-gvkr",
+      "path": "/",
+      "visitor_id": "v-mx4pdobx-zmeil92",
+      "device": "desktop",
+      "created_at": "2026-12-06T22:08:14.633Z"
+    },
+    {
+      "id": "vst-1796593167306-eb7m",
+      "path": "/",
+      "visitor_id": "v-mx4pdobx-zmeil92",
+      "device": "desktop",
+      "created_at": "2026-12-06T21:39:27.305Z"
+    },
+    {
+      "id": "vst-1796593067258-96oa",
+      "path": "/",
+      "visitor_id": "v-mx4pdobx-zmeil92",
+      "device": "desktop",
+      "created_at": "2026-12-06T21:37:47.258Z"
+    },
+    {
+      "id": "vst-1796593066500-7cqk",
+      "path": "/member-area",
+      "visitor_id": "v-mx4pdobx-zmeil92",
+      "device": "desktop",
+      "created_at": "2026-12-06T21:37:46.500Z"
+    },
+    {
+      "id": "vst-1796592315018-calq",
+      "path": "/",
+      "visitor_id": "v-mx4pdobx-zmeil92",
+      "device": "desktop",
+      "created_at": "2026-12-06T21:25:15.018Z"
+    },
+    {
+      "id": "vst-1796592307191-8w5p",
+      "path": "/member-area",
+      "visitor_id": "v-mx4pdobx-zmeil92",
+      "device": "desktop",
+      "created_at": "2026-12-06T21:25:07.191Z"
+    },
+    {
+      "id": "vst-1796592235090-nqj4",
+      "path": "/",
+      "visitor_id": "v-mx4pdobx-zmeil92",
+      "device": "desktop",
+      "created_at": "2026-12-06T21:23:55.090Z"
+    },
+    {
+      "id": "vst-1796592195679-85b4",
+      "path": "/portfolio/graduation-of-masruroh-unu-yogyakarta-qiay",
+      "visitor_id": "v-mx4pdobx-zmeil92",
+      "device": "desktop",
+      "created_at": "2026-12-06T21:23:15.679Z"
+    },
+    {
+      "id": "vst-1796592149205-mvpd",
+      "path": "/",
+      "visitor_id": "v-mx4pdobx-zmeil92",
+      "device": "desktop",
+      "created_at": "2026-12-06T21:22:29.204Z"
+    },
+    {
+      "id": "vst-1796592043920-72rc",
+      "path": "/",
+      "visitor_id": "v-mx4pdobx-zmeil92",
+      "device": "desktop",
+      "created_at": "2026-12-06T21:20:43.920Z"
+    },
     {
       "id": "vst-1796129948587-mf3y",
       "path": "/",

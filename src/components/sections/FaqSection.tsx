@@ -68,14 +68,14 @@ export function FaqSection() {
   return (
     <MotionSection
       id="faq"
-      className="scroll-mt-20 border-t border-black/[0.06] bg-[#F5F5F7] py-14 transition-colors duration-300 dark:border-white/[0.07] dark:bg-[#161617] sm:py-20 lg:py-28"
+      className="flex min-h-[calc(100dvh-4rem)] scroll-mt-16 flex-col justify-center bg-[#FBFBFD] py-8 transition-colors duration-300 dark:bg-[#1C1C1C] sm:py-12"
     >
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <div className="grid gap-10 lg:grid-cols-12 lg:gap-12">
           {/* Sticky Left Column: Heading + Direct Consultation */}
           <div className="lg:col-span-4">
             <div className="lg:sticky lg:top-24">
-              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#6E6E73] dark:text-zinc-400">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#6E6E73] dark:text-[#8E8E93]">
                 Pertanyaan Umum
               </p>
               <h2 className="mt-2.5 text-3xl font-semibold tracking-[-0.03em] text-[#1D1D1F] dark:text-[#F5F5F7] sm:text-4xl">

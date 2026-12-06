@@ -20,7 +20,7 @@ export async function generateMetadata({
   const portfolio = await fetchPortfolioBySlugOrId(slug);
   if (!portfolio) {
     return {
-      title: "Portfolio | ALAMDA CREACTIVE STUDIO",
+      title: "Portofolio | ALAMDA CREACTIVE STUDIO",
     };
   }
   return {

@@ -2,6 +2,7 @@ import React from "react";
 import { redirect } from "next/navigation";
 import { AdminDashboardClient } from "@/components/admin/AdminDashboardClient";
 import { getAdminSession } from "@/lib/admin-auth";
+import { getStorageBackendMode } from "@/lib/local-store";
 import {
   fetchAllMembersAdmin,
   fetchAllOrdersAdmin,
@@ -56,7 +57,7 @@ export default async function AdminPage() {
       totalOrdersCount={orders.length}
       newOrdersCount={newOrdersCount}
       adminEmail={session.email || undefined}
-      storageMode={session.mode}
+      storageMode={getStorageBackendMode()}
     />
   );
 }

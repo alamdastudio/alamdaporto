@@ -1,7 +1,11 @@
 import { NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
 import { getAdminSession } from "@/lib/admin-auth";
-import { readLocalStore, writeLocalStore } from "@/lib/local-store";
+import {
+  getStorageBackendMode,
+  readStoreAsync,
+  writeStoreAsync,
+} from "@/lib/local-store";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import {
@@ -11,6 +15,8 @@ import {
   PortfolioStatus,
 } from "@/types/database";
 import { slugify } from "@/lib/utils";
+
+export const dynamic = "force-dynamic";
 
 export async function GET(req: Request) {
   const { searchParams } = new URL(req.url);
@@ -41,14 +47,22 @@ export async function GET(req: Request) {
     if (error) {
       return NextResponse.json({ error: error.message }, { status: 500 });
     }
-    return NextResponse.json(data || []);
+    return NextResponse.json(data || [], {
+      headers: {
+        "Cache-Control": "no-store, no-cache, must-revalidate, max-age=0",
+      },
+    });
   }
 
-  const store = readLocalStore();
+  const store = await readStoreAsync();
   const list = includeAll
     ? store.portfolios
     : store.portfolios.filter((p) => p.status === "published");
-  return NextResponse.json(list);
+  return NextResponse.json(list, {
+    headers: {
+      "Cache-Control": "no-store, no-cache, must-revalidate, max-age=0",
+    },
+  });
 }
 
 export async function POST(req: Request) {
@@ -86,6 +100,7 @@ export async function POST(req: Request) {
     const designConcept = (body.design_concept || "").trim() || null;
     const status = (body.status || "published") as PortfolioStatus;
     const isFeaturedHero = Boolean(body.is_featured_hero);
+    const isFeaturedAutoplay = Boolean(body.is_featured_autoplay);
     const slug = body.slug || slugify(title);
     const postedAt = body.posted_at || new Date().toISOString().split("T")[0];
 
@@ -98,25 +113,40 @@ export async function POST(req: Request) {
         );
       }
 
-      const { data, error } = await supabase
+      const insertPayload: Record<string, unknown> = {
+        title,
+        slug,
+        category,
+        media_type: mediaType,
+        design_concept: designConcept,
+        caption: (body.caption || "").trim(),
+        cover_image: slides[0],
+        slides,
+        slide_count: slides.length,
+        instagram_url: body.instagram_url?.trim() || null,
+        status,
+        is_featured_hero: isFeaturedHero,
+        is_featured_autoplay: isFeaturedAutoplay,
+        posted_at: postedAt,
+      };
+
+      let { data, error } = await supabase
         .from("portfolios")
-        .insert({
-          title,
-          slug,
-          category,
-          media_type: mediaType,
-          design_concept: designConcept,
-          caption: (body.caption || "").trim(),
-          cover_image: slides[0],
-          slides,
-          slide_count: slides.length,
-          instagram_url: body.instagram_url?.trim() || null,
-          status,
-          is_featured_hero: isFeaturedHero,
-          posted_at: postedAt,
-        })
+        .insert(insertPayload)
         .select()
         .single();
+
+      // Graceful fallback if Supabase table does not have is_featured_autoplay column yet
+      if (error && /is_featured_autoplay/i.test(error.message)) {
+        delete insertPayload.is_featured_autoplay;
+        const retry = await supabase
+          .from("portfolios")
+          .insert(insertPayload)
+          .select()
+          .single();
+        data = retry.data;
+        error = retry.error;
+      }
 
       if (error || !data) {
         return NextResponse.json(
@@ -130,8 +160,8 @@ export async function POST(req: Request) {
       return NextResponse.json(data, { status: 201 });
     }
 
-    // Local persistent JSON store (mendukung lebih dari 1 contoh Hero!)
-    const store = readLocalStore();
+    // Persistent store (Upstash Redis on Vercel when configured, or local disk)
+    const store = await readStoreAsync();
     const newItem: Portfolio = {
       id: `pf-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
       title,
@@ -146,19 +176,26 @@ export async function POST(req: Request) {
       instagram_url: body.instagram_url?.trim() || null,
       status,
       is_featured_hero: isFeaturedHero,
+      is_featured_autoplay: isFeaturedAutoplay,
       posted_at: postedAt,
       created_at: new Date().toISOString(),
       updated_at: new Date().toISOString(),
     };
 
-    writeLocalStore({
+    await writeStoreAsync({
       ...store,
       portfolios: [newItem, ...store.portfolios],
     });
 
     revalidatePath("/");
     revalidatePath("/admin");
-    return NextResponse.json(newItem, { status: 201 });
+    return NextResponse.json(
+      {
+        ...newItem,
+        _storage: getStorageBackendMode(),
+      },
+      { status: 201 }
+    );
   } catch (err) {
     return NextResponse.json(
       {

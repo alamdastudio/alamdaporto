@@ -120,30 +120,25 @@ export function HeroSection({ featuredPortfolios }: HeroSectionProps) {
     <section className="relative w-full max-w-[100vw] overflow-x-clip bg-[#FBFBFD] transition-colors duration-300 dark:bg-[#1C1C1C]">
       {/* Full-Viewport Interactive 3D Spatial Hero Stage (dynamic dvh for iPhone/Android/iPad Safari) */}
       <div
+        id="hero-top"
         ref={heroRef}
         onMouseMove={handleHeroMouseMove}
         onMouseLeave={handleHeroMouseLeave}
         className="perspective-1200 relative flex min-h-[100dvh] w-full flex-col items-center justify-center overflow-hidden px-4 pb-16 pt-20 sm:px-6 sm:pb-20 sm:pt-28 lg:px-8"
       >
-        {/* Dark Mode: Restrained Atmospheric Neon Spotlight */}
+        {/* Dark Mode: Restrained Atmospheric Spotlight */}
         <div
           className="pointer-events-none hidden dark:block"
           aria-hidden="true"
         >
           <div
-            className="absolute -top-24 left-1/2 h-[420px] w-[820px] -translate-x-1/2 rounded-full opacity-[0.22] blur-[130px]"
+            className="absolute -top-24 left-1/2 h-[380px] w-[760px] -translate-x-1/2 rounded-full opacity-[0.16] blur-[130px]"
             style={{
               background:
                 "radial-gradient(circle, var(--neon-color) 0%, var(--neon-glow-soft) 48%, transparent 74%)",
             }}
           />
         </div>
-
-        {/* 3D Perspective Horizon Plane (Apple Spatial Depth Floor) */}
-        <div
-          aria-hidden="true"
-          className="spatial-horizon-plane pointer-events-none absolute -bottom-24 left-1/2 h-[420px] w-[130%] max-w-6xl -translate-x-1/2 opacity-80"
-        />
 
         {/* Floating 3D portfolio cards flanking the Hero on desktop */}
         {orbitCards.length > 0 && (
@@ -167,9 +162,19 @@ export function HeroSection({ featuredPortfolios }: HeroSectionProps) {
                       transform:
                         "perspective(1000px) rotateY(16deg) rotateX(5deg) rotateZ(-3deg)",
                     }}
-                    className="liquid-glass-card group block w-[176px] overflow-hidden rounded-2xl p-2 transition-transform duration-300 hover:scale-105 xl:w-[196px]"
+                    className={`liquid-glass-card group block overflow-hidden rounded-2xl p-2 transition-transform duration-300 hover:scale-105 ${
+                      leftTop.media_type === "instastory"
+                        ? "w-[136px] xl:w-[152px]"
+                        : "w-[172px] xl:w-[192px]"
+                    }`}
                   >
-                    <div className="relative aspect-[4/5] overflow-hidden rounded-xl bg-[#141414]">
+                    <div
+                      className={`relative overflow-hidden rounded-xl bg-[#141414] ${
+                        leftTop.media_type === "instastory"
+                          ? "aspect-[9/16]"
+                          : "aspect-[3/4]"
+                      }`}
+                    >
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
                         src={leftTop.cover_image || leftTop.slides[0]}
@@ -205,9 +210,19 @@ export function HeroSection({ featuredPortfolios }: HeroSectionProps) {
                       transform:
                         "perspective(1000px) rotateY(-16deg) rotateX(5deg) rotateZ(3deg)",
                     }}
-                    className="liquid-glass-card group block w-[176px] overflow-hidden rounded-2xl p-2 transition-transform duration-300 hover:scale-105 xl:w-[196px]"
+                    className={`liquid-glass-card group block overflow-hidden rounded-2xl p-2 transition-transform duration-300 hover:scale-105 ${
+                      rightTop.media_type === "instastory"
+                        ? "w-[136px] xl:w-[152px]"
+                        : "w-[172px] xl:w-[192px]"
+                    }`}
                   >
-                    <div className="relative aspect-[4/5] overflow-hidden rounded-xl bg-[#141414]">
+                    <div
+                      className={`relative overflow-hidden rounded-xl bg-[#141414] ${
+                        rightTop.media_type === "instastory"
+                          ? "aspect-[9/16]"
+                          : "aspect-[3/4]"
+                      }`}
+                    >
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
                         src={rightTop.cover_image || rightTop.slides[0]}
@@ -243,9 +258,19 @@ export function HeroSection({ featuredPortfolios }: HeroSectionProps) {
                       transform:
                         "perspective(1000px) rotateY(14deg) rotateX(-6deg) rotateZ(4deg)",
                     }}
-                    className="liquid-glass-card group block w-[134px] overflow-hidden rounded-2xl p-1.5 opacity-90 transition-all duration-300 hover:scale-105 hover:opacity-100 xl:w-[148px]"
+                    className={`liquid-glass-card group block overflow-hidden rounded-2xl p-1.5 opacity-90 transition-all duration-300 hover:scale-105 hover:opacity-100 ${
+                      leftBottom.media_type === "instastory"
+                        ? "w-[106px] xl:w-[118px]"
+                        : "w-[134px] xl:w-[148px]"
+                    }`}
                   >
-                    <div className="relative aspect-[4/5] overflow-hidden rounded-xl bg-[#141414]">
+                    <div
+                      className={`relative overflow-hidden rounded-xl bg-[#141414] ${
+                        leftBottom.media_type === "instastory"
+                          ? "aspect-[9/16]"
+                          : "aspect-[3/4]"
+                      }`}
+                    >
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
                         src={leftBottom.cover_image || leftBottom.slides[0]}
@@ -274,9 +299,19 @@ export function HeroSection({ featuredPortfolios }: HeroSectionProps) {
                       transform:
                         "perspective(1000px) rotateY(-14deg) rotateX(-6deg) rotateZ(-4deg)",
                     }}
-                    className="liquid-glass-card group block w-[134px] overflow-hidden rounded-2xl p-1.5 opacity-90 transition-all duration-300 hover:scale-105 hover:opacity-100 xl:w-[148px]"
+                    className={`liquid-glass-card group block overflow-hidden rounded-2xl p-1.5 opacity-90 transition-all duration-300 hover:scale-105 hover:opacity-100 ${
+                      rightBottom.media_type === "instastory"
+                        ? "w-[106px] xl:w-[118px]"
+                        : "w-[134px] xl:w-[148px]"
+                    }`}
                   >
-                    <div className="relative aspect-[4/5] overflow-hidden rounded-xl bg-[#141414]">
+                    <div
+                      className={`relative overflow-hidden rounded-xl bg-[#141414] ${
+                        rightBottom.media_type === "instastory"
+                          ? "aspect-[9/16]"
+                          : "aspect-[3/4]"
+                      }`}
+                    >
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
                         src={rightBottom.cover_image || rightBottom.slides[0]}
@@ -406,13 +441,27 @@ export function HeroSection({ featuredPortfolios }: HeroSectionProps) {
           >
             <a
               href="#portfolio"
+              onClick={(e) => {
+                const target = document.getElementById("portfolio");
+                if (target) {
+                  e.preventDefault();
+                  target.scrollIntoView({ behavior: "smooth", block: "start" });
+                }
+              }}
               className="liquid-glass-btn-primary inline-flex min-h-[46px] w-full max-w-[280px] items-center justify-center rounded-full px-7 py-3.5 text-sm font-medium text-white sm:w-auto sm:max-w-none sm:text-[15px]"
             >
-              Lihat Portfolio
+              Lihat Portofolio
             </a>
 
             <a
               href="#harga"
+              onClick={(e) => {
+                const target = document.getElementById("harga");
+                if (target) {
+                  e.preventDefault();
+                  target.scrollIntoView({ behavior: "smooth", block: "start" });
+                }
+              }}
               className="liquid-glass-pill inline-flex min-h-[46px] w-full max-w-[280px] items-center justify-center rounded-full px-7 py-3.5 text-sm font-medium text-[#1D1D1F] dark:text-[#F5F5F7] sm:w-auto sm:max-w-none sm:text-[15px]"
             >
               Lihat Daftar Harga
@@ -444,17 +493,24 @@ export function HeroSection({ featuredPortfolios }: HeroSectionProps) {
           </div>
         </motion.div>
 
-        {/* Subtle Animated Apple Scroll Cue to Full Showcase Stage */}
+        {/* Subtle Animated Apple Scroll Cue to Centered Highlighted Showcase */}
         {featuredPortfolios.length > 0 && (
           <motion.a
             href="#showcase"
+            onClick={(e) => {
+              const target = document.getElementById("showcase");
+              if (target) {
+                e.preventDefault();
+                target.scrollIntoView({ behavior: "smooth", block: "start" });
+              }
+            }}
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ duration: 0.6, delay: 0.4 }}
-            aria-label="Gulir ke Karya Unggulan dalam Sorotan"
+            aria-label="Gulir ke Highlighted Showcase"
             className="group absolute bottom-6 left-1/2 z-20 inline-flex -translate-x-1/2 flex-col items-center gap-1 text-[11px] font-medium tracking-wide text-[#86868B] transition-colors hover:text-[#1D1D1F] dark:text-zinc-500 dark:hover:text-zinc-200 sm:bottom-8"
           >
-            <span>Karya Unggulan</span>
+            <span>Highlighted Showcase</span>
             <motion.span
               animate={{ y: [0, 4, 0] }}
               transition={{

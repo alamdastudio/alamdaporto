@@ -40,6 +40,7 @@ export async function setAdminGateCookie(): Promise<void> {
   cookieStore.set(ADMIN_GATE_COOKIE_NAME, createGateToken(), {
     httpOnly: true,
     sameSite: "lax",
+    secure: process.env.NODE_ENV === "production",
     path: "/",
     maxAge: 60 * 30, // 30 minutes
   });
@@ -151,6 +152,7 @@ export async function loginLocalAdmin(
   cookieStore.set(LOCAL_COOKIE_NAME, token, {
     httpOnly: true,
     sameSite: "lax",
+    secure: process.env.NODE_ENV === "production",
     path: "/",
     maxAge: 60 * 60 * 24 * 14, // 14 hari
   });

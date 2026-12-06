@@ -180,6 +180,9 @@ export function PortfolioFormModal({
   const [isFeaturedHero, setIsFeaturedHero] = useState(
     Boolean(existingPortfolio?.is_featured_hero)
   );
+  const [isFeaturedAutoplay, setIsFeaturedAutoplay] = useState(
+    Boolean(existingPortfolio?.is_featured_autoplay)
+  );
   const [slides, setSlides] = useState<SlideDraft[]>(() =>
     (existingPortfolio?.slides || []).map((url, idx) => ({
       id: `existing-${idx}-${Date.now()}`,
@@ -367,7 +370,7 @@ export function PortfolioFormModal({
   const handleSave = async (status: PortfolioStatus) => {
     setError("");
     if (!title.trim()) {
-      setError("Judul portfolio wajib diisi dulu ya.");
+      setError("Judul portofolio wajib diisi dulu ya.");
       return;
     }
     if (slides.length < 1) {
@@ -441,6 +444,7 @@ export function PortfolioFormModal({
           instagram_url: instagramUrl.trim() || null,
           status,
           is_featured_hero: isFeaturedHero,
+          is_featured_autoplay: isFeaturedAutoplay,
           posted_at:
             existingPortfolio?.posted_at ||
             new Date().toISOString().split("T")[0],
@@ -451,7 +455,7 @@ export function PortfolioFormModal({
         error?: string;
       };
       if (!saveRes.ok) {
-        throw new Error(savedData.error || "Gagal menyimpan portfolio.");
+        throw new Error(savedData.error || "Gagal menyimpan portofolio.");
       }
 
       onSaved(savedData, isEdit);
@@ -473,7 +477,7 @@ export function PortfolioFormModal({
         <div className="flex items-center justify-between border-b border-black/[0.06] px-5 py-4 dark:border-white/[0.08] sm:px-7">
           <div>
             <h2 className="text-lg font-extrabold text-[#1D1D1F] dark:text-white sm:text-xl">
-              {isEdit ? "Edit Portfolio" : "Posting Portfolio Baru"}
+              {isEdit ? "Edit Portofolio" : "Posting Portofolio Baru"}
             </h2>
             <p className="text-xs text-[#86868B] dark:text-zinc-400">
               Pilih format, kategori, konsep desain, lalu publish langsung ke galeri.
@@ -496,7 +500,7 @@ export function PortfolioFormModal({
             {/* Format Selector: Feed Carousel vs Instastory */}
             <div>
               <label className="mb-2 block text-sm font-bold text-[#1D1D1F] dark:text-zinc-100">
-                Format Portfolio
+                Format Portofolio
               </label>
               <div className="grid grid-cols-2 gap-2.5">
                 <button
@@ -510,7 +514,7 @@ export function PortfolioFormModal({
                   )}
                 >
                   <Layers className="h-4 w-4" />
-                  Feed Carousel (3:4)
+                  Feed Carousel
                 </button>
                 <button
                   type="button"
@@ -526,7 +530,7 @@ export function PortfolioFormModal({
                   )}
                 >
                   <Smartphone className="h-4 w-4" />
-                  Instastory (9:16)
+                  Instastory
                 </button>
               </div>
             </div>
@@ -1023,7 +1027,7 @@ export function PortfolioFormModal({
                 htmlFor="pf-title"
                 className="mb-1.5 block text-sm font-bold text-[#1D1D1F] dark:text-zinc-100"
               >
-                Judul Portfolio <span className="text-rose-500">*</span>
+                Judul Portofolio <span className="text-rose-500">*</span>
               </label>
               <input
                 id="pf-title"
@@ -1084,21 +1088,38 @@ export function PortfolioFormModal({
               </div>
             </div>
 
-            {/* Multi-Hero Toggle */}
-            <label className="flex cursor-pointer items-center gap-3 rounded-2xl bg-[#F5F5F7] px-4 py-3 text-sm font-medium text-[#1D1D1F] dark:bg-white/[0.06] dark:text-zinc-200">
-              <input
-                type="checkbox"
-                checked={isFeaturedHero}
-                onChange={(e) => setIsFeaturedHero(e.target.checked)}
-                className="h-4 w-4 rounded accent-[#0071E3]"
-              />
-              <span>
-                Tampilkan di showcase Hero Home{" "}
-                <span className="text-xs text-[#6E6E73] dark:text-zinc-400">
-                  (bisa pilih lebih dari 1 portfolio)
+            {/* Showcase highlight toggles */}
+            <div className="space-y-2.5">
+              <label className="flex cursor-pointer items-center gap-3 rounded-2xl bg-[#F5F5F7] px-4 py-3 text-sm font-medium text-[#1D1D1F] dark:bg-white/[0.06] dark:text-zinc-200">
+                <input
+                  type="checkbox"
+                  checked={isFeaturedHero}
+                  onChange={(e) => setIsFeaturedHero(e.target.checked)}
+                  className="h-4 w-4 rounded accent-[#0071E3]"
+                />
+                <span>
+                  Tampilkan di Sorotan Showcase Utama{" "}
+                  <span className="text-xs text-[#6E6E73] dark:text-zinc-400">
+                    (Carousel 3D · bisa pilih banyak)
+                  </span>
                 </span>
-              </span>
-            </label>
+              </label>
+
+              <label className="flex cursor-pointer items-center gap-3 rounded-2xl bg-[#F5F5F7] px-4 py-3 text-sm font-medium text-[#1D1D1F] dark:bg-white/[0.06] dark:text-zinc-200">
+                <input
+                  type="checkbox"
+                  checked={isFeaturedAutoplay}
+                  onChange={(e) => setIsFeaturedAutoplay(e.target.checked)}
+                  className="h-4 w-4 rounded accent-[#0071E3]"
+                />
+                <span>
+                  Tampilkan di Sorotan Auto-Play 3 Karya{" "}
+                  <span className="text-xs text-[#6E6E73] dark:text-zinc-400">
+                    (slide bergerak otomatis tanpa klik · maks. 3 karya)
+                  </span>
+                </span>
+              </label>
+            </div>
 
             {error && (
               <p className="rounded-2xl bg-rose-50 px-4 py-3 text-xs font-semibold text-rose-600 dark:bg-rose-500/15 dark:text-rose-300">
@@ -1139,7 +1160,7 @@ export function PortfolioFormModal({
 
                 <SeamlessCarousel3D
                   slides={previewSlides}
-                  title={title || "Preview Portfolio"}
+                  title={title || "Preview Portofolio"}
                   mediaType={mediaType}
                   designConcept={resolvedConcept}
                   compact
@@ -1148,7 +1169,7 @@ export function PortfolioFormModal({
 
                 <div className="mt-3 px-1">
                   <p className="text-xs font-bold text-[#1D1D1F] dark:text-white">
-                    {title || "Judul portfolio kamu akan muncul di sini..."}
+                    {title || "Judul portofolio kamu akan muncul di sini..."}
                   </p>
                   <p className="mt-1 line-clamp-3 text-[11px] leading-relaxed text-[#6E6E73] dark:text-zinc-400">
                     {caption ||

@@ -31,7 +31,7 @@ function getShortConceptBadge(concept?: string | null): string {
 
 export function SeamlessCarousel3D({
   slides,
-  title = "Portfolio ALAMDA CREACTIVE STUDIO",
+  title = "Portofolio ALAMDA CREACTIVE STUDIO",
   mediaType = "feed",
   designConcept,
   compact = false,

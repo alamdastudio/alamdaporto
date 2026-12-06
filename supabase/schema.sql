@@ -38,6 +38,7 @@ create table if not exists public.portfolios (
 alter table public.portfolios add column if not exists media_type text not null default 'feed' check (media_type in ('feed', 'instastory'));
 alter table public.portfolios add column if not exists design_concept text default 'Seamless Carousel Aesthetic (Nyambung & Rapi)';
 alter table public.portfolios add column if not exists likes_count integer not null default 0;
+alter table public.portfolios add column if not exists is_featured_autoplay boolean not null default false;
 
 -- 2e. Tabel MEMBER_SHOWCASES (Galeri Khusus Member Area — Terpisah dari Portofolio Utama Studio)
 create table if not exists public.member_showcases (

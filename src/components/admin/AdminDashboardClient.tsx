@@ -29,6 +29,7 @@ import {
   Monitor,
   Smartphone,
   Tablet,
+  Play,
 } from "lucide-react";
 import {
   ACCENT_PRESETS,
@@ -67,7 +68,7 @@ interface AdminDashboardClientProps {
   totalOrdersCount?: number;
   newOrdersCount?: number;
   adminEmail?: string;
-  storageMode?: "supabase" | "local";
+  storageMode?: "supabase" | "redis" | "local" | "vercel_ephemeral";
 }
 
 type AdminTab =
@@ -226,9 +227,66 @@ export function AdminDashboardClient({
     );
     showToast(
       nextHero
-        ? `"${item.title}" ditambahkan ke showcase Hero Home.`
-        : `"${item.title}" dihapus dari showcase Hero Home.`
+        ? `"${item.title}" ditambahkan ke Sorotan Showcase Utama.`
+        : `"${item.title}" dihapus dari Sorotan Showcase Utama.`
     );
+    router.refresh();
+  };
+
+  const handleToggleAutoPlay = async (item: Portfolio) => {
+    const nextAutoplay = !item.is_featured_autoplay;
+    const currentAutoplayCount = portfolios.filter(
+      (p) => p.is_featured_autoplay
+    ).length;
+
+    if (nextAutoplay && currentAutoplayCount >= 3) {
+      showToast(
+        "Maksimal 3 portfolio untuk Sorotan Auto-Play. Nonaktifkan 1 karya dulu untuk mengganti."
+      );
+      return;
+    }
+
+    const res = await fetch(`/api/portfolios/${item.id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ is_featured_autoplay: nextAutoplay }),
+    });
+    if (!res.ok) {
+      showToast("Gagal mengubah status Sorotan Auto-Play.");
+      return;
+    }
+    setPortfolios((prev) =>
+      prev.map((p) =>
+        p.id === item.id ? { ...p, is_featured_autoplay: nextAutoplay } : p
+      )
+    );
+    showToast(
+      nextAutoplay
+        ? `"${item.title}" ditampilkan di Sorotan Auto-Play 3 Karya.`
+        : `"${item.title}" dihapus dari Sorotan Auto-Play 3 Karya.`
+    );
+    router.refresh();
+  };
+
+  const handleResetAutoPlay = async () => {
+    const activeItems = portfolios.filter((p) => p.is_featured_autoplay);
+    if (activeItems.length === 0) return;
+
+    await Promise.all(
+      activeItems.map((item) =>
+        fetch(`/api/portfolios/${item.id}`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ is_featured_autoplay: false }),
+        })
+      )
+    );
+    setPortfolios((prev) =>
+      prev.map((p) =>
+        p.is_featured_autoplay ? { ...p, is_featured_autoplay: false } : p
+      )
+    );
+    showToast("Sorotan Auto-Play dikembalikan ke pilihan otomatis.");
     router.refresh();
   };
 
@@ -424,7 +482,11 @@ export function AdminDashboardClient({
               </h1>
               <p className="text-[11px] text-[#86868B] dark:text-zinc-400">
                 {storageMode === "supabase"
-                  ? adminEmail || "Administrator · Supabase Cloud"
+                  ? `${adminEmail || "Administrator"} · Supabase Cloud`
+                  : storageMode === "redis"
+                  ? `${adminEmail || "Administrator"} · Upstash Cloud Aktif`
+                  : storageMode === "vercel_ephemeral"
+                  ? `${adminEmail || "Administrator"} · Mode Sementara Vercel (Belum Terhubung DB)`
                   : `${adminEmail || "Administrator"} · Penyimpanan Lokal Aktif`}
               </p>
             </div>
@@ -471,6 +533,16 @@ export function AdminDashboardClient({
       )}
 
       <main className="mx-auto max-w-6xl px-4 pt-8 sm:px-6 lg:px-8">
+        {storageMode === "vercel_ephemeral" && (
+          <div className="mb-6 rounded-2xl border border-amber-500/30 bg-amber-50 px-5 py-4 text-xs leading-relaxed text-amber-950 dark:border-amber-400/25 dark:bg-amber-500/10 dark:text-amber-200">
+            <p className="font-semibold">
+              Server Vercel belum terhubung ke database permanen (Supabase / Upstash Redis)
+            </p>
+            <p className="mt-1 opacity-85">
+              Perubahan portfolio langsung di URL produksi ini hanya tersimpan sementara di memori server dan tidak bertahan saat halaman dimuat ulang. Hubungkan <strong>Upstash Redis</strong> (via Vercel Marketplace &gt; Storage) atau <strong>Supabase</strong> di Environment Variables agar update langsung di server tersimpan permanen, atau lakukan update di lokal lalu commit &amp; push.
+            </p>
+          </div>
+        )}
         {/* Top Action Hero Banner */}
         <SpatialCard3D
           intensity="subtle"
@@ -791,7 +863,7 @@ export function AdminDashboardClient({
             },
             {
               id: "portfolios" as const,
-              label: `Semua Portfolio (${portfolios.length})`,
+              label: `Semua Portofolio (${portfolios.length})`,
               icon: Layers,
             },
             {
@@ -1033,11 +1105,21 @@ export function AdminDashboardClient({
                     </span>
                   </div>
 
-                  {item.is_featured_hero && (
-                    <span className="absolute bottom-3 left-3 inline-flex items-center gap-1 rounded-full bg-white/95 px-3 py-1 text-[11px] font-bold text-[#1D1D1F] shadow-sm">
-                      <Sparkles className="h-3 w-3 text-amber-500" />
-                      Hero Home
-                    </span>
+                  {(item.is_featured_hero || item.is_featured_autoplay) && (
+                    <div className="absolute bottom-3 left-3 flex flex-wrap items-center gap-1.5">
+                      {item.is_featured_hero && (
+                        <span className="inline-flex items-center gap-1 rounded-full bg-white/95 px-2.5 py-1 text-[10.5px] font-bold text-[#1D1D1F] shadow-sm">
+                          <Sparkles className="h-3 w-3 text-amber-500" />
+                          Showcase Utama
+                        </span>
+                      )}
+                      {item.is_featured_autoplay && (
+                        <span className="inline-flex items-center gap-1 rounded-full bg-[#1D1D1F]/90 px-2.5 py-1 text-[10.5px] font-bold text-white shadow-sm backdrop-blur-md">
+                          <Play className="h-2.5 w-2.5 fill-emerald-400 text-emerald-400" />
+                          Auto-Play 3
+                        </span>
+                      )}
+                    </div>
                   )}
                 </div>
 
@@ -1074,11 +1156,11 @@ export function AdminDashboardClient({
                       onClick={() => handleToggleHero(item)}
                       title={
                         item.is_featured_hero
-                          ? "Hapus dari Hero Home"
-                          : "Tampilkan di Hero Home (bisa lebih dari 1)"
+                          ? "Hapus dari Sorotan Showcase Utama"
+                          : "Tampilkan di Sorotan Showcase Utama (bisa banyak)"
                       }
                       className={cn(
-                        "inline-flex h-8 w-8 items-center justify-center rounded-full border transition-colors",
+                        "inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border transition-colors",
                         item.is_featured_hero
                           ? "border-amber-400/50 bg-amber-50 text-amber-500 dark:bg-amber-500/20 dark:text-amber-300"
                           : "border-black/10 text-[#6E6E73] hover:bg-[#F5F5F7] dark:border-white/10 dark:text-zinc-400 dark:hover:bg-white/10"
@@ -1088,6 +1170,29 @@ export function AdminDashboardClient({
                         className={cn(
                           "h-3.5 w-3.5",
                           item.is_featured_hero && "fill-current"
+                        )}
+                      />
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => handleToggleAutoPlay(item)}
+                      title={
+                        item.is_featured_autoplay
+                          ? "Hapus dari Sorotan Auto-Play 3 Karya"
+                          : "Tampilkan di Sorotan Auto-Play (maks. 3 karya bergerak otomatis)"
+                      }
+                      className={cn(
+                        "inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border transition-colors",
+                        item.is_featured_autoplay
+                          ? "border-emerald-400/50 bg-emerald-50 text-emerald-600 dark:bg-emerald-500/20 dark:text-emerald-300"
+                          : "border-black/10 text-[#6E6E73] hover:bg-[#F5F5F7] dark:border-white/10 dark:text-zinc-400 dark:hover:bg-white/10"
+                      )}
+                    >
+                      <Play
+                        className={cn(
+                          "h-3.5 w-3.5",
+                          item.is_featured_autoplay && "fill-current"
                         )}
                       />
                     </button>
@@ -1112,7 +1217,7 @@ export function AdminDashboardClient({
                     <button
                       type="button"
                       onClick={() => handleDeletePortfolio(item)}
-                      title="Hapus portfolio"
+                      title="Hapus portofolio"
                       className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-rose-50 text-rose-600 hover:bg-rose-100 dark:bg-rose-500/15 dark:text-rose-300 dark:hover:bg-rose-500/25"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
@@ -1714,6 +1819,180 @@ export function AdminDashboardClient({
                 {savingSettings && <Loader2 className="h-4 w-4 animate-spin" />}
                 Simpan Semua Pengaturan
               </button>
+            </div>
+
+            {/* Showcase Highlights Manager (Unlimited Hero Carousel + Max-3 Auto-Play Reel) */}
+            <div className="space-y-6 rounded-[30px] border border-black/[0.07] bg-white p-6 shadow-apple-card dark:border-white/[0.08] dark:bg-[#222224] sm:p-7 lg:col-span-12">
+              <div className="flex flex-wrap items-end justify-between gap-3 border-b border-black/[0.06] pb-4 dark:border-white/[0.08]">
+                <div>
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#6E6E73] dark:text-zinc-400">
+                    Kurasi Halaman Utama
+                  </p>
+                  <h3 className="mt-1 text-lg font-extrabold text-[#1D1D1F] dark:text-white">
+                    Pengaturan Sorotan Showcase Home
+                  </h3>
+                  <p className="mt-0.5 text-xs text-[#6E6E73] dark:text-zinc-400">
+                    Pilih karya mana yang tampil di Carousel Showcase Utama (bisa banyak) dan di Preview Auto-Play 3 Karya yang bergerak otomatis tanpa klik. Perubahan langsung tersimpan.
+                  </p>
+                </div>
+              </div>
+
+              <div className="grid gap-6 lg:grid-cols-2">
+                {/* Block A: Unlimited Main Showcase Carousel */}
+                <div className="rounded-2xl border border-black/[0.06] bg-[#FBFBFD] p-4 dark:border-white/[0.08] dark:bg-[#1B1B1E] sm:p-5">
+                  <div className="mb-3.5 flex items-center justify-between gap-2">
+                    <div>
+                      <div className="flex items-center gap-2">
+                        <Star className="h-4 w-4 fill-amber-400 text-amber-500" />
+                        <h4 className="text-sm font-bold text-[#1D1D1F] dark:text-white">
+                          Sorotan Showcase Utama
+                        </h4>
+                      </div>
+                      <p className="mt-0.5 text-[11px] text-[#6E6E73] dark:text-zinc-400">
+                        Carousel 3D di bawah Hero · Bisa memilih banyak karya.
+                      </p>
+                    </div>
+                    <span className="shrink-0 rounded-full bg-amber-500/15 px-3 py-1 text-xs font-bold text-amber-700 dark:bg-amber-400/20 dark:text-amber-300">
+                      {portfolios.filter((p) => p.status === "published" && p.is_featured_hero).length}{" "}
+                      dipilih
+                    </span>
+                  </div>
+
+                  <div className="grid max-h-[340px] grid-cols-1 gap-2 overflow-y-auto pr-1 sm:grid-cols-2">
+                    {portfolios
+                      .filter((p) => p.status === "published")
+                      .map((item) => {
+                        const active = Boolean(item.is_featured_hero);
+                        return (
+                          <button
+                            key={`hero-pick-${item.id}`}
+                            type="button"
+                            onClick={() => handleToggleHero(item)}
+                            className={cn(
+                              "flex cursor-pointer items-center gap-3 rounded-xl border p-2 text-left transition-all",
+                              active
+                                ? "border-amber-400/60 bg-amber-50/70 dark:border-amber-400/40 dark:bg-amber-500/15"
+                                : "border-black/[0.06] bg-white hover:border-black/15 dark:border-white/[0.08] dark:bg-[#242426] dark:hover:border-white/20"
+                            )}
+                          >
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img
+                              src={item.cover_image || item.slides[0]}
+                              alt={item.title}
+                              className="h-11 w-11 shrink-0 rounded-lg object-cover"
+                            />
+                            <div className="min-w-0 flex-1">
+                              <p className="truncate text-xs font-bold text-[#1D1D1F] dark:text-white">
+                                {item.title}
+                              </p>
+                              <p className="truncate text-[10.5px] text-[#6E6E73] dark:text-zinc-400">
+                                {item.category} · {item.slide_count} slide
+                              </p>
+                            </div>
+                            <span
+                              className={cn(
+                                "flex h-6 w-6 shrink-0 items-center justify-center rounded-full border text-[10px]",
+                                active
+                                  ? "border-amber-500 bg-amber-500 text-white"
+                                  : "border-black/15 text-transparent dark:border-white/20"
+                              )}
+                            >
+                              <Check className="h-3.5 w-3.5" />
+                            </span>
+                          </button>
+                        );
+                      })}
+                  </div>
+                </div>
+
+                {/* Block B: Max-3 Auto-Play Moving Showcase */}
+                <div className="rounded-2xl border border-black/[0.06] bg-[#FBFBFD] p-4 dark:border-white/[0.08] dark:bg-[#1B1B1E] sm:p-5">
+                  <div className="mb-3.5 flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <div className="flex items-center gap-2">
+                        <Play className="h-4 w-4 fill-emerald-500 text-emerald-500" />
+                        <h4 className="text-sm font-bold text-[#1D1D1F] dark:text-white">
+                          Sorotan Auto-Play 3 Karya
+                        </h4>
+                      </div>
+                      <p className="mt-0.5 text-[11px] text-[#6E6E73] dark:text-zinc-400">
+                        3 kartu yang otomatis menggeser slide tanpa diklik · Maks. 3 karya.
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <span className="shrink-0 rounded-full bg-emerald-500/15 px-3 py-1 text-xs font-bold text-emerald-700 dark:bg-emerald-400/20 dark:text-emerald-300">
+                        {portfolios.filter((p) => p.status === "published" && p.is_featured_autoplay).length}{" "}
+                        / 3 dipilih
+                      </span>
+                      {portfolios.some((p) => p.is_featured_autoplay) && (
+                        <button
+                          type="button"
+                          onClick={handleResetAutoPlay}
+                          className="cursor-pointer rounded-full border border-black/10 px-2.5 py-1 text-[11px] font-semibold text-[#6E6E73] transition-colors hover:bg-black/5 hover:text-[#1D1D1F] dark:border-white/15 dark:text-zinc-300 dark:hover:bg-white/10"
+                        >
+                          Otomatis
+                        </button>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="grid max-h-[340px] grid-cols-1 gap-2 overflow-y-auto pr-1 sm:grid-cols-2">
+                    {portfolios
+                      .filter((p) => p.status === "published")
+                      .map((item) => {
+                        const active = Boolean(item.is_featured_autoplay);
+                        const atLimit =
+                          portfolios.filter((p) => p.is_featured_autoplay)
+                            .length >= 3;
+                        return (
+                          <button
+                            key={`autoplay-pick-${item.id}`}
+                            type="button"
+                            onClick={() => handleToggleAutoPlay(item)}
+                            className={cn(
+                              "flex cursor-pointer items-center gap-3 rounded-xl border p-2 text-left transition-all",
+                              active
+                                ? "border-emerald-500/60 bg-emerald-50/70 dark:border-emerald-400/40 dark:bg-emerald-500/15"
+                                : atLimit
+                                ? "border-black/[0.05] bg-white/60 opacity-60 hover:opacity-85 dark:border-white/[0.06] dark:bg-[#242426]/60"
+                                : "border-black/[0.06] bg-white hover:border-black/15 dark:border-white/[0.08] dark:bg-[#242426] dark:hover:border-white/20"
+                            )}
+                          >
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img
+                              src={item.cover_image || item.slides[0]}
+                              alt={item.title}
+                              className="h-11 w-11 shrink-0 rounded-lg object-cover"
+                            />
+                            <div className="min-w-0 flex-1">
+                              <p className="truncate text-xs font-bold text-[#1D1D1F] dark:text-white">
+                                {item.title}
+                              </p>
+                              <p className="truncate text-[10.5px] text-[#6E6E73] dark:text-zinc-400">
+                                {item.category} · {item.slide_count} slide
+                              </p>
+                            </div>
+                            <span
+                              className={cn(
+                                "flex h-6 w-6 shrink-0 items-center justify-center rounded-full border text-[10px]",
+                                active
+                                  ? "border-emerald-500 bg-emerald-500 text-white"
+                                  : "border-black/15 text-transparent dark:border-white/20"
+                              )}
+                            >
+                              <Check className="h-3.5 w-3.5" />
+                            </span>
+                          </button>
+                        );
+                      })}
+                  </div>
+                  {!portfolios.some((p) => p.is_featured_autoplay) && (
+                    <p className="mt-2.5 text-[11px] text-[#86868B] dark:text-zinc-400">
+                      Saat belum ada yang dipilih manual, sistem otomatis menampilkan 3 karya multi-slide terbaik.
+                    </p>
+                  )}
+                </div>
+              </div>
             </div>
           </form>
         )}

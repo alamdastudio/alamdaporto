@@ -124,10 +124,12 @@ export function AboutTestimonialsSection({
   return (
     <MotionSection
       id="tentang-kami"
-      className="scroll-mt-20 border-t border-black/[0.06] bg-[#FBFBFD] py-14 transition-colors duration-300 dark:border-white/[0.07] dark:bg-[#1C1C1C] sm:py-20 lg:py-28"
+      className="scroll-mt-16 bg-[#FBFBFD] pb-14 pt-6 transition-colors duration-300 dark:bg-[#1C1C1C] sm:pb-16 sm:pt-8 lg:pb-20 lg:pt-8"
     >
-      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-        <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-14">
+      <div className="mx-auto max-w-6xl px-3 sm:px-6 lg:px-8">
+        {/* Sculptural Editorial Studio Container distinguishing Page 7 */}
+        <div className="rounded-[28px] border border-black/[0.06] bg-[#EFEFF3] px-5 py-10 shadow-[inset_0_1px_0_rgba(255,255,255,0.7)] dark:border-white/[0.07] dark:bg-[#141416] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] sm:rounded-[40px] sm:px-8 sm:py-14 lg:px-12 lg:py-16">
+          <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-14">
           {/* Studio Official Logo Visual (3D Interactive Plaque) */}
           <div className="lg:col-span-5">
             <SpatialCard3D
@@ -139,13 +141,13 @@ export function AboutTestimonialsSection({
                 <img
                   src="/images/logo/daofeed-wordmark-dark.png"
                   alt="Logo ALAMDA CREACTIVE STUDIO"
-                  className="h-auto w-[80%] max-w-[270px] object-contain dark:hidden"
+                  className="spatial-layer-2 relative h-auto w-[80%] max-w-[270px] object-contain dark:hidden"
                 />
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src="/images/logo/daofeed-wordmark-light.png"
                   alt="Logo ALAMDA CREACTIVE STUDIO"
-                  className="hidden h-auto w-[80%] max-w-[270px] object-contain dark:block"
+                  className="spatial-layer-2 relative hidden h-auto w-[80%] max-w-[270px] object-contain dark:block"
                 />
               </div>
               <div className="mt-3 flex items-center justify-between gap-2 px-2 pb-1">
@@ -167,8 +169,8 @@ export function AboutTestimonialsSection({
 
           {/* Ringkasan Bisnis + Tagline + Visi & Misi */}
           <div className="lg:col-span-7">
-            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#6E6E73] dark:text-zinc-400">
-              Profil Bisnis Resmi · Tentang Kami
+            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#6E6E73] dark:text-[#8E8E93]">
+              Tentang Kami
             </p>
 
             <h2 className="mt-2.5 text-3xl font-semibold tracking-[-0.03em] text-[#1D1D1F] dark:text-[#F5F5F7] sm:text-4xl lg:text-[42px] lg:leading-[1.1]">
@@ -282,7 +284,10 @@ export function AboutTestimonialsSection({
         </div>
 
         <div className="mt-14 grid gap-5 lg:grid-cols-12">
-          <div className="liquid-glass-highlight rounded-[24px] p-7 text-white sm:p-8 lg:col-span-6">
+          <SpatialCard3D
+            intensity="medium"
+            className="liquid-glass-highlight rounded-[24px] p-7 text-white sm:p-8 lg:col-span-6"
+          >
             <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-amber-300">
               Portofolio &amp; Rekam Jejak
             </p>
@@ -312,9 +317,12 @@ export function AboutTestimonialsSection({
                 </li>
               ))}
             </ul>
-          </div>
+          </SpatialCard3D>
 
-          <div className="liquid-glass-card flex flex-col justify-between rounded-[24px] p-7 sm:p-8 lg:col-span-6">
+          <SpatialCard3D
+            intensity="medium"
+            className="liquid-glass-card flex flex-col justify-between rounded-[24px] p-7 sm:p-8 lg:col-span-6"
+          >
             <div>
               <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#6E6E73] dark:text-zinc-400">
                 Kontak &amp; Identitas Usaha
@@ -406,7 +414,7 @@ export function AboutTestimonialsSection({
                 Kerjasama &amp; Order Kustom
               </a>
             </div>
-          </div>
+          </SpatialCard3D>
         </div>
 
         <div className="mt-20 border-t border-black/[0.06] pt-16 dark:border-white/[0.08]">
@@ -516,6 +524,7 @@ export function AboutTestimonialsSection({
               </article>
             ))}
           </div>
+        </div>
         </div>
       </div>
     </MotionSection>

@@ -140,28 +140,30 @@ export function PricingSection({
   return (
     <MotionSection
       id="harga"
-      className="scroll-mt-20 border-t border-black/[0.06] bg-[#F5F5F7] py-14 transition-colors duration-300 dark:border-white/[0.07] dark:bg-[#161617] sm:py-20 lg:py-28"
+      className="scroll-mt-16 bg-[#FBFBFD] pb-16 transition-colors duration-300 dark:bg-[#1C1C1C] sm:pb-20 lg:pb-28"
     >
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-        {/* Section Heading */}
-        <div className="mx-auto max-w-3xl text-center">
-          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#6E6E73] dark:text-zinc-400">
-            Pricelist Resmi ALAMDA CREACTIVE STUDIO
-          </p>
-          <h2 className="mt-2.5 text-3xl font-semibold tracking-[-0.03em] text-[#1D1D1F] dark:text-[#F5F5F7] sm:text-5xl sm:leading-[1.06]">
-            Harga Transparan per Slide.
-          </h2>
-          <p className="mt-4 text-base leading-relaxed text-[#6E6E73] dark:text-zinc-400 sm:text-lg">
-            Semakin banyak slide, semakin hemat. Tersedia paket rekomendasi 5 /
-            10 / 15 / 20 slide atau jumlah custom.{" "}
-            <strong className="font-semibold text-[#1D1D1F] dark:text-white">
-              Tanpa DP, bayar setelah desain disetujui.
-            </strong>
-          </p>
-        </div>
+        {/* Centered First-Fold Pricelist View (exact 100dvh - navbar height, zero top divider) */}
+        <div className="flex min-h-[calc(100dvh-4rem)] flex-col justify-center py-6 sm:py-8">
+          {/* Section Heading */}
+          <div className="mx-auto max-w-3xl text-center">
+            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#6E6E73] dark:text-zinc-400">
+              Pricelist Resmi ALAMDA CREACTIVE STUDIO
+            </p>
+            <h2 className="mt-2.5 text-3xl font-semibold tracking-[-0.03em] text-[#1D1D1F] dark:text-[#F5F5F7] sm:text-5xl sm:leading-[1.06]">
+              Harga Transparan per Slide.
+            </h2>
+            <p className="mt-4 text-base leading-relaxed text-[#6E6E73] [text-wrap:balance] dark:text-zinc-400 sm:text-lg">
+              Semakin banyak slide, semakin hemat. Tersedia paket rekomendasi 5 /
+              10 / 15 / 20 slide atau jumlah custom.{" "}
+              <strong className="font-semibold text-[#1D1D1F] dark:text-white">
+                Tanpa DP, bayar setelah desain disetujui.
+              </strong>
+            </p>
+          </div>
 
-        {/* 4 Tiered Feed Carousel Cards */}
-        <div className="mt-12 grid items-stretch gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          {/* 4 Tiered Feed Carousel Cards */}
+          <div className="mt-9 grid items-stretch gap-5 sm:mt-10 sm:grid-cols-2 lg:grid-cols-4">
           {feedTiers.map((tier) => {
             const isSelected = selectedPlanId === tier.id;
             const badgeText = tier.badge || (isSelected ? "Dipilih" : null);
@@ -311,10 +313,11 @@ export function PricingSection({
               </SpatialCard3D>
             );
           })}
+          </div>
         </div>
 
         {/* Special Row: Instastory + Add-On Footage */}
-        <div className="mt-5 grid gap-5 lg:grid-cols-2">
+        <div className="mt-2 grid gap-5 lg:grid-cols-2">
           {/* Instastory Card */}
           <div
             onClick={() =>

@@ -729,7 +729,7 @@ export function AdminOrdersClient({
 
             <div className="mt-5 flex items-center justify-between rounded-2xl bg-black/[0.04] px-4 py-3 text-xs dark:bg-white/[0.05]">
               <span className="text-[#6E6E73] dark:text-slate-300">
-                Kelola Portfolio, Harga &amp; Testimoni?
+                Kelola Portofolio, Harga &amp; Testimoni?
               </span>
               <Link
                 href="/admin"

@@ -22,6 +22,7 @@ export type PortfolioCategory =
   | "City Trip"
   | "Ngopi & Kafe"
   | "Konser & Event"
+  | "Art Exhibition"
   // Aktivitas & Lainnya
   | "Pasangan"
   | "Maternity"
@@ -514,6 +515,19 @@ export const CATEGORY_FOLLOWUP_FIELDS: Record<
       required: true,
     },
   ],
+  "Art Exhibition": [
+    {
+      key: "Nama Pameran",
+      label: "Nama Pameran atau Galeri Seni",
+      placeholder: "Contoh: ARTJOG, Museum MACAN, atau Galeri Nasional",
+      required: true,
+    },
+    {
+      key: "Nuansa Visual",
+      label: "Gaya Visual atau Catatan (Opsional)",
+      placeholder: "Contoh: Minimalis editorial, tipografi galeri, atau monokrom",
+    },
+  ],
   Pasangan: [
     {
       key: "Nama Pasangan",
@@ -648,6 +662,7 @@ export interface Portfolio {
   instagram_url?: string | null;
   status: PortfolioStatus;
   is_featured_hero?: boolean;
+  is_featured_autoplay?: boolean;
   likes_count?: number;
   comments_count?: number;
   posted_at: string;
@@ -811,6 +826,13 @@ export const PORTFOLIO_CATEGORY_OPTIONS: CategoryMeta[] = [
     label: "Konser & Event",
     hint: "Konser, festival, acara",
   },
+  {
+    value: "Art Exhibition",
+    group: "Travel & Gaya Hidup",
+    emoji: "🖼️",
+    label: "Art Exhibition",
+    hint: "Pameran seni, galeri, museum",
+  },
 
   // Aktivitas & Lainnya
   {
@@ -891,6 +913,9 @@ export function normalizePortfolioCategory(raw?: string): PortfolioCategory {
     Travel: "City Trip",
     Cafe: "Ngopi & Kafe",
     Produk: "Lainnya",
+    "Pameran Seni": "Art Exhibition",
+    "Art Gallery": "Art Exhibition",
+    Exhibition: "Art Exhibition",
     Other: "Lainnya",
     Others: "Lainnya",
   };

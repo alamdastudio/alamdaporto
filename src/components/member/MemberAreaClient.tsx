@@ -323,25 +323,16 @@ function ShowcaseCard({
         onDoubleClick={() => {
           if (!liked) handleToggleLike();
         }}
-        className="relative aspect-[4/5] w-full overflow-hidden bg-[#141414]"
-      >
-        {isStory && (
-          /* eslint-disable-next-line @next/next/no-img-element */
-          <img
-            src={slides[idx]}
-            alt=""
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 h-full w-full scale-110 object-cover opacity-45 blur-2xl"
-          />
+        className={cn(
+          "relative w-full overflow-hidden bg-[#141414]",
+          isStory ? "aspect-[9/16]" : "aspect-[3/4]"
         )}
+      >
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={slides[idx]}
           alt={`${post.title} Slide ${idx + 1}`}
-          className={cn(
-            "relative z-10 h-full w-full select-none",
-            isStory ? "object-contain p-2" : "object-cover"
-          )}
+          className="relative z-10 h-full w-full select-none object-cover"
         />
 
         {/* Slide count pill */}
@@ -1006,7 +997,9 @@ export function MemberAreaClient({
                       : "text-[#6E6E73] hover:bg-black/[0.04] hover:text-[#1D1D1F] dark:text-[#8E8E93] dark:hover:bg-white/[0.06] dark:hover:text-white"
                   )}
                 >
-                  <span className="hidden sm:inline">Semua 19 Tema</span>
+                  <span className="hidden sm:inline">
+                    Semua {PORTFOLIO_CATEGORY_OPTIONS.length} Tema
+                  </span>
                   <span className="sm:hidden">Tema</span>
                   <ChevronDown
                     className={cn(
@@ -1055,7 +1048,8 @@ export function MemberAreaClient({
               <div className="mt-4 rounded-2xl border border-black/[0.06] bg-white/90 p-5 shadow-apple-card backdrop-blur-xl dark:border-white/[0.08] dark:bg-[#1E1E20]/95 sm:p-6">
                 <div className="mb-4 flex items-center justify-between gap-2">
                   <p className="text-xs font-medium text-[#6E6E73] dark:text-[#98989D]">
-                    Pilih dari 19 tema desain studio
+                    Pilih dari {PORTFOLIO_CATEGORY_OPTIONS.length} tema desain
+                    studio
                   </p>
                   <button
                     type="button"

@@ -6,6 +6,7 @@ import { Check } from "lucide-react";
 import { MemberPublic, Portfolio, PortfolioCategory, Testimonial } from "@/types/database";
 import { Navbar } from "@/components/ui/Navbar";
 import { Footer } from "@/components/ui/Footer";
+import { SpatialChapterRail } from "@/components/ui/SpatialChapterRail";
 import { HeroSection } from "@/components/sections/HeroSection";
 import { AutoPlayShowcaseIntro } from "@/components/sections/AutoPlayShowcaseIntro";
 import { PortfolioGridSection } from "@/components/sections/PortfolioGridSection";
@@ -102,7 +103,11 @@ export function HomeClientShell({
           ? prev.map((p) => (p.id === saved.id ? saved : p))
           : [saved, ...prev]
       );
-      showToast("Portfolio baru langsung tayang di Feed.");
+      showToast(
+        isEdit
+          ? "Perubahan portofolio berhasil disimpan."
+          : "Portofolio baru langsung tayang."
+      );
     } else {
       if (isEdit) {
         setPortfolios((prev) => prev.filter((p) => p.id !== saved.id));
@@ -116,7 +121,7 @@ export function HomeClientShell({
 
   const handleDeletePortfolio = async (item: Portfolio) => {
     const confirmed = window.confirm(
-      `Hapus portfolio "${item.title}" dari Feed?`
+      `Hapus portofolio "${item.title}"?`
     );
     if (!confirmed) return;
 
@@ -124,12 +129,12 @@ export function HomeClientShell({
       method: "DELETE",
     });
     if (!res.ok) {
-      showToast("Gagal menghapus portfolio.");
+      showToast("Gagal menghapus portofolio.");
       return;
     }
 
     setPortfolios((prev) => prev.filter((p) => p.id !== item.id));
-    showToast(`"${item.title}" dihapus dari Feed.`);
+    showToast(`"${item.title}" dihapus.`);
     router.refresh();
   };
 
@@ -145,6 +150,7 @@ export function HomeClientShell({
         member={initialMember}
         onOpenOrder={() => handleOpenOrderModal()}
       />
+      <SpatialChapterRail />
       <main>
         <HeroSection featuredPortfolios={featuredPortfolios} />
         <AutoPlayShowcaseIntro
@@ -188,7 +194,7 @@ export function HomeClientShell({
         onClose={() => setOrderModalOpen(false)}
       />
 
-      {/* Direct Admin Portfolio Uploader Modal right on Home Feed */}
+      {/* Admin Edit Portofolio Modal */}
       {isAdmin && modalOpen && (
         <PortfolioFormModal
           existingPortfolio={editingPortfolio}

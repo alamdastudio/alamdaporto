@@ -1,7 +1,8 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import { motion } from "framer-motion";
 import {
   Bookmark,
   Check,
@@ -33,6 +34,17 @@ export function TiltPortfolioCard({
   storyAspect = false,
 }: TiltPortfolioCardProps) {
   const isStory = portfolio.media_type === "instastory";
+  const slides = useMemo(() => {
+    if (Array.isArray(portfolio.slides) && portfolio.slides.length > 0) {
+      return portfolio.slides;
+    }
+    return portfolio.cover_image ? [portfolio.cover_image] : [];
+  }, [portfolio.slides, portfolio.cover_image]);
+
+  const totalSlides = slides.length;
+  const [activeSlide, setActiveSlide] = useState(0);
+  const [isHovering, setIsHovering] = useState(false);
+
   const [liked, setLiked] = useState(false);
   const [likesCount, setLikesCount] = useState(portfolio.likes_count || 0);
   const [likePending, setLikePending] = useState(false);
@@ -48,6 +60,33 @@ export function TiltPortfolioCard({
     glareY: 50,
     hovered: false,
   });
+
+  // Auto-animate sliding through carousel frames when cursor hovers over the card
+  useEffect(() => {
+    if (!isHovering || totalSlides <= 1) {
+      setActiveSlide(0);
+      return;
+    }
+    if (
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      return;
+    }
+
+    let intervalId: number | null = null;
+    const firstStepTimer = window.setTimeout(() => {
+      setActiveSlide((prev) => (prev + 1) % totalSlides);
+      intervalId = window.setInterval(() => {
+        setActiveSlide((prev) => (prev + 1) % totalSlides);
+      }, 1650);
+    }, 450);
+
+    return () => {
+      window.clearTimeout(firstStepTimer);
+      if (intervalId !== null) window.clearInterval(intervalId);
+    };
+  }, [isHovering, totalSlides]);
 
   useEffect(() => {
     setLiked(isPortfolioLiked(portfolio.id));
@@ -121,6 +160,10 @@ export function TiltPortfolioCard({
     setSaved(togglePortfolioSavedLocal(portfolio.id));
   };
 
+  const handleMouseEnter = () => {
+    setIsHovering(true);
+  };
+
   const handleMouseMove = (e: React.MouseEvent<HTMLAnchorElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
     const px = (e.clientX - rect.left) / rect.width;
@@ -129,8 +172,8 @@ export function TiltPortfolioCard({
     setTransform({
       rotateX: (0.5 - py) * 12,
       rotateY: (px - 0.5) * 12,
-      imgX: (0.5 - px) * 12,
-      imgY: (0.5 - py) * 12,
+      imgX: (0.5 - px) * 10,
+      imgY: (0.5 - py) * 10,
       glareX: px * 100,
       glareY: py * 100,
       hovered: true,
@@ -138,6 +181,7 @@ export function TiltPortfolioCard({
   };
 
   const handleMouseLeave = () => {
+    setIsHovering(false);
     setTransform({
       rotateX: 0,
       rotateY: 0,
@@ -150,10 +194,12 @@ export function TiltPortfolioCard({
   };
 
   return (
-    <div className="liquid-glass-card overflow-hidden rounded-2xl transition-all duration-300 hover:-translate-y-0.5 sm:rounded-3xl">
+    <article className="group flex flex-col">
+      {/* Unobstructed Minimalist Artwork Frame (3:4 = 1080x1440 Feed, 9:16 = 1080x1920 Story) */}
       <div className="perspective-1200">
         <Link
           href={`/portfolio/${portfolio.slug}`}
+          onMouseEnter={handleMouseEnter}
           onMouseMove={handleMouseMove}
           onMouseLeave={handleMouseLeave}
           style={{
@@ -161,10 +207,10 @@ export function TiltPortfolioCard({
               2
             )}deg)`,
             transition: transform.hovered
-              ? "transform 120ms ease-out"
+              ? "transform 140ms ease-out"
               : "transform 420ms cubic-bezier(0.22, 1, 0.36, 1)",
           }}
-          className="preserve-3d group relative block overflow-hidden bg-[#141414]"
+          className="preserve-3d relative block overflow-hidden rounded-[20px] bg-[#141414] ring-1 ring-black/[0.06] transition-shadow duration-300 group-hover:shadow-[0_20px_48px_-20px_rgba(0,0,0,0.28)] dark:ring-white/[0.08] dark:group-hover:shadow-[0_24px_56px_-18px_rgba(0,0,0,0.75)] sm:rounded-[24px]"
         >
           <div
             className={cn(
@@ -172,176 +218,178 @@ export function TiltPortfolioCard({
               isStory || storyAspect ? "aspect-[9/16]" : "aspect-[3/4]"
             )}
           >
-            {isStory && (
-              /* Ambient soft backdrop behind full 9:16 Instastory so no edge is ever cropped */
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={portfolio.cover_image || portfolio.slides[0]}
-                alt=""
-                aria-hidden="true"
-                loading="lazy"
-                className="pointer-events-none absolute inset-0 h-full w-full scale-110 object-cover opacity-45 blur-xl"
-              />
-            )}
-
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={portfolio.cover_image || portfolio.slides[0]}
-              alt={portfolio.title}
-              loading="lazy"
-              decoding="async"
+            {/* Smooth Auto-Sliding Horizontal Track on Hover */}
+            <div
+              className="relative h-full w-full will-change-transform"
               style={{
                 transform: `translate3d(${transform.imgX.toFixed(1)}px, ${transform.imgY.toFixed(
                   1
-                )}px, 0) scale(${
-                  transform.hovered ? (isStory ? 1.03 : 1.07) : 1.01
-                })`,
+                )}px, 0) scale(${transform.hovered ? 1.03 : 1})`,
                 transition: transform.hovered
-                  ? "transform 160ms ease-out"
+                  ? "transform 180ms ease-out"
                   : "transform 500ms cubic-bezier(0.22, 1, 0.36, 1)",
               }}
-              className={cn(
-                "relative h-full w-full will-change-transform",
-                isStory ? "object-contain" : "object-cover"
-              )}
-            />
+            >
+              <motion.div
+                className="flex h-full w-full"
+                animate={{ x: `-${activeSlide * 100}%` }}
+                transition={{ duration: 0.68, ease: [0.22, 1, 0.36, 1] }}
+              >
+                {slides.map((src, idx) => (
+                  <div
+                    key={`${portfolio.id}-card-slide-${idx}`}
+                    className="relative h-full w-full shrink-0"
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={src}
+                      alt={
+                        idx === 0
+                          ? portfolio.title
+                          : `${portfolio.title} slide ${idx + 1}`
+                      }
+                      loading={idx === 0 ? "lazy" : "eager"}
+                      decoding="async"
+                      draggable={false}
+                      className="h-full w-full object-cover"
+                    />
+                  </div>
+                ))}
+              </motion.div>
+            </div>
 
-            {/* Dynamic 3D Light Glare */}
+            {/* Subtle 3D Specular Sheen */}
             <div
               className="pointer-events-none absolute inset-0 transition-opacity duration-300"
               style={{
-                opacity: transform.hovered ? 1 : 0,
-                background: `radial-gradient(circle at ${transform.glareX}% ${transform.glareY}%, rgba(255,255,255,0.22), transparent 55%)`,
+                opacity: transform.hovered ? 0.85 : 0,
+                background: `radial-gradient(circle at ${transform.glareX}% ${transform.glareY}%, rgba(255,255,255,0.16), transparent 55%)`,
               }}
             />
 
-            {/* Authentic Mini Story Progress Bars on Instastory Cards */}
-            {isStory && (
-              <div className="pointer-events-none absolute inset-x-2.5 top-2 z-10 flex gap-1">
-                {Array.from({
-                  length: Math.min(6, Math.max(1, portfolio.slide_count)),
-                }).map((_, i) => (
-                  <span
-                    key={i}
-                    className={cn(
-                      "h-[2.5px] flex-1 rounded-full",
-                      i === 0 ? "bg-white" : "bg-white/40"
-                    )}
-                  />
-                ))}
+            {/* Hairline Progress Bars (revealed live on hover for multi-slide works & subtle on Story) */}
+            {totalSlides > 1 && (isStory || isHovering) && (
+              <div className="pointer-events-none absolute inset-x-3 top-2.5 z-20 flex gap-1">
+                {slides.slice(0, 10).map((_, i) => {
+                  const isActive = i === activeSlide % Math.min(10, totalSlides);
+                  const isPast = i < activeSlide % Math.min(10, totalSlides);
+                  return (
+                    <span
+                      key={i}
+                      className="h-[2px] flex-1 overflow-hidden rounded-full bg-white/35 backdrop-blur-sm"
+                    >
+                      <span
+                        className={cn(
+                          "block h-full rounded-full bg-white transition-all duration-300",
+                          isActive || isPast ? "w-full" : "w-0"
+                        )}
+                      />
+                    </span>
+                  );
+                })}
               </div>
             )}
 
-            {/* Top Badges */}
+            {/* Single Quiet Top-Right Counter Pill (never obscures the artwork) */}
             <div
               className={cn(
-                "absolute inset-x-0 flex items-center justify-between gap-1.5 p-2.5 sm:p-3.5",
-                isStory ? "top-2.5" : "top-0"
+                "pointer-events-none absolute right-2.5 z-10 sm:right-3",
+                isStory || isHovering ? "top-4" : "top-2.5 sm:top-3"
               )}
             >
-              <span className="max-w-[66%] truncate rounded-full bg-white/92 px-2.5 py-1 text-[10px] font-semibold text-[#1D1D1F] shadow-sm sm:px-3 sm:text-xs">
-                {portfolio.category}
+              <span className="inline-flex items-center gap-1 rounded-full bg-black/55 px-2.5 py-1 text-[10.5px] font-medium tabular-nums text-white backdrop-blur-md">
+                {isStory ? (
+                  <Smartphone className="h-3 w-3 opacity-85" />
+                ) : (
+                  <Layers className="h-3 w-3 opacity-85" />
+                )}
+                {isHovering && totalSlides > 1
+                  ? `${activeSlide + 1}/${totalSlides}`
+                  : portfolio.slide_count}
               </span>
-
-              {isStory ? (
-                <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#1D1D1F]/80 px-2.5 py-1 text-[10px] font-semibold text-white backdrop-blur-md sm:text-xs">
-                  <Smartphone className="h-3 w-3" />
-                  Story · {portfolio.slide_count}
-                </span>
-              ) : (
-                <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#1D1D1F]/70 px-2.5 py-1 text-[10px] font-semibold text-white backdrop-blur-md sm:text-xs">
-                  <Layers className="h-3 w-3" />
-                  {portfolio.slide_count}
-                </span>
-              )}
-            </div>
-
-            {/* Bottom Gradient + Title */}
-            <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/40 to-transparent p-3 pt-12 sm:p-4 sm:pt-16">
-              <h3 className="line-clamp-2 text-xs font-semibold leading-snug text-white sm:text-base">
-                {portfolio.title}
-              </h3>
-              <p className="mt-1 hidden text-xs text-white/75 sm:block">
-                {isStory
-                  ? `Lihat ${portfolio.slide_count} frame Instastory`
-                  : `Geser ${portfolio.slide_count} slide`}
-              </p>
             </div>
           </div>
         </Link>
       </div>
 
-      {/* Compact Matte Instagram-Style Like, Comment, Share & Bookmark Bar */}
-      <div className="flex items-center justify-between border-t border-black/[0.06] bg-white px-2.5 py-2 dark:border-white/[0.08] dark:bg-[#242426] sm:px-3.5 sm:py-2.5">
-        <div className="flex items-center gap-2.5 sm:gap-3.5">
-          <button
-            type="button"
-            onClick={handleToggleLike}
-            aria-label={liked ? "Batal suka" : "Suka"}
-            className={cn(
-              "inline-flex items-center gap-1 text-[11px] font-semibold transition-transform active:scale-90 sm:text-xs",
-              liked
-                ? "text-rose-500"
-                : "text-[#424245] hover:text-rose-500 dark:text-zinc-300 dark:hover:text-rose-400"
-            )}
-          >
-            <Heart
+      {/* Minimalist Editorial Metadata & Quiet Inline Actions Below Artwork */}
+      <div className="mt-3 px-0.5">
+        <Link href={`/portfolio/${portfolio.slug}`} className="block min-w-0">
+          <h3 className="truncate text-[13.5px] font-semibold tracking-[-0.015em] text-[#1D1D1F] transition-opacity group-hover:opacity-75 dark:text-[#F5F5F7] sm:text-[15px]">
+            {portfolio.title}
+          </h3>
+        </Link>
+
+        <div className="mt-1 flex items-center justify-between gap-2">
+          <p className="truncate text-[11.5px] text-[#6E6E73] dark:text-[#8E8E93] sm:text-xs">
+            {portfolio.category}
+          </p>
+
+          <div className="flex shrink-0 items-center gap-2.5 sm:gap-3">
+            <button
+              type="button"
+              onClick={handleToggleLike}
+              aria-label={liked ? "Batal suka" : "Suka"}
               className={cn(
-                "h-4 w-4 sm:h-[18px] sm:w-[18px]",
-                liked && "fill-rose-500 text-rose-500"
+                "inline-flex cursor-pointer items-center gap-1 text-[11px] font-medium transition-colors active:scale-90 sm:text-xs",
+                liked
+                  ? "text-rose-500"
+                  : "text-[#86868B] hover:text-rose-500 dark:text-[#8E8E93] dark:hover:text-rose-400"
               )}
-            />
-            <span className="tabular-nums">{likesCount}</span>
-          </button>
+            >
+              <Heart
+                className={cn(
+                  "h-3.5 w-3.5 sm:h-4 sm:w-4",
+                  liked && "fill-rose-500 text-rose-500"
+                )}
+              />
+              <span className="tabular-nums">{likesCount}</span>
+            </button>
 
-          <Link
-            href={`/portfolio/${portfolio.slug}#komentar`}
-            aria-label={`Komentar pada ${portfolio.title}`}
-            className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#424245] transition-colors hover:text-[#0071E3] dark:text-zinc-300 dark:hover:text-sky-400 sm:text-xs"
-          >
-            <MessageCircle className="h-4 w-4 sm:h-[18px] sm:w-[18px]" />
-            <span className="tabular-nums">{portfolio.comments_count || 0}</span>
-          </Link>
+            <Link
+              href={`/portfolio/${portfolio.slug}#komentar`}
+              aria-label={`Komentar pada ${portfolio.title}`}
+              className="inline-flex items-center gap-1 text-[11px] font-medium text-[#86868B] transition-colors hover:text-[#1D1D1F] dark:text-[#8E8E93] dark:hover:text-white sm:text-xs"
+            >
+              <MessageCircle className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+              <span className="tabular-nums">{portfolio.comments_count || 0}</span>
+            </Link>
 
-          <button
-            type="button"
-            onClick={handleShare}
-            aria-label={`Bagikan ${portfolio.title}`}
-            title="Bagikan link portfolio"
-            className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#424245] transition-colors hover:text-emerald-600 dark:text-zinc-300 dark:hover:text-emerald-400 sm:text-xs"
-          >
-            {copied ? (
-              <>
-                <Check className="h-4 w-4 text-emerald-500 sm:h-[18px] sm:w-[18px]" />
-                <span className="hidden text-[10px] text-emerald-600 dark:text-emerald-400 sm:inline">
-                  Disalin
-                </span>
-              </>
-            ) : (
-              <Send className="h-4 w-4 sm:h-[17px] sm:w-[17px]" />
-            )}
-          </button>
+            <button
+              type="button"
+              onClick={handleShare}
+              aria-label={`Bagikan ${portfolio.title}`}
+              title="Bagikan"
+              className="inline-flex cursor-pointer items-center text-[#86868B] transition-colors hover:text-[#1D1D1F] dark:text-[#8E8E93] dark:hover:text-white"
+            >
+              {copied ? (
+                <Check className="h-3.5 w-3.5 text-emerald-500 sm:h-4 sm:w-4" />
+              ) : (
+                <Send className="h-3.5 w-3.5 sm:h-3.5 sm:w-3.5" />
+              )}
+            </button>
+
+            <button
+              type="button"
+              onClick={handleToggleSave}
+              aria-label={saved ? "Hapus simpanan" : "Simpan"}
+              className={cn(
+                "cursor-pointer transition-colors active:scale-90",
+                saved
+                  ? "text-[#1D1D1F] dark:text-white"
+                  : "text-[#86868B] hover:text-[#1D1D1F] dark:text-[#8E8E93] dark:hover:text-white"
+              )}
+            >
+              <Bookmark
+                className={cn(
+                  "h-3.5 w-3.5 sm:h-4 sm:w-4",
+                  saved && "fill-current"
+                )}
+              />
+            </button>
+          </div>
         </div>
-
-        <button
-          type="button"
-          onClick={handleToggleSave}
-          aria-label={saved ? "Hapus simpanan" : "Simpan"}
-          className={cn(
-            "transition-transform active:scale-90",
-            saved
-              ? "text-[#1D1D1F] dark:text-white"
-              : "text-[#86868B] hover:text-[#1D1D1F] dark:text-zinc-400 dark:hover:text-white"
-          )}
-        >
-          <Bookmark
-            className={cn(
-              "h-4 w-4 sm:h-[18px] sm:w-[18px]",
-              saved && "fill-current"
-            )}
-          />
-        </button>
       </div>
-    </div>
+    </article>
   );
 }

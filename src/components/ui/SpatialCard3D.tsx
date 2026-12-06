@@ -11,15 +11,15 @@ interface SpatialCard3DProps extends React.HTMLAttributes<HTMLDivElement> {
 }
 
 const MAX_TILT: Record<NonNullable<SpatialCard3DProps["intensity"]>, number> = {
-  subtle: 4.5,
-  medium: 7.5,
-  card: 11,
+  subtle: 4,
+  medium: 7,
+  card: 10,
 };
 
 /**
- * Apple Spatial 3D Interactive Surface
- * - Hardware-accelerated perspective tilt + dynamic specular edge reflection
- * - Automatically stays flat on touch devices & prefers-reduced-motion
+ * Restrained Apple Spatial 3D Interactive Surface
+ * - Subtle perspective tilt + soft neutral specular glint on pointer hover
+ * - Stays flat on touch devices & prefers-reduced-motion
  */
 export function SpatialCard3D({
   children,
@@ -98,13 +98,14 @@ export function SpatialCard3D({
       {...rest}
     >
       {children}
+
       {glare && (
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 rounded-[inherit] transition-opacity duration-300"
           style={{
             opacity: tilt.active ? 1 : 0,
-            background: `radial-gradient(circle 340px at ${tilt.gx}% ${tilt.gy}%, rgba(255,255,255,0.16), transparent 65%)`,
+            background: `radial-gradient(circle 320px at ${tilt.gx}% ${tilt.gy}%, rgba(255,255,255,0.13), transparent 62%)`,
           }}
         />
       )}

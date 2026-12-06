@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
 import { getAdminSession } from "@/lib/admin-auth";
-import { readLocalStore, writeLocalStore } from "@/lib/local-store";
+import { readStoreAsync, writeStoreAsync } from "@/lib/local-store";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { SiteSettings } from "@/types/database";
@@ -17,9 +17,10 @@ export async function GET() {
       .select("*")
       .eq("id", 1)
       .maybeSingle()) || { data: null };
-    payload = (data as SiteSettings | null) || readLocalStore().settings;
+    payload =
+      (data as SiteSettings | null) || (await readStoreAsync()).settings;
   } else {
-    payload = readLocalStore().settings;
+    payload = (await readStoreAsync()).settings;
   }
   return NextResponse.json(payload, {
     headers: {
@@ -66,14 +67,14 @@ export async function PUT(req: Request) {
       return NextResponse.json(data);
     }
 
-    const store = readLocalStore();
+    const store = await readStoreAsync();
     const nextSettings: SiteSettings = {
       ...store.settings,
       ...body,
       id: 1,
       updated_at: new Date().toISOString(),
     };
-    writeLocalStore({ ...store, settings: nextSettings });
+    await writeStoreAsync({ ...store, settings: nextSettings });
     revalidatePath("/", "layout");
     revalidatePath("/");
     revalidatePath("/member-area");

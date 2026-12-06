@@ -1,6 +1,7 @@
 import fs from "fs";
 import os from "os";
 import path from "path";
+import { isSupabaseConfigured } from "@/lib/supabase/config";
 import {
   DEFAULT_SETTINGS,
   DUMMY_PORTFOLIOS,
@@ -205,6 +206,96 @@ export function writeLocalStore(next: LocalStoreData): void {
     } catch {
       // Keep in-memory state active even if disk write is unavailable
     }
+  }
+}
+
+export type StorageBackendMode =
+  | "supabase"
+  | "redis"
+  | "local"
+  | "vercel_ephemeral";
+
+const REDIS_STORE_KEY = "alamda:store:v1";
+
+function getRedisRestConfig(): { url: string; token: string } | null {
+  const url = (
+    process.env.UPSTASH_REDIS_REST_URL ||
+    process.env.KV_REST_API_URL ||
+    ""
+  )
+    .trim()
+    .replace(/\/+$/, "");
+  const token = (
+    process.env.UPSTASH_REDIS_REST_TOKEN ||
+    process.env.KV_REST_API_TOKEN ||
+    ""
+  ).trim();
+  if (!url || !token) return null;
+  return { url, token };
+}
+
+export function isRedisStoreConfigured(): boolean {
+  return Boolean(getRedisRestConfig());
+}
+
+export function getStorageBackendMode(): StorageBackendMode {
+  if (isSupabaseConfigured()) return "supabase";
+  if (isRedisStoreConfigured()) return "redis";
+  if (process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME) {
+    return "vercel_ephemeral";
+  }
+  return "local";
+}
+
+export async function readStoreAsync(): Promise<LocalStoreData> {
+  const redis = getRedisRestConfig();
+  if (redis) {
+    try {
+      const res = await fetch(
+        `${redis.url}/get/${encodeURIComponent(REDIS_STORE_KEY)}`,
+        {
+          headers: { Authorization: `Bearer ${redis.token}` },
+          cache: "no-store",
+        }
+      );
+      if (res.ok) {
+        const json = (await res.json()) as { result?: string | null };
+        if (typeof json.result === "string" && json.result.length > 0) {
+          const parsed = parseStoreJson(json.result);
+          globalStore.__alamdaLocalStore = parsed;
+          return parsed;
+        }
+      }
+    } catch {
+      // Fall back to local/bundled seed below
+    }
+
+    // First run on Redis: seed from bundled data/store.json so all real studio portfolios persist immediately
+    const seeded = readLocalStore();
+    await writeStoreAsync(seeded);
+    return seeded;
+  }
+
+  return readLocalStore();
+}
+
+export async function writeStoreAsync(next: LocalStoreData): Promise<void> {
+  writeLocalStore(next);
+  const redis = getRedisRestConfig();
+  if (!redis) return;
+
+  try {
+    await fetch(`${redis.url}/set/${encodeURIComponent(REDIS_STORE_KEY)}`, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${redis.token}`,
+        "Content-Type": "text/plain; charset=utf-8",
+      },
+      body: JSON.stringify(next),
+      cache: "no-store",
+    });
+  } catch {
+    // Keep local/memory copy active if transient network error occurs
   }
 }
 

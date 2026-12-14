@@ -111,24 +111,30 @@ export async function getAdminSession(): Promise<AdminSessionInfo> {
     const { data } = (await supabase?.auth.getUser()) || {
       data: { user: null },
     };
-    return {
-      isAdmin: Boolean(data?.user),
-      email: data?.user?.email || null,
-      mode: "supabase",
-    };
+    if (data?.user) {
+      return {
+        isAdmin: true,
+        email: data.user.email || null,
+        mode: "supabase",
+      };
+    }
   }
 
   const cookieStore = await cookies();
   const token = cookieStore.get(LOCAL_COOKIE_NAME)?.value;
   if (!token) {
-    return { isAdmin: false, email: null, mode: "local" };
+    return {
+      isAdmin: false,
+      email: null,
+      mode: isSupabaseConfigured() ? "supabase" : "local",
+    };
   }
 
   const verifiedEmail = verifySignedToken(token);
   return {
     isAdmin: Boolean(verifiedEmail),
     email: verifiedEmail,
-    mode: "local",
+    mode: isSupabaseConfigured() ? "supabase" : "local",
   };
 }
 

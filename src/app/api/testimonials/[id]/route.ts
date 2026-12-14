@@ -1,9 +1,9 @@
 import { NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
 import { getAdminSession } from "@/lib/admin-auth";
-import { readLocalStore, writeLocalStore } from "@/lib/local-store";
+import { readStoreAsync, writeStoreAsync } from "@/lib/local-store";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
-import { createServerSupabaseClient } from "@/lib/supabase/server";
+import { createAdminSupabaseClient } from "@/lib/supabase/server";
 
 export async function DELETE(
   _req: Request,
@@ -17,7 +17,7 @@ export async function DELETE(
   const { id } = await context.params;
 
   if (isSupabaseConfigured()) {
-    const supabase = await createServerSupabaseClient();
+    const supabase = await createAdminSupabaseClient();
     const { error } = await supabase!
       .from("testimonials")
       .delete()
@@ -30,8 +30,8 @@ export async function DELETE(
     return NextResponse.json({ ok: true });
   }
 
-  const store = readLocalStore();
-  writeLocalStore({
+  const store = await readStoreAsync();
+  await writeStoreAsync({
     ...store,
     testimonials: store.testimonials.filter((t) => t.id !== id),
   });

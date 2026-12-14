@@ -30,6 +30,11 @@ import {
   Smartphone,
   Tablet,
   Play,
+  FolderKanban,
+  FileText,
+  LayoutDashboard,
+  Wallet,
+  Home,
 } from "lucide-react";
 import {
   ACCENT_PRESETS,
@@ -49,6 +54,12 @@ import { AdminClientDashboardModal } from "@/components/admin/AdminClientDashboa
 import { AdminProductionTimeline } from "@/components/admin/AdminProductionTimeline";
 import { AdminInvoiceModal } from "@/components/admin/AdminInvoiceModal";
 import { AdminManualOrderModal } from "@/components/admin/AdminManualOrderModal";
+import { AdminFinancialAnalytics } from "@/components/admin/AdminFinancialAnalytics";
+import { AdminClientDatabase } from "@/components/admin/AdminClientDatabase";
+import { AdminProjectsDatabase } from "@/components/admin/AdminProjectsDatabase";
+import { AdminInvoiceDatabase } from "@/components/admin/AdminInvoiceDatabase";
+import { AdminOverviewRingkasan } from "@/components/admin/AdminOverviewRingkasan";
+import { AdminPwaInstallBanner } from "@/components/admin/AdminPwaInstallBanner";
 import {
   ThemeModeToggle,
   useSiteSettings,
@@ -72,9 +83,12 @@ interface AdminDashboardClientProps {
 }
 
 type AdminTab =
-  | "timeline"
-  | "portfolios"
+  | "ringkasan"
+  | "projects"
+  | "invoices"
+  | "finance"
   | "clients"
+  | "portfolios"
   | "settings"
   | "testimonials";
 
@@ -95,7 +109,13 @@ export function AdminDashboardClient({
   const router = useRouter();
   const { setSettings: setGlobalSettings } = useSiteSettings();
 
-  const [activeTab, setActiveTab] = useState<AdminTab>("timeline");
+  const [activeTab, setActiveTab] = useState<AdminTab>("ringkasan");
+  const [sidebarClock, setSidebarClock] = useState<Date>(() => new Date());
+
+  React.useEffect(() => {
+    const id = window.setInterval(() => setSidebarClock(new Date()), 1000);
+    return () => window.clearInterval(id);
+  }, []);
   const [portfolios, setPortfolios] = useState<Portfolio[]>(initialPortfolios);
   const [orders, setOrders] = useState<ClientOrder[]>(initialOrders);
   const [members, setMembers] = useState<MemberPublic[]>(initialMembers);
@@ -464,85 +484,255 @@ export function AdminDashboardClient({
   const draftCount = portfolios.filter((p) => p.status === "draft").length;
   const heroCount = portfolios.filter((p) => p.is_featured_hero).length;
 
+  const existingClients = React.useMemo(() => {
+    const map = new Map<
+      string,
+      { key: string; name: string; whatsapp: string; instagram: string; tiktok: string }
+    >();
+    for (const o of orders) {
+      if (o.status === "dibatalkan") continue;
+      const name = (o.client_name || "").trim();
+      if (!name) continue;
+      const wa = (o.client_whatsapp || "").trim();
+      const ig = (o.instagram_username || "").trim();
+      const tt = (o.tiktok_username || "").trim();
+      const key =
+        wa.replace(/\D/g, "").slice(-10) ||
+        ig.toLowerCase() ||
+        name.toLowerCase();
+      if (!map.has(key)) {
+        map.set(key, { key, name, whatsapp: wa, instagram: ig, tiktok: tt });
+      }
+    }
+    return Array.from(map.values());
+  }, [orders]);
+
+  const activeProjectsCount = orders.filter(
+    (o) => o.status !== "selesai" && o.status !== "dibatalkan"
+  ).length;
+  const unpaidInvoicesCount = orders.filter(
+    (o) =>
+      o.status !== "dibatalkan" &&
+      o.payment_status !== "lunas" &&
+      o.status !== "selesai"
+  ).length;
+
+  const sidebarNavItems = [
+    { id: "ringkasan" as const, label: "Ringkasan", icon: LayoutDashboard, badge: null },
+    { id: "projects" as const, label: "Proyek", icon: FolderKanban, badge: activeProjectsCount },
+    { id: "invoices" as const, label: "Invoice", icon: FileText, badge: unpaidInvoicesCount },
+    { id: "finance" as const, label: "Keuangan", icon: Wallet, badge: null },
+    { id: "clients" as const, label: "Klien", icon: Users, badge: existingClients.length },
+    { id: "portfolios" as const, label: "Portofolio", icon: Layers, badge: portfolios.length },
+    { id: "settings" as const, label: "Pengaturan", icon: Settings, badge: null },
+    { id: "testimonials" as const, label: "Testimoni", icon: MessageSquareQuote, badge: testimonials.length },
+  ];
+
   return (
-    <div className="min-h-screen bg-transparent pb-20">
-      {/* Sticky translucent admin header */}
-      <header className="liquid-glass-nav sticky top-0 z-30">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center gap-3">
+    <div className="min-h-screen bg-[#F5F5F7] text-[#1D1D1F] dark:bg-[#141416] dark:text-[#F5F5F7] lg:flex">
+      {/* Persistent Desktop Left Sidebar (Ruma Diary Studio Style) */}
+      <aside className="hidden w-[250px] shrink-0 flex-col justify-between border-r border-black/[0.08] bg-white px-3.5 py-4 dark:border-white/[0.08] dark:bg-[#18181B] lg:sticky lg:top-0 lg:flex lg:h-screen">
+        <div className="space-y-4">
+          {/* Studio Identity */}
+          <div className="flex items-center gap-2.5 px-1.5">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src="/images/logo/daofeed-avatar.webp"
               alt="Logo ALAMDA CREACTIVE STUDIO"
-              className="h-9 w-9 rounded-xl object-cover shadow-sm ring-1 ring-black/10 dark:ring-white/15"
+              className="h-9 w-9 shrink-0 rounded-xl object-cover ring-1 ring-black/10 dark:ring-white/15"
             />
-            <div>
-              <h1 className="text-base font-semibold leading-tight tracking-tight text-[#1D1D1F] dark:text-[#F5F5F7]">
-                ALAMDA CREACTIVE STUDIO · Admin
-              </h1>
-              <p className="text-[11px] text-[#86868B] dark:text-zinc-400">
+            <div className="min-w-0">
+              <p className="truncate text-xs font-bold leading-tight text-[#1D1D1F] dark:text-white">
+                {settingsForm.brand_name || "ALAMDA CREACTIVE STUDIO"}
+              </p>
+              <p className="truncate text-[10.5px] text-[#86868B] dark:text-zinc-400">
                 {storageMode === "supabase"
-                  ? `${adminEmail || "Administrator"} · Supabase Cloud`
+                  ? "Supabase Cloud"
                   : storageMode === "redis"
-                  ? `${adminEmail || "Administrator"} · Upstash Cloud Aktif`
-                  : storageMode === "vercel_ephemeral"
-                  ? `${adminEmail || "Administrator"} · Mode Sementara Vercel (Belum Terhubung DB)`
-                  : `${adminEmail || "Administrator"} · Penyimpanan Lokal Aktif`}
+                  ? "Upstash Cloud"
+                  : "Feed & Instastory"}
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
-            <ThemeModeToggle compact />
-            <Link
-              href="/admin/orders"
-              className="liquid-glass-pill inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-bold text-[#1D1D1F] transition-all hover:scale-[1.02] dark:text-sky-200"
-            >
-              <Database className="h-3.5 w-3.5 text-sky-500" />
-              <span className="hidden sm:inline">Database Klien</span>
-              <span className="rounded-full bg-sky-500/15 px-1.5 py-0.5 text-[10px] font-black text-sky-600 dark:bg-sky-400/25 dark:text-sky-200">
-                {totalOrdersCount}
-              </span>
-            </Link>
+          {/* Primary + Tambah Proyek CTA */}
+          <button
+            type="button"
+            onClick={() => setManualOrderOpen(true)}
+            className="liquid-glass-btn-primary flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl py-2.5 text-xs font-semibold text-white"
+          >
+            <Plus className="h-4 w-4" />
+            Tambah Proyek
+          </button>
+
+          {/* Workspace Nav */}
+          <div>
+            <p className="mb-1.5 px-2.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#86868B] dark:text-zinc-500">
+              Workspace
+            </p>
+            <nav className="space-y-1">
+              {sidebarNavItems.map((item) => {
+                const Icon = item.icon;
+                const active = activeTab === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => setActiveTab(item.id)}
+                    className={cn(
+                      "flex w-full cursor-pointer items-center justify-between rounded-xl px-3 py-2 text-xs font-medium transition-all",
+                      active
+                        ? "bg-black/[0.06] font-semibold text-[#1D1D1F] ring-1 ring-black/10 dark:bg-white/[0.09] dark:text-white dark:ring-white/15"
+                        : "text-[#6E6E73] hover:bg-black/[0.04] hover:text-[#1D1D1F] dark:text-zinc-400 dark:hover:bg-white/[0.05] dark:hover:text-white"
+                    )}
+                  >
+                    <span className="flex items-center gap-2.5">
+                      <Icon
+                        className="h-4 w-4"
+                        style={active ? { color: "var(--accent-color)" } : undefined}
+                      />
+                      <span>{item.label}</span>
+                    </span>
+                    {typeof item.badge === "number" && item.badge > 0 && (
+                      <span className="rounded-full bg-black/[0.06] px-2 py-0.5 text-[10px] font-bold tabular-nums text-[#6E6E73] dark:bg-white/10 dark:text-zinc-300">
+                        {item.badge}
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </nav>
+          </div>
+        </div>
+
+        {/* Bottom Dock: Live Clock, Theme Switch, Home & Kunci Studio */}
+        <div className="space-y-2 border-t border-black/[0.06] pt-3 dark:border-white/[0.08]">
+          <div className="rounded-xl border border-black/[0.06] bg-[#F5F5F7] px-3 py-2 dark:border-white/[0.07] dark:bg-[#141416]">
+            <p className="font-mono text-sm font-bold tabular-nums text-[#1D1D1F] dark:text-white">
+              {sidebarClock.toLocaleTimeString("id-ID", {
+                hour: "2-digit",
+                minute: "2-digit",
+                second: "2-digit",
+                hour12: false,
+              })}
+            </p>
+            <p className="text-[10.5px] text-[#86868B] dark:text-zinc-400">
+              {sidebarClock.toLocaleDateString("id-ID", {
+                weekday: "short",
+                day: "numeric",
+                month: "short",
+              })}
+            </p>
+          </div>
+
+          <div className="flex items-center justify-center">
+            <ThemeModeToggle />
+          </div>
+
+          <div className="grid grid-cols-2 gap-1.5">
             <Link
               href="/"
-              target="_blank"
-              className="inline-flex items-center gap-1.5 rounded-full border border-black/10 bg-white px-3.5 py-2 text-xs font-semibold text-[#1D1D1F] transition-colors hover:bg-[#F5F5F7] dark:border-white/10 dark:bg-[#1C1C20] dark:text-zinc-100 dark:hover:bg-white/10"
+              className="flex items-center justify-center gap-1 rounded-xl border border-black/10 bg-[#F5F5F7] py-2 text-[11px] font-semibold text-[#1D1D1F] transition-colors hover:bg-black/10 dark:border-white/10 dark:bg-[#141416] dark:text-zinc-200 dark:hover:bg-white/10"
             >
-              <ExternalLink className="h-3.5 w-3.5" />
-              <span className="hidden sm:inline">Lihat Website</span>
+              <Home className="h-3.5 w-3.5" />
+              Home
             </Link>
             <button
               type="button"
               onClick={handleLogout}
-              className="inline-flex items-center gap-1.5 rounded-full bg-rose-50 px-3.5 py-2 text-xs font-semibold text-rose-600 transition-colors hover:bg-rose-100 dark:bg-rose-500/15 dark:text-rose-300 dark:hover:bg-rose-500/25"
+              className="flex cursor-pointer items-center justify-center gap-1 rounded-xl border border-rose-500/20 bg-rose-500/10 py-2 text-[11px] font-semibold text-rose-600 transition-colors hover:bg-rose-500/20 dark:text-rose-300"
             >
               <LogOut className="h-3.5 w-3.5" />
-              Keluar
+              Kunci
             </button>
           </div>
         </div>
-      </header>
+      </aside>
 
-      {/* Floating Toast Notification */}
-      {toast && (
-        <div className="fixed bottom-5 right-5 z-50 flex items-center gap-2 rounded-2xl bg-[#1D1D1F] px-5 py-3.5 text-sm font-semibold text-white shadow-2xl dark:border dark:border-white/15 dark:bg-[#1C1C20]">
-          <Check className="h-4 w-4 text-emerald-400" />
-          <span>{toast}</span>
-        </div>
-      )}
+      {/* Main Content Area */}
+      <div className="min-w-0 flex-1">
+        {/* Compact Mobile-Only Top Header */}
+        <header className="liquid-glass-nav sticky top-0 z-30 lg:hidden">
+          <div className="flex h-14 items-center justify-between px-4">
+            <div className="flex items-center gap-2.5">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/images/logo/daofeed-avatar.webp"
+                alt="Logo Studio"
+                className="h-8 w-8 rounded-lg object-cover ring-1 ring-black/10 dark:ring-white/15"
+              />
+              <span className="truncate text-sm font-bold text-[#1D1D1F] dark:text-white">
+                Studio Admin
+              </span>
+            </div>
 
-      <main className="mx-auto max-w-6xl px-4 pt-8 sm:px-6 lg:px-8">
-        {storageMode === "vercel_ephemeral" && (
-          <div className="mb-6 rounded-2xl border border-amber-500/30 bg-amber-50 px-5 py-4 text-xs leading-relaxed text-amber-950 dark:border-amber-400/25 dark:bg-amber-500/10 dark:text-amber-200">
-            <p className="font-semibold">
-              Server Vercel belum terhubung ke database permanen (Supabase / Upstash Redis)
-            </p>
-            <p className="mt-1 opacity-85">
-              Perubahan portfolio langsung di URL produksi ini hanya tersimpan sementara di memori server dan tidak bertahan saat halaman dimuat ulang. Hubungkan <strong>Upstash Redis</strong> (via Vercel Marketplace &gt; Storage) atau <strong>Supabase</strong> di Environment Variables agar update langsung di server tersimpan permanen, atau lakukan update di lokal lalu commit &amp; push.
-            </p>
+            <div className="flex items-center gap-1.5">
+              <ThemeModeToggle compact />
+              <Link
+                href="/"
+                aria-label="Ke Home"
+                className="flex h-8 w-8 items-center justify-center rounded-full border border-black/10 bg-white text-[#1D1D1F] dark:border-white/10 dark:bg-[#222224] dark:text-zinc-200"
+              >
+                <Home className="h-3.5 w-3.5" />
+              </Link>
+              <button
+                type="button"
+                onClick={handleLogout}
+                aria-label="Keluar"
+                className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-rose-500/10 text-rose-600 dark:text-rose-300"
+              >
+                <LogOut className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          </div>
+        </header>
+
+        {/* Floating Toast Notification */}
+        {toast && (
+          <div className="fixed bottom-20 right-4 z-50 flex items-center gap-2 rounded-2xl bg-[#1D1D1F] px-5 py-3.5 text-xs font-semibold text-white shadow-2xl dark:border dark:border-white/15 dark:bg-[#1C1C20] lg:bottom-5 lg:right-5 lg:text-sm">
+            <Check className="h-4 w-4 text-emerald-400" />
+            <span>{toast}</span>
           </div>
         )}
+
+        <main className="mx-auto max-w-6xl px-4 pb-24 pt-5 sm:px-6 lg:px-8 lg:pb-12 lg:pt-7">
+          <AdminPwaInstallBanner />
+          {storageMode === "vercel_ephemeral" && (
+            <div className="mb-5 rounded-2xl border border-amber-500/30 bg-amber-50 px-4 py-3 text-xs leading-relaxed text-amber-950 dark:border-amber-400/25 dark:bg-amber-500/10 dark:text-amber-200">
+              <p className="font-semibold">
+                Database Cloud Belum Terhubung (Supabase / Upstash Redis)
+              </p>
+              <p className="mt-0.5 opacity-85">
+                Perubahan di server Vercel ini bersifat sementara sampai Supabase atau Upstash Redis terhubung di Environment Variables.
+              </p>
+            </div>
+          )}
+
+          {/* Mobile Quick Pills for extra tabs (Klien, Portofolio, Testimoni) */}
+          <div className="no-scrollbar mb-4 flex items-center gap-1.5 overflow-x-auto pb-1 lg:hidden">
+            {[
+              { id: "clients" as const, label: `Klien (${existingClients.length})` },
+              { id: "portfolios" as const, label: `Portofolio (${portfolios.length})` },
+              { id: "testimonials" as const, label: `Testimoni (${testimonials.length})` },
+            ].map((pill) => (
+              <button
+                key={pill.id}
+                type="button"
+                onClick={() => setActiveTab(pill.id)}
+                className={cn(
+                  "shrink-0 cursor-pointer rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors",
+                  activeTab === pill.id
+                    ? "bg-[#1D1D1F] text-white dark:bg-white dark:text-[#1D1D1F]"
+                    : "border border-black/10 bg-white text-[#6E6E73] dark:border-white/10 dark:bg-[#222224] dark:text-zinc-300"
+                )}
+              >
+                {pill.label}
+              </button>
+            ))}
+          </div>
+
+          {false && (
+            <div className="hidden">
         {/* Top Action Hero Banner */}
         <SpatialCard3D
           intensity="subtle"
@@ -852,78 +1042,101 @@ export function AdminDashboardClient({
             </div>
           </section>
         )}
+            </div>
+          )}
 
-        {/* Navigation Tabs */}
-        <div className="no-scrollbar mt-6 flex items-center gap-2 overflow-x-auto pb-1">
-          {[
-            {
-              id: "timeline" as const,
-              label: `Timeline & Invoice (${orders.filter((o) => o.status !== "selesai" && o.status !== "dibatalkan").length} Aktif)`,
-              icon: Clock,
-            },
-            {
-              id: "portfolios" as const,
-              label: `Semua Portofolio (${portfolios.length})`,
-              icon: Layers,
-            },
-            {
-              id: "clients" as const,
-              label: `Dashboard Klien & Peringkat (${rankedMembers.length})`,
-              icon: Users,
-            },
-            {
-              id: "settings" as const,
-              label: "Harga, WhatsApp & Tema",
-              icon: Settings,
-            },
-            {
-              id: "testimonials" as const,
-              label: `Testimoni (${testimonials.length})`,
-              icon: MessageSquareQuote,
-            },
-          ].map((tab) => {
-            const Icon = tab.icon;
-            const active = activeTab === tab.id;
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => setActiveTab(tab.id)}
-                className={cn(
-                  "inline-flex shrink-0 items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold transition-all",
-                  active
-                    ? "bg-[#1D1D1F] text-white shadow-sm dark:bg-white dark:text-[#1D1D1F]"
-                    : "border border-black/[0.08] bg-white text-[#6E6E73] hover:text-[#1D1D1F] dark:border-white/10 dark:bg-[#222224] dark:text-zinc-400 dark:hover:text-white"
-                )}
-              >
-                <Icon className="h-4 w-4" />
-                {tab.label}
-              </button>
-            );
-          })}
-        </div>
+        {/* TAB 0: RINGKASAN STUDIO */}
+        {activeTab === "ringkasan" && (
+          <AdminOverviewRingkasan
+            orders={orders}
+            portfolios={portfolios}
+            brandName={settingsForm.brand_name || "ALAMDA CREACTIVE STUDIO"}
+            onOpenNewOrder={() => setManualOrderOpen(true)}
+            onNavigateTab={(tab) => setActiveTab(tab)}
+            onOpenInvoice={(order) => setInvoiceOrder(order)}
+          />
+        )}
 
-        {/* TAB 1: TIMELINE PENGERJAAN DESAIN & INVOICE */}
-        {activeTab === "timeline" && (
+        {/* TAB 1: KEUANGAN & ANALITIK PERFORMA */}
+        {activeTab === "finance" && (
+          <AdminFinancialAnalytics
+            orders={orders}
+            onOpenNewOrder={() => setManualOrderOpen(true)}
+          />
+        )}
+
+        {/* TAB 2: DATABASE PROYEK (AKTIF & ARSIP) */}
+        {activeTab === "projects" && (
           <div className="mt-6">
-            <AdminProductionTimeline
+            <AdminProjectsDatabase
               orders={orders}
               onOrderUpdated={(updated) => {
                 setOrders((prev) =>
                   prev.map((o) => (o.id === updated.id ? updated : o))
                 );
-                showToast(`Progres pesanan ${updated.order_code} diperbarui.`);
+                showToast(`Proyek ${updated.order_code} diperbarui.`);
+                router.refresh();
+              }}
+              onOrderDeleted={(id) => {
+                setOrders((prev) => prev.filter((o) => o.id !== id));
+                showToast("Proyek dihapus.");
+                router.refresh();
+              }}
+              onOpenNewOrder={() => setManualOrderOpen(true)}
+              onOpenInvoice={(order) => setInvoiceOrder(order)}
+            />
+            {false && (
+              <AdminProductionTimeline
+                orders={orders}
+                onOrderUpdated={() => {}}
+                onOpenInvoice={() => {}}
+                onOpenAddOrder={() => {}}
+              />
+            )}
+          </div>
+        )}
+
+        {/* TAB 3: DATABASE INVOICE */}
+        {activeTab === "invoices" && (
+          <div className="mt-6">
+            <AdminInvoiceDatabase
+              orders={orders}
+              onOrderUpdated={(updated) => {
+                setOrders((prev) =>
+                  prev.map((o) => (o.id === updated.id ? updated : o))
+                );
+                showToast(`Status invoice ${updated.order_code} diperbarui.`);
                 router.refresh();
               }}
               onOpenInvoice={(order) => setInvoiceOrder(order)}
-              onOpenAddOrder={() => setManualOrderOpen(true)}
+              onOpenNewOrder={() => setManualOrderOpen(true)}
+              onNavigateFinance={() => setActiveTab("finance")}
             />
           </div>
         )}
 
-        {/* TAB 2: DASHBOARD KLIEN & PERINGKAT */}
+        {/* TAB 2: DATABASE KLIEN (TERISI OTOMATIS DARI FORM ORDER) */}
         {activeTab === "clients" && (
-          <div className="mt-6 space-y-4">
+          <div className="mt-6 space-y-6">
+            <AdminClientDatabase
+              orders={orders}
+              onOpenNewOrder={() => setManualOrderOpen(true)}
+              onOpenInvoice={(order) => setInvoiceOrder(order)}
+            />
+
+            {false && (
+              <div className="hidden">
+                <input
+                  value={clientSearch}
+                  onChange={(e) => setClientSearch(e.target.value)}
+                />
+              </div>
+            )}
+          </div>
+        )}
+
+        {false && (
+          <div className="hidden">
             <div className="flex flex-wrap items-center justify-between gap-3 rounded-3xl border border-black/[0.06] bg-white p-4 shadow-sm dark:border-white/[0.08] dark:bg-[#222224]">
               <div className="relative min-w-[240px] flex-1">
                 <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#86868B]" />
@@ -2099,6 +2312,7 @@ export function AdminDashboardClient({
       {modalOpen && (
         <PortfolioFormModal
           existingPortfolio={editingPortfolio}
+          storageMode={storageMode}
           onClose={() => {
             setModalOpen(false);
             setEditingPortfolio(null);
@@ -2138,36 +2352,57 @@ export function AdminDashboardClient({
       <AdminManualOrderModal
         isOpen={manualOrderOpen}
         settings={settingsForm}
-        members={members}
+        clients={existingClients}
         onClose={() => setManualOrderOpen(false)}
         onCreated={(created) => {
           setOrders((prev) => [created, ...prev]);
-          if (
-            created.member_id &&
-            created.points_awarded &&
-            (created.points_earned || 0) > 0
-          ) {
-            const pts = created.points_earned || 0;
-            setMembers((prev) =>
-              prev.map((m) =>
-                m.id === created.member_id
-                  ? {
-                      ...m,
-                      points_balance: m.points_balance + pts,
-                      lifetime_points: (m.lifetime_points || 0) + pts,
-                    }
-                  : m
-              )
-            );
-          }
           setManualOrderOpen(false);
-          setActiveTab("timeline");
+          setActiveTab("projects");
           showToast(
-            `Pesanan ${created.order_code} (${created.client_name}) berhasil dicatat.`
+            `Proyek ${created.order_code} (${created.client_name}) berhasil dicatat.`
           );
           router.refresh();
         }}
       />
+
+      {/* Native-Style Mobile Bottom Navigation Bar (PWA Android & iPhone) */}
+      <nav
+        aria-label="Navigasi aplikasi admin"
+        className="liquid-glass-nav fixed inset-x-0 bottom-0 z-40 border-t border-black/[0.08] dark:border-white/10 lg:hidden"
+        style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
+      >
+        <div className="grid grid-cols-5 px-1 py-1.5">
+          {[
+            { id: "ringkasan" as const, label: "Ringkasan", icon: LayoutDashboard },
+            { id: "projects" as const, label: "Proyek", icon: FolderKanban },
+            { id: "invoices" as const, label: "Invoice", icon: FileText },
+            { id: "finance" as const, label: "Keuangan", icon: Wallet },
+            { id: "settings" as const, label: "Pengaturan", icon: Settings },
+          ].map((item) => {
+            const Icon = item.icon;
+            const active = activeTab === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => setActiveTab(item.id)}
+                className={cn(
+                  "flex min-h-[46px] cursor-pointer flex-col items-center justify-center gap-0.5 rounded-xl text-[10px] font-semibold transition-colors",
+                  active
+                    ? "text-[#1D1D1F] dark:text-white"
+                    : "text-[#86868B] dark:text-zinc-500"
+                )}
+              >
+                <Icon
+                  className="h-4 w-4"
+                  style={active ? { color: "var(--accent-color)" } : undefined}
+                />
+                <span>{item.label}</span>
+              </button>
+            );
+          })}
+        </div>
+      </nav>
 
       {/* Official Studio Invoice Generator & Direct WhatsApp Modal */}
       <AdminInvoiceModal
@@ -2188,6 +2423,7 @@ export function AdminDashboardClient({
           router.refresh();
         }}
       />
+      </div>
     </div>
   );
 }

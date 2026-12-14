@@ -1832,8 +1832,6 @@ export function MemberDashboardClient({
       <OrderFormModal
         isOpen={orderModalOpen}
         selectedPreset={{ serviceType: "feed", quantity: 10 }}
-        member={member}
-        initialVoucherCode={preselectedVoucher}
         onClose={() => {
           setOrderModalOpen(false);
           router.refresh();

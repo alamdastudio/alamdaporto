@@ -13,8 +13,6 @@ import {
   Instagram,
   Music2,
   FolderOpen,
-  Sparkles,
-  FilePlus2,
   Phone,
   Calendar,
 } from "lucide-react";
@@ -22,7 +20,6 @@ import {
   CATEGORY_FOLLOWUP_FIELDS,
   ClientOrder,
   DESIGN_CONCEPT_OPTIONS,
-  MemberPublic,
   ORDER_STATUS_OPTIONS,
   OrderStatus,
   PORTFOLIO_CATEGORY_GROUPS,
@@ -30,13 +27,20 @@ import {
   SiteSettings,
 } from "@/types/database";
 import { calculateOrderPrice, OrderServiceType } from "@/lib/pricing";
-import { calculateOrderPoints } from "@/lib/loyalty";
 import { cn, formatRupiah } from "@/lib/utils";
+
+export interface ExistingClientOption {
+  key: string;
+  name: string;
+  whatsapp: string;
+  instagram: string;
+  tiktok: string;
+}
 
 interface AdminManualOrderModalProps {
   isOpen: boolean;
   settings: SiteSettings;
-  members: MemberPublic[];
+  clients?: ExistingClientOption[];
   onClose: () => void;
   onCreated: (order: ClientOrder) => void;
 }
@@ -44,11 +48,11 @@ interface AdminManualOrderModalProps {
 export function AdminManualOrderModal({
   isOpen,
   settings,
-  members,
+  clients = [],
   onClose,
   onCreated,
 }: AdminManualOrderModalProps) {
-  const [selectedMemberId, setSelectedMemberId] = useState<string>("");
+  const [selectedClientKey, setSelectedClientKey] = useState<string>("");
   const [clientName, setClientName] = useState("");
   const [clientWhatsapp, setClientWhatsapp] = useState("");
   const [instagram, setInstagram] = useState("");
@@ -89,19 +93,14 @@ export function AdminManualOrderModal({
     };
   }, [isOpen, onClose]);
 
-  const selectedMember = useMemo(
-    () => members.find((m) => m.id === selectedMemberId) || null,
-    [members, selectedMemberId]
-  );
-
-  const handleSelectMember = (memberId: string) => {
-    setSelectedMemberId(memberId);
-    const found = members.find((m) => m.id === memberId);
+  const handleSelectClient = (clientKey: string) => {
+    setSelectedClientKey(clientKey);
+    const found = clients.find((c) => c.key === clientKey);
     if (found) {
-      setClientName(found.full_name);
-      setClientWhatsapp(found.whatsapp_number || "");
-      setInstagram(found.instagram_username || "");
-      setTiktok(found.tiktok_username || "");
+      setClientName(found.name);
+      setClientWhatsapp(found.whatsapp || "");
+      setInstagram(found.instagram || "");
+      setTiktok(found.tiktok || "");
     }
   };
 
@@ -118,18 +117,8 @@ export function AdminManualOrderModal({
   const effectiveTotal =
     parsedCustomTotal !== null ? parsedCustomTotal : pricing.total;
 
-  const previewPoints = useMemo(() => {
-    if (!selectedMember) return 0;
-    return calculateOrderPoints(
-      effectiveTotal,
-      includeAddon,
-      useFastTrack,
-      selectedMember.lifetime_points || 0
-    );
-  }, [selectedMember, effectiveTotal, includeAddon, useFastTrack]);
-
   const resetForm = () => {
-    setSelectedMemberId("");
+    setSelectedClientKey("");
     setClientName("");
     setClientWhatsapp("");
     setInstagram("");
@@ -172,7 +161,7 @@ export function AdminManualOrderModal({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           is_admin_manual: true,
-          member_id: selectedMemberId || null,
+          member_id: null,
           client_name: clientName.trim(),
           client_whatsapp: clientWhatsapp.trim() || null,
           instagram_username: instagram.trim() || "-",
@@ -222,20 +211,10 @@ export function AdminManualOrderModal({
     >
       <div className="liquid-glass-modal relative flex max-h-[92vh] w-full max-w-2xl flex-col overflow-hidden rounded-[32px]">
         {/* Sticky Modal Header */}
-        <div className="flex items-start justify-between gap-4 border-b border-black/[0.06] bg-white/60 px-5 py-4 backdrop-blur-xl dark:border-white/10 dark:bg-[#1E1E20]/70 sm:px-7 sm:py-5">
-          <div>
-            <div className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700 dark:text-emerald-300">
-              <FilePlus2 className="h-3 w-3" />
-              <span>Pencatatan Pesanan Manual</span>
-            </div>
-            <h2 className="mt-1.5 text-lg font-extrabold tracking-tight text-[#1D1D1F] dark:text-white sm:text-xl">
-              Tambah Pesanan Baru
-            </h2>
-            <p className="text-xs text-[#6E6E73] dark:text-zinc-400">
-              Catat pesanan klien secara manual agar jadwal produksi, laporan
-              pendapatan, invoice, dan poin member tersinkronisasi otomatis.
-            </p>
-          </div>
+        <div className="flex items-center justify-between gap-4 border-b border-black/[0.06] bg-white/60 px-5 py-4 backdrop-blur-xl dark:border-white/10 dark:bg-[#1E1E20]/70 sm:px-7 sm:py-5">
+          <h2 className="text-lg font-bold tracking-tight text-[#1D1D1F] dark:text-white sm:text-xl">
+            Tambah Proyek Baru
+          </h2>
           <button
             type="button"
             onClick={onClose}
@@ -251,43 +230,31 @@ export function AdminManualOrderModal({
           onSubmit={handleSubmit}
           className="flex-1 space-y-5 overflow-y-auto px-5 py-5 sm:px-7"
         >
-          <div className="rounded-2xl border border-black/[0.07] bg-white/75 p-4 dark:border-white/10 dark:bg-[#222224]/80">
-            <label className="mb-1.5 flex items-center gap-1.5 text-xs font-bold text-[#1D1D1F] dark:text-zinc-200">
-              <UserCheck
-                className="h-3.5 w-3.5"
-                style={{ color: "var(--accent-color)" }}
-              />
-              <span>Kaitkan ke Akun Member (Opsional)</span>
-            </label>
-            <select
-              value={selectedMemberId}
-              onChange={(e) => handleSelectMember(e.target.value)}
-              className="w-full rounded-xl border border-black/10 bg-white px-3.5 py-2.5 text-sm font-medium text-[#1D1D1F] outline-none focus:border-black/30 dark:border-white/12 dark:bg-[#1C1C1C] dark:text-white"
-            >
-              <option value="">
-                Klien Non-Member (Tamu)
-              </option>
-              {members.map((m) => (
-                <option key={m.id} value={m.id}>
-                  {m.full_name}{" "}
-                  {m.instagram_username ? `(${m.instagram_username})` : ""} ·{" "}
-                  {m.member_code} · {m.points_balance} Poin
-                </option>
-              ))}
-            </select>
-            {selectedMember && (
-              <p className="mt-2 flex items-center gap-1.5 text-[11px] font-semibold text-emerald-700 dark:text-emerald-300">
-                <Sparkles className="h-3.5 w-3.5 shrink-0" />
-                <span>
-                  Terhubung ke <strong>{selectedMember.full_name}</strong> ·
-                  estimasi bonus <strong>+{previewPoints} Poin</strong>{" "}
-                  {status === "selesai"
-                    ? "(langsung masuk ke saldo member saat disimpan)"
-                    : "(otomatis masuk saat status diubah ke Selesai)."}
-                </span>
-              </p>
-            )}
-          </div>
+          {clients.length > 0 && (
+            <div className="rounded-2xl border border-black/[0.07] bg-white/75 p-4 dark:border-white/10 dark:bg-[#222224]/80">
+              <label className="mb-1.5 flex items-center gap-1.5 text-xs font-bold text-[#1D1D1F] dark:text-zinc-200">
+                <UserCheck
+                  className="h-3.5 w-3.5"
+                  style={{ color: "var(--accent-color)" }}
+                />
+                <span>Pilih Klien Tersimpan (Opsional)</span>
+              </label>
+              <select
+                value={selectedClientKey}
+                onChange={(e) => handleSelectClient(e.target.value)}
+                className="w-full rounded-xl border border-black/10 bg-white px-3.5 py-2.5 text-sm font-medium text-[#1D1D1F] outline-none focus:border-black/30 dark:border-white/12 dark:bg-[#1C1C1C] dark:text-white"
+              >
+                <option value="">Klien Baru</option>
+                {clients.map((c) => (
+                  <option key={c.key} value={c.key}>
+                    {c.name}
+                    {c.instagram ? ` (${c.instagram})` : ""}
+                    {c.whatsapp ? ` · ${c.whatsapp}` : ""}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
 
           <div className="grid gap-3.5 sm:grid-cols-2">
             <div>

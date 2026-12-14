@@ -216,22 +216,50 @@ export type StorageBackendMode =
   | "vercel_ephemeral";
 
 const REDIS_STORE_KEY = "alamda:store:v1";
+const REDIS_MEDIA_PREFIX = "alamda:media:";
 
 function getRedisRestConfig(): { url: string; token: string } | null {
-  const url = (
-    process.env.UPSTASH_REDIS_REST_URL ||
-    process.env.KV_REST_API_URL ||
-    ""
-  )
-    .trim()
-    .replace(/\/+$/, "");
-  const token = (
-    process.env.UPSTASH_REDIS_REST_TOKEN ||
-    process.env.KV_REST_API_TOKEN ||
-    ""
-  ).trim();
-  if (!url || !token) return null;
-  return { url, token };
+  const directPairs: Array<[string | undefined, string | undefined]> = [
+    [process.env.UPSTASH_REDIS_REST_URL, process.env.UPSTASH_REDIS_REST_TOKEN],
+    [process.env.KV_REST_API_URL, process.env.KV_REST_API_TOKEN],
+  ];
+
+  for (const [rawUrl, rawToken] of directPairs) {
+    const url = (rawUrl || "").trim().replace(/\/+$/, "");
+    const token = (rawToken || "").trim();
+    if (url && token) return { url, token };
+  }
+
+  // Auto-detect Vercel Marketplace custom env prefixes (e.g. ALAMDA_KV_REST_API_URL / *_UPSTASH_REDIS_REST_URL)
+  for (const [key, rawVal] of Object.entries(process.env)) {
+    const url = (rawVal || "").trim().replace(/\/+$/, "");
+    if (!url) continue;
+    if (key.endsWith("_KV_REST_API_URL")) {
+      const prefix = key.slice(0, -"_KV_REST_API_URL".length);
+      const token = (process.env[`${prefix}_KV_REST_API_TOKEN`] || "").trim();
+      if (token) return { url, token };
+    }
+    if (key.endsWith("_UPSTASH_REDIS_REST_URL")) {
+      const prefix = key.slice(0, -"_UPSTASH_REDIS_REST_URL".length);
+      const token = (
+        process.env[`${prefix}_UPSTASH_REDIS_REST_TOKEN`] || ""
+      ).trim();
+      if (token) return { url, token };
+    }
+  }
+
+  return null;
+}
+
+export function getBlobReadWriteToken(): string {
+  const direct = (process.env.BLOB_READ_WRITE_TOKEN || "").trim();
+  if (direct) return direct;
+  for (const [key, val] of Object.entries(process.env)) {
+    if (key.endsWith("_BLOB_READ_WRITE_TOKEN") && val && val.trim()) {
+      return val.trim();
+    }
+  }
+  return "";
 }
 
 export function isRedisStoreConfigured(): boolean {
@@ -272,7 +300,11 @@ export async function readStoreAsync(): Promise<LocalStoreData> {
 
     // First run on Redis: seed from bundled data/store.json so all real studio portfolios persist immediately
     const seeded = readLocalStore();
-    await writeStoreAsync(seeded);
+    try {
+      await writeStoreAsync(seeded);
+    } catch {
+      // Non-fatal on initial seed
+    }
     return seeded;
   }
 
@@ -284,18 +316,100 @@ export async function writeStoreAsync(next: LocalStoreData): Promise<void> {
   const redis = getRedisRestConfig();
   if (!redis) return;
 
-  try {
-    await fetch(`${redis.url}/set/${encodeURIComponent(REDIS_STORE_KEY)}`, {
+  const payload = JSON.stringify(next);
+  const res = await fetch(
+    `${redis.url}/set/${encodeURIComponent(REDIS_STORE_KEY)}`,
+    {
       method: "POST",
       headers: {
         Authorization: `Bearer ${redis.token}`,
         "Content-Type": "text/plain; charset=utf-8",
       },
-      body: JSON.stringify(next),
+      body: payload,
+      cache: "no-store",
+    }
+  );
+
+  if (!res.ok) {
+    const errText = await res.text().catch(() => "");
+    throw new Error(
+      `Gagal menyimpan ke Redis Cloud (HTTP ${res.status}): ${errText.slice(0, 140) || "Periksa kapasitas/token Upstash Redis."}`
+    );
+  }
+}
+
+export async function saveUploadedFileToRedis(
+  folder: string,
+  filename: string,
+  buffer: Buffer,
+  mimeType = "image/webp"
+): Promise<string> {
+  const safeFolder =
+    folder.replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 64) || "uploads";
+  const safeName =
+    filename.replace(/[^a-zA-Z0-9._-]/g, "").slice(0, 96) ||
+    `slide-${Date.now()}.webp`;
+
+  const redis = getRedisRestConfig();
+  if (!redis) {
+    return saveUploadedFileLocally(safeFolder, safeName, buffer);
+  }
+
+  const key = `${REDIS_MEDIA_PREFIX}${safeFolder}/${safeName}`;
+  const value = JSON.stringify({
+    mime: mimeType || "image/webp",
+    data: buffer.toString("base64"),
+  });
+
+  const res = await fetch(`${redis.url}/set/${encodeURIComponent(key)}`, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${redis.token}`,
+      "Content-Type": "text/plain; charset=utf-8",
+    },
+    body: value,
+    cache: "no-store",
+  });
+
+  if (!res.ok) {
+    const errText = await res.text().catch(() => "");
+    throw new Error(
+      `Gagal menyimpan gambar ke Redis Cloud (HTTP ${res.status}): ${errText.slice(0, 120) || "Ukuran gambar terlalu besar."}`
+    );
+  }
+
+  return `/api/media/${safeFolder}/${safeName}`;
+}
+
+export async function readUploadedFileFromRedis(
+  folder: string,
+  filename: string
+): Promise<{ buffer: Buffer; mimeType: string } | null> {
+  const redis = getRedisRestConfig();
+  if (!redis) return null;
+
+  const safeFolder =
+    folder.replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 64) || "uploads";
+  const safeName = filename.replace(/[^a-zA-Z0-9._-]/g, "").slice(0, 96);
+  const key = `${REDIS_MEDIA_PREFIX}${safeFolder}/${safeName}`;
+
+  try {
+    const res = await fetch(`${redis.url}/get/${encodeURIComponent(key)}`, {
+      headers: { Authorization: `Bearer ${redis.token}` },
       cache: "no-store",
     });
+    if (!res.ok) return null;
+    const json = (await res.json()) as { result?: string | null };
+    if (typeof json.result !== "string" || !json.result) return null;
+
+    const parsed = JSON.parse(json.result) as { mime?: string; data?: string };
+    if (!parsed.data) return null;
+    return {
+      buffer: Buffer.from(parsed.data, "base64"),
+      mimeType: parsed.mime || "image/webp",
+    };
   } catch {
-    // Keep local/memory copy active if transient network error occurs
+    return null;
   }
 }
 

@@ -232,7 +232,7 @@ export function DarkShowcaseCarousel({
       ref={stageRef}
       style={{ touchAction: "pan-y" }}
       className={cn(
-        "relative flex min-h-[calc(100dvh-4rem)] w-full scroll-mt-16 flex-col items-center justify-center overflow-x-clip py-10 text-[#1D1D1F] transition-colors duration-300 dark:text-white sm:py-12",
+        "relative flex min-h-0 w-full scroll-mt-16 flex-col items-center justify-center overflow-x-clip py-10 text-[#1D1D1F] transition-colors duration-300 dark:text-white sm:py-12 lg:min-h-[calc(100dvh-4rem)]",
         count > 1 && (isDragging ? "cursor-grabbing" : "cursor-grab")
       )}
       onPointerDown={handlePointerDown}

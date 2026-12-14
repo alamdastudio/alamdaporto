@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   X,
@@ -13,25 +12,20 @@ import {
   Smartphone,
   Instagram,
   Music2,
+  Phone,
   Zap,
-  ShieldCheck,
   Loader2,
   CheckCircle2,
   ExternalLink,
   Sparkles,
-  Gift,
-  Ticket,
-  User,
 } from "lucide-react";
 import { useSiteSettings } from "@/components/providers/SiteThemeProvider";
 import { SelectedOrderPreset } from "@/components/sections/PricingSection";
 import { calculateOrderPrice, OrderServiceType } from "@/lib/pricing";
-import { calculateOrderPoints, WELCOME_BONUS_POINTS } from "@/lib/loyalty";
 import {
   CATEGORY_FOLLOWUP_FIELDS,
   CUSTOM_CONCEPT_VALUE,
   DESIGN_CONCEPT_OPTIONS,
-  MemberPublic,
   PORTFOLIO_CATEGORY_GROUPS,
   PortfolioCategory,
 } from "@/types/database";
@@ -40,8 +34,6 @@ import { buildWhatsAppUrl, cn, formatRupiah } from "@/lib/utils";
 interface OrderFormModalProps {
   isOpen: boolean;
   selectedPreset: SelectedOrderPreset;
-  member?: MemberPublic | null;
-  initialVoucherCode?: string;
   initialCategory?: PortfolioCategory;
   onClose: () => void;
 }
@@ -51,13 +43,12 @@ const QUICK_SLIDE_PRESETS = [5, 10, 15, 20];
 export function OrderFormModal({
   isOpen,
   selectedPreset,
-  member = null,
-  initialVoucherCode = "",
   initialCategory,
   onClose,
 }: OrderFormModalProps) {
   const { settings } = useSiteSettings();
   const [nama, setNama] = useState("");
+  const [whatsapp, setWhatsapp] = useState("");
   const [instagramUsername, setInstagramUsername] = useState("");
   const [tiktokUsername, setTiktokUsername] = useState("");
   const [momentCategory, setMomentCategory] =
@@ -80,9 +71,6 @@ export function OrderFormModal({
     Boolean(selectedPreset.includeAddon)
   );
   const [useFastTrack, setUseFastTrack] = useState<boolean>(false);
-  const [selectedVoucherCode, setSelectedVoucherCode] = useState<string>(
-    initialVoucherCode
-  );
   const [driveLink, setDriveLink] = useState("");
   const [catatan, setCatatan] = useState("");
   const [errorMsg, setErrorMsg] = useState("");
@@ -90,15 +78,7 @@ export function OrderFormModal({
   const [submittedInfo, setSubmittedInfo] = useState<{
     orderCode: string;
     waUrl: string;
-    pointsEarned: number;
   } | null>(null);
-
-  const activeMemberVouchers = (member?.vouchers || []).filter(
-    (v) => v.status === "active"
-  );
-  const selectedVoucher = activeMemberVouchers.find(
-    (v) => v.code === selectedVoucherCode
-  );
 
   useEffect(() => {
     setServiceType(selectedPreset.serviceType);
@@ -110,20 +90,12 @@ export function OrderFormModal({
     if (isOpen) {
       setSubmittedInfo(null);
       setErrorMsg("");
-      setSelectedVoucherCode(initialVoucherCode || "");
       if (initialCategory) {
         setMomentCategory(initialCategory);
         setMomentDetails({});
       }
-      if (member) {
-        setNama((prev) => prev || member.full_name);
-        setInstagramUsername((prev) => prev || member.instagram_username);
-        if (member.tiktok_username) {
-          setTiktokUsername((prev) => prev || member.tiktok_username || "");
-        }
-      }
     }
-  }, [selectedPreset, isOpen, member, initialVoucherCode, initialCategory]);
+  }, [selectedPreset, isOpen, initialCategory]);
 
   // Lock page scroll & allow Escape key to close while pop-up is open
   useEffect(() => {
@@ -164,12 +136,6 @@ export function OrderFormModal({
     clampedQty,
     includeAddon,
     settings
-  );
-  const estimatedPoints = calculateOrderPoints(
-    priceCalc.total,
-    includeAddon,
-    useFastTrack,
-    member?.lifetime_points || 0
   );
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -227,13 +193,13 @@ export function OrderFormModal({
         : designConcept;
 
     let orderCode = `DF-${Date.now().toString().slice(-6)}`;
-    let savedPointsEarned = member ? estimatedPoints : 0;
     try {
       const res = await fetch("/api/orders", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           client_name: nama.trim(),
+          client_whatsapp: whatsapp.trim() || null,
           instagram_username: instagramUsername.trim(),
           tiktok_username: tiktokUsername.trim() || null,
           moment_category: momentCategory,
@@ -248,18 +214,13 @@ export function OrderFormModal({
           estimated_total: priceCalc.total,
           drive_link: driveLink.trim() || null,
           notes: catatan.trim() || null,
-          voucher_code: selectedVoucher?.code || null,
         }),
       });
       if (res.ok) {
         const saved = (await res.json()) as {
           order_code?: string;
-          points_earned?: number;
         };
         if (saved.order_code) orderCode = saved.order_code;
-        if (typeof saved.points_earned === "number") {
-          savedPointsEarned = saved.points_earned;
-        }
       }
     } catch {
       // Even if offline, proceed to WhatsApp gracefully
@@ -275,26 +236,14 @@ export function OrderFormModal({
       ([k, v]) => `  - ${k}: ${v}`
     );
 
-    const voucherLine = selectedVoucher
-      ? [
-          `• Voucher Member Dipakai: ${selectedVoucher.code} (${selectedVoucher.title})`,
-        ]
-      : [];
-
-    const memberLine = member
-      ? [
-          `• Status Akun: Member ALAMDA CREACTIVE STUDIO (${member.member_code} · Estimasi +${savedPointsEarned} Poin)`,
-        ]
-      : [];
-
     const message = [
       `Halo Mindaooo (${settings.brand_name || "ALAMDA CREACTIVE STUDIO"})!`,
       `Saya mau order desain (Kode: ${orderCode}):`,
       ``,
       `• Nama Lengkap: ${nama.trim()}`,
+      ...(whatsapp.trim() ? [`• WhatsApp: ${whatsapp.trim()}`] : []),
       `• Akun Instagram: ${formatHandle(instagramUsername)}`,
       `• Akun TikTok: ${formatHandle(tiktokUsername)}`,
-      ...memberLine,
       `• Tema Desain: ${momentCategory}`,
       ...detailLines,
       `• Tema & Konsep Desain: ${conceptDisplay}`,
@@ -308,21 +257,17 @@ export function OrderFormModal({
           ? "Fast Track (Prioritas pengerjaan cepat, mohon info biaya prioritasnya)"
           : "Reguler (Menyesuaikan antrean studio)"
       }`,
-      ...voucherLine,
       `• Estimasi Total: ${formatRupiah(priceCalc.total)}${
-        selectedVoucher ? ` (sebelum potongan voucher ${selectedVoucher.code})` : ""
-      }${useFastTrack ? " (+ Fast Track sesuai konfirmasi admin)" : ""}`,
+        useFastTrack ? " (+ Fast Track sesuai konfirmasi admin)" : ""
+      }`,
       `• Link Google Drive Foto: ${driveLink.trim() || "(Menyusul via chat)"}`,
       `• Catatan / Referensi: ${catatan.trim() || "-"}`,
-      ``,
-      `Saya siap kirim foto untuk mulai proses desain (Tanpa DP, bayar setelah desain disetujui).`,
     ].join("\n");
 
     const waUrl = buildWhatsAppUrl(settings.whatsapp_number, message);
     setSubmittedInfo({
       orderCode,
       waUrl,
-      pointsEarned: savedPointsEarned,
     });
     setSubmitting(false);
 
@@ -356,24 +301,14 @@ export function OrderFormModal({
             transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
             className="liquid-glass-modal relative z-10 flex max-h-[92vh] w-full max-w-2xl flex-col overflow-hidden rounded-t-[32px] sm:rounded-[32px]"
           >
-            {/* Sticky Liquid Glass Header */}
-            <div className="flex items-start justify-between gap-4 border-b border-black/[0.06] bg-white/55 px-5 py-4 backdrop-blur-xl dark:border-white/12 dark:bg-[#1E1E20]/65 sm:px-7 sm:py-5">
-              <div>
-                <div className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300">
-                  <ShieldCheck className="h-3.5 w-3.5" />
-                  <span>Tanpa DP · Bayar Setelah ACC</span>
-                </div>
-                <h2
-                  id="order-modal-title"
-                  className="mt-1.5 text-lg font-semibold tracking-tight text-[#1D1D1F] dark:text-[#F5F5F7] sm:text-xl"
-                >
-                  Form Order &amp; Kalkulator Harga
-                </h2>
-                <p className="mt-0.5 text-xs text-[#6E6E73] dark:text-slate-400">
-                  Data otomatis tercatat rapi di sistem studio &amp; langsung
-                  terhubung ke WhatsApp.
-                </p>
-              </div>
+            {/* Sticky Header */}
+            <div className="flex items-center justify-between gap-4 border-b border-black/[0.06] bg-white/55 px-5 py-4 backdrop-blur-xl dark:border-white/12 dark:bg-[#1E1E20]/65 sm:px-7 sm:py-5">
+              <h2
+                id="order-modal-title"
+                className="text-lg font-semibold tracking-tight text-[#1D1D1F] dark:text-[#F5F5F7] sm:text-xl"
+              >
+                Form Order
+              </h2>
 
               <button
                 type="button"
@@ -387,68 +322,16 @@ export function OrderFormModal({
 
             {/* Scrollable Form Body */}
             <div className="flex-1 overflow-y-auto px-5 py-5 sm:px-7 sm:py-6">
-              {/* Member Loyalty Status OR Optional Guest Reminder */}
-              {member ? (
-                <div className="mb-5 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-sky-500/25 bg-sky-500/10 px-4 py-3 text-xs dark:bg-sky-500/15">
-                  <div className="flex items-center gap-2.5">
-                    <span className="flex h-8 w-8 items-center justify-center rounded-full bg-sky-500 text-white">
-                      <User className="h-4 w-4" />
-                    </span>
-                    <div>
-                      <p className="font-bold text-[#1D1D1F] dark:text-white">
-                        {member.full_name} · Saldo {member.points_balance} Poin
-                      </p>
-                      <p className="text-[11px] text-sky-800 dark:text-sky-200">
-                        Estimasi <strong>+{estimatedPoints} Poin</strong> masuk
-                        otomatis saat order ini selesai!
-                      </p>
-                    </div>
-                  </div>
-                  <Link
-                    href="/member"
-                    onClick={onClose}
-                    className="rounded-full bg-white/80 px-3 py-1 text-[11px] font-bold text-[#1D1D1F] hover:bg-white dark:bg-white/10 dark:text-sky-200"
-                  >
-                    Tukar Poin →
-                  </Link>
-                </div>
-              ) : (
-                <div className="mb-5 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-black/[0.08] bg-white/80 px-4 py-3 text-xs dark:border-white/12 dark:bg-[#222224]/80">
-                  <div className="flex items-center gap-2 text-[#424245] dark:text-slate-300">
-                    <Gift className="h-4 w-4 shrink-0 text-sky-500" />
-                    <span>
-                      <strong>Bisa order langsung tanpa daftar.</strong> Atau
-                      daftar Member untuk dapat{" "}
-                      <strong>+{WELCOME_BONUS_POINTS} Poin</strong> &amp;{" "}
-                      <strong>+{estimatedPoints} Poin</strong> dari order ini.
-                    </span>
-                  </div>
-                  <Link
-                    href="/login?tab=register"
-                    onClick={onClose}
-                    className="shrink-0 font-bold hover:underline"
-                    style={{ color: "var(--accent-color)" }}
-                  >
-                    Masuk / Daftar →
-                  </Link>
-                </div>
-              )}
-
               {submittedInfo && (
                 <div className="mb-5 rounded-3xl border border-emerald-500/30 bg-emerald-50/90 p-4 dark:bg-emerald-500/15">
                   <div className="flex items-start gap-3">
                     <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-emerald-600 dark:text-emerald-400" />
                     <div className="flex-1">
-                      <p className="text-sm font-extrabold text-emerald-950 dark:text-emerald-200">
-                        Order Tercatat! Kode: {submittedInfo.orderCode}
+                      <p className="text-sm font-bold text-emerald-950 dark:text-emerald-200">
+                        Order Tercatat · {submittedInfo.orderCode}
                       </p>
                       <p className="mt-0.5 text-xs text-emerald-800 dark:text-emerald-300/90">
-                        Data pesananmu sudah masuk ke sistem ALAMDA CREACTIVE STUDIO
-                        {submittedInfo.pointsEarned > 0
-                          ? ` (+${submittedInfo.pointsEarned} Poin akan masuk otomatis saat order selesai)`
-                          : ""}
-                        . Jika tab WhatsApp belum terbuka otomatis, klik tombol
-                        di bawah ini:
+                        Pesanan diterima. Lanjutkan konfirmasi lewat WhatsApp:
                       </p>
                       <a
                         href={submittedInfo.waUrl}
@@ -457,7 +340,7 @@ export function OrderFormModal({
                         className="mt-2.5 inline-flex items-center gap-1.5 rounded-full bg-emerald-600 px-4 py-2 text-xs font-bold text-white shadow-sm hover:bg-emerald-700"
                       >
                         <ExternalLink className="h-3.5 w-3.5" />
-                        Lanjut Chat WhatsApp Mindaooo
+                        Buka WhatsApp
                       </a>
                     </div>
                   </div>
@@ -469,22 +352,45 @@ export function OrderFormModal({
                 onSubmit={handleSubmit}
                 className="space-y-5"
               >
-                <div>
-                  <label
-                    htmlFor="modal-order-nama"
-                    className="mb-1.5 block text-sm font-semibold text-[#1D1D1F] dark:text-slate-100"
-                  >
-                    1. Nama Lengkap <span className="text-rose-500">*</span>
-                  </label>
-                  <input
-                    id="modal-order-nama"
-                    type="text"
-                    required
-                    value={nama}
-                    onChange={(e) => setNama(e.target.value)}
-                    placeholder="Contoh: Raka Pratama"
-                    className="w-full rounded-2xl border border-black/10 bg-white px-4 py-3 text-sm text-[#1D1D1F] outline-none transition-all focus:border-black/30 focus:ring-4 focus:ring-black/[0.05] dark:border-white/12 dark:bg-[#222224] dark:text-white dark:placeholder:text-slate-500 dark:focus:border-sky-400/50"
-                  />
+                <div className="grid gap-3.5 sm:grid-cols-2">
+                  <div>
+                    <label
+                      htmlFor="modal-order-nama"
+                      className="mb-1.5 block text-sm font-semibold text-[#1D1D1F] dark:text-slate-100"
+                    >
+                      1. Nama Lengkap <span className="text-rose-500">*</span>
+                    </label>
+                    <input
+                      id="modal-order-nama"
+                      type="text"
+                      required
+                      value={nama}
+                      onChange={(e) => setNama(e.target.value)}
+                      placeholder="Contoh: Raka Pratama"
+                      className="w-full rounded-2xl border border-black/10 bg-white px-4 py-3 text-sm text-[#1D1D1F] outline-none transition-all focus:border-black/30 focus:ring-4 focus:ring-black/[0.05] dark:border-white/12 dark:bg-[#222224] dark:text-white dark:placeholder:text-slate-500 dark:focus:border-sky-400/50"
+                    />
+                  </div>
+
+                  <div>
+                    <label
+                      htmlFor="modal-order-wa"
+                      className="mb-1.5 block text-sm font-semibold text-[#1D1D1F] dark:text-slate-100"
+                    >
+                      Nomor WhatsApp <span className="text-rose-500">*</span>
+                    </label>
+                    <div className="relative">
+                      <Phone className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-emerald-600 dark:text-emerald-400" />
+                      <input
+                        id="modal-order-wa"
+                        type="tel"
+                        required
+                        value={whatsapp}
+                        onChange={(e) => setWhatsapp(e.target.value)}
+                        placeholder="08xxxxxxxxxx"
+                        className="w-full rounded-2xl border border-black/10 bg-white py-3 pl-10 pr-4 text-sm text-[#1D1D1F] outline-none transition-all focus:border-black/30 focus:ring-4 focus:ring-black/[0.05] dark:border-white/12 dark:bg-[#222224] dark:text-white dark:placeholder:text-slate-500"
+                      />
+                    </div>
+                  </div>
                 </div>
 
                 {/* 2 & 3. Username Akun Instagram & TikTok */}
@@ -904,34 +810,6 @@ export function OrderFormModal({
                   </div>
                 </label>
 
-                {/* Optional Member Voucher Picker */}
-                {member && activeMemberVouchers.length > 0 && (
-                  <div className="rounded-2xl border border-emerald-500/25 bg-emerald-500/[0.08] p-4">
-                    <label
-                      htmlFor="modal-order-voucher"
-                      className="mb-1.5 flex items-center gap-1.5 text-xs font-bold text-emerald-800 dark:text-emerald-200"
-                    >
-                      <Ticket className="h-4 w-4" />
-                      Gunakan Voucher Hadiah Poin Kamu (Opsional)
-                    </label>
-                    <select
-                      id="modal-order-voucher"
-                      value={selectedVoucherCode}
-                      onChange={(e) => setSelectedVoucherCode(e.target.value)}
-                      className="w-full rounded-xl border border-emerald-500/25 bg-white px-3.5 py-2.5 text-xs font-semibold text-[#1D1D1F] outline-none dark:bg-[#222224] dark:text-white"
-                    >
-                      <option value="">
-                        Tidak pakai voucher (simpan untuk nanti)
-                      </option>
-                      {activeMemberVouchers.map((v) => (
-                        <option key={v.code} value={v.code}>
-                          {v.code} · {v.title}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                )}
-
                 {/* Google Drive Link */}
                 <div>
                   <label
@@ -1002,9 +880,6 @@ export function OrderFormModal({
                         + Fast Track
                       </span>
                     )}
-                    <span className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
-                      Revisi Tanpa Batas
-                    </span>
                   </div>
                 </div>
 

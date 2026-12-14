@@ -1,6 +1,6 @@
 import crypto from "crypto";
 import { revalidatePath } from "next/cache";
-import { readLocalStore, writeLocalStore } from "@/lib/local-store";
+import { readStoreAsync, writeStoreAsync } from "@/lib/local-store";
 import { hashPassword, toPublicMember } from "@/lib/member-auth";
 import { generateMemberCode, WELCOME_BONUS_POINTS } from "@/lib/loyalty";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
@@ -127,7 +127,7 @@ export async function findOrCreateGoogleMember(
   }
 
   // Local persistent mode
-  const store = readLocalStore();
+  const store = await readStoreAsync();
   const existing = store.members.find((m) => m.email.toLowerCase() === email);
 
   if (existing) {
@@ -138,7 +138,7 @@ export async function findOrCreateGoogleMember(
       auth_provider: existing.auth_provider || "google",
       updated_at: nowIso,
     };
-    writeLocalStore({
+    await writeStoreAsync({
       ...store,
       members: store.members.map((m) => (m.id === existing.id ? updated : m)),
     });
@@ -178,7 +178,7 @@ export async function findOrCreateGoogleMember(
     created_at: nowIso,
   };
 
-  writeLocalStore({
+  await writeStoreAsync({
     ...store,
     members: [newMember, ...store.members],
     pointTransactions: [welcomeTx, ...store.pointTransactions],

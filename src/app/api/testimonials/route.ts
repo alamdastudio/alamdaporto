@@ -1,9 +1,9 @@
 import { NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
 import { getAdminSession } from "@/lib/admin-auth";
-import { readLocalStore, writeLocalStore } from "@/lib/local-store";
+import { readStoreAsync, writeStoreAsync } from "@/lib/local-store";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
-import { createServerSupabaseClient } from "@/lib/supabase/server";
+import { createAdminSupabaseClient } from "@/lib/supabase/server";
 import { Testimonial } from "@/types/database";
 
 export async function POST(req: Request) {
@@ -37,7 +37,7 @@ export async function POST(req: Request) {
     }
 
     if (isSupabaseConfigured()) {
-      const supabase = await createServerSupabaseClient();
+      const supabase = await createAdminSupabaseClient();
       const { data, error } = await supabase!
         .from("testimonials")
         .insert(payload)
@@ -54,13 +54,13 @@ export async function POST(req: Request) {
       return NextResponse.json(data, { status: 201 });
     }
 
-    const store = readLocalStore();
+    const store = await readStoreAsync();
     const created: Testimonial = {
       id: `testi-${Date.now()}`,
       ...payload,
       created_at: new Date().toISOString(),
     };
-    writeLocalStore({
+    await writeStoreAsync({
       ...store,
       testimonials: [created, ...store.testimonials],
     });

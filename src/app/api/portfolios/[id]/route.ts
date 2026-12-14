@@ -7,7 +7,7 @@ import {
   writeStoreAsync,
 } from "@/lib/local-store";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
-import { createServerSupabaseClient } from "@/lib/supabase/server";
+import { createAdminSupabaseClient } from "@/lib/supabase/server";
 import { Portfolio } from "@/types/database";
 
 export const dynamic = "force-dynamic";
@@ -25,7 +25,7 @@ export async function PATCH(
   const body = (await req.json()) as Partial<Portfolio>;
 
   if (isSupabaseConfigured()) {
-    const supabase = await createServerSupabaseClient();
+    const supabase = await createAdminSupabaseClient();
     if (!supabase) {
       return NextResponse.json(
         { error: "Supabase tidak tersedia." },
@@ -164,7 +164,7 @@ export async function DELETE(
   const { id } = await context.params;
 
   if (isSupabaseConfigured()) {
-    const supabase = await createServerSupabaseClient();
+    const supabase = await createAdminSupabaseClient();
     if (!supabase) {
       return NextResponse.json(
         { error: "Supabase tidak tersedia." },

@@ -3,7 +3,7 @@ import { revalidatePath } from "next/cache";
 import { getAdminSession } from "@/lib/admin-auth";
 import { readStoreAsync, writeStoreAsync } from "@/lib/local-store";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
-import { createServerSupabaseClient } from "@/lib/supabase/server";
+import { createAdminSupabaseClient } from "@/lib/supabase/server";
 import { SiteSettings } from "@/types/database";
 
 export const dynamic = "force-dynamic";
@@ -11,7 +11,7 @@ export const dynamic = "force-dynamic";
 export async function GET() {
   let payload: SiteSettings;
   if (isSupabaseConfigured()) {
-    const supabase = await createServerSupabaseClient();
+    const supabase = await createAdminSupabaseClient();
     const { data } = (await supabase
       ?.from("settings")
       .select("*")
@@ -39,7 +39,7 @@ export async function PUT(req: Request) {
     const body = (await req.json()) as Partial<SiteSettings>;
 
     if (isSupabaseConfigured()) {
-      const supabase = await createServerSupabaseClient();
+      const supabase = await createAdminSupabaseClient();
       if (!supabase) {
         return NextResponse.json(
           { error: "Supabase tidak tersedia." },

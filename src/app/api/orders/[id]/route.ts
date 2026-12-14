@@ -2,9 +2,9 @@ import { NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
 import { getAdminSession } from "@/lib/admin-auth";
 import { normalizeExternalUrl } from "@/lib/utils";
-import { readLocalStore, writeLocalStore } from "@/lib/local-store";
+import { readStoreAsync, writeStoreAsync } from "@/lib/local-store";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
-import { createServerSupabaseClient } from "@/lib/supabase/server";
+import { createAdminSupabaseClient } from "@/lib/supabase/server";
 import {
   ClientOrder,
   MemberAccount,
@@ -96,7 +96,7 @@ export async function PATCH(
     }
 
     if (isSupabaseConfigured()) {
-      const supabase = await createServerSupabaseClient();
+      const supabase = await createAdminSupabaseClient();
       if (!supabase) {
         return NextResponse.json(
           { error: "Supabase tidak tersedia." },
@@ -178,7 +178,7 @@ export async function PATCH(
       });
     }
 
-    const store = readLocalStore();
+    const store = await readStoreAsync();
     const exists = store.orders.find((o) => o.id === id);
     if (!exists) {
       return NextResponse.json(
@@ -225,7 +225,7 @@ export async function PATCH(
       nextPointTransactions = [earnTx, ...store.pointTransactions];
     }
 
-    writeLocalStore({
+    await writeStoreAsync({
       ...store,
       orders: store.orders.map((o) => (o.id === id ? updatedOrder : o)),
       members: nextMembers,
@@ -259,15 +259,15 @@ export async function DELETE(
   const { id } = await context.params;
 
   if (isSupabaseConfigured()) {
-    const supabase = await createServerSupabaseClient();
+    const supabase = await createAdminSupabaseClient();
     await supabase?.from("client_orders").delete().eq("id", id);
     revalidatePath("/admin");
     revalidatePath("/admin/orders");
     return NextResponse.json({ ok: true });
   }
 
-  const store = readLocalStore();
-  writeLocalStore({
+  const store = await readStoreAsync();
+  await writeStoreAsync({
     ...store,
     orders: store.orders.filter((o) => o.id !== id),
   });

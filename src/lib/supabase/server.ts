@@ -1,6 +1,11 @@
 import { createServerClient, type CookieOptions } from "@supabase/ssr";
+import { createClient as createSupabaseJsClient } from "@supabase/supabase-js";
 import { cookies } from "next/headers";
-import { getSupabaseConfig, isSupabaseConfigured } from "./config";
+import {
+  getSupabaseConfig,
+  getSupabaseServiceRoleKey,
+  isSupabaseConfigured,
+} from "./config";
 
 export async function createServerSupabaseClient() {
   if (!isSupabaseConfigured()) {
@@ -32,4 +37,28 @@ export async function createServerSupabaseClient() {
       },
     },
   });
+}
+
+/**
+ * Server-only privileged Supabase client (uses SUPABASE_SERVICE_ROLE_KEY when set).
+ * Always verify getAdminSession() / getMemberSession() before calling this in API routes!
+ * Falls back to cookie-scoped createServerSupabaseClient() if no service role key is set.
+ */
+export async function createAdminSupabaseClient() {
+  if (!isSupabaseConfigured()) {
+    return null;
+  }
+
+  const { url } = getSupabaseConfig();
+  const serviceKey = getSupabaseServiceRoleKey();
+  if (serviceKey) {
+    return createSupabaseJsClient(url, serviceKey, {
+      auth: {
+        persistSession: false,
+        autoRefreshToken: false,
+      },
+    });
+  }
+
+  return createServerSupabaseClient();
 }

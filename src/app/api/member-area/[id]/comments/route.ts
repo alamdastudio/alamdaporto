@@ -3,7 +3,7 @@ import { revalidatePath } from "next/cache";
 import { getAdminSession } from "@/lib/admin-auth";
 import { getMemberSession } from "@/lib/member-auth";
 import { fetchMemberShowcaseComments } from "@/lib/data";
-import { readLocalStore, writeLocalStore } from "@/lib/local-store";
+import { readStoreAsync, writeStoreAsync } from "@/lib/local-store";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { MemberShowcaseComment } from "@/types/database";
@@ -84,7 +84,7 @@ export async function POST(
       return NextResponse.json(data as MemberShowcaseComment, { status: 201 });
     }
 
-    const store = readLocalStore();
+    const store = await readStoreAsync();
     const postExists = store.memberShowcases.some((s) => s.id === showcaseId);
     if (!postExists) {
       return NextResponse.json(
@@ -104,7 +104,7 @@ export async function POST(
       created_at: nowIso,
     };
 
-    writeLocalStore({
+    await writeStoreAsync({
       ...store,
       memberShowcaseComments: [...store.memberShowcaseComments, created],
     });
@@ -173,7 +173,7 @@ export async function DELETE(
     return NextResponse.json({ ok: true });
   }
 
-  const store = readLocalStore();
+  const store = await readStoreAsync();
   const target = store.memberShowcaseComments.find(
     (c) => c.id === commentId && c.showcase_id === showcaseId
   );
@@ -188,7 +188,7 @@ export async function DELETE(
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
 
-  writeLocalStore({
+  await writeStoreAsync({
     ...store,
     memberShowcaseComments: store.memberShowcaseComments.filter(
       (c) => c.id !== commentId

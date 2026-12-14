@@ -50,6 +50,7 @@ interface SlideDraft {
 
 interface PortfolioFormModalProps {
   existingPortfolio?: Portfolio | null;
+  storageMode?: "supabase" | "redis" | "local" | "vercel_ephemeral";
   onClose: () => void;
   onSaved: (portfolio: Portfolio, isEdit: boolean) => void;
 }
@@ -138,6 +139,7 @@ function getDynamicCaptionPlaceholder(
 
 export function PortfolioFormModal({
   existingPortfolio,
+  storageMode,
   onClose,
   onSaved,
 }: PortfolioFormModalProps) {
@@ -492,6 +494,17 @@ export function PortfolioFormModal({
             <X className="h-4 w-4" />
           </button>
         </div>
+
+        {storageMode === "vercel_ephemeral" && (
+          <div className="border-b border-amber-500/25 bg-amber-500/10 px-5 py-3 text-xs leading-relaxed text-amber-800 dark:text-amber-200 sm:px-7">
+            <strong>Penyimpanan Cloud Belum Terhubung:</strong> Web di Vercel ini
+            masih memakai penyimpanan sementara (<code>/tmp</code>) sehingga
+            portofolio yang diupload langsung di web akan hilang setelah refresh
+            atau restart server. Hubungkan <strong>Upstash Redis</strong> (di
+            Vercel Dashboard &gt; Storage) atau <strong>Supabase</strong>, lalu
+            Redeploy agar penyimpanan permanen.
+          </div>
+        )}
 
         {/* Scrollable 2-Column Body */}
         <div className="grid flex-1 gap-7 overflow-y-auto p-5 sm:p-7 lg:grid-cols-12">

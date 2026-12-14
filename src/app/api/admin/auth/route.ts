@@ -7,7 +7,10 @@ import {
   logoutLocalAdmin,
   verifyAdminAccessCode,
 } from "@/lib/admin-auth";
-import { isSupabaseConfigured } from "@/lib/supabase/config";
+import {
+  getSupabaseServiceRoleKey,
+  isSupabaseConfigured,
+} from "@/lib/supabase/config";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 
 export async function GET() {
@@ -45,33 +48,41 @@ export async function POST(req: Request) {
 
     if (isSupabaseConfigured()) {
       const supabase = await createServerSupabaseClient();
-      if (!supabase) {
-        return NextResponse.json(
-          { error: "Supabase client gagal dibuat." },
-          { status: 500 }
-        );
+      if (supabase) {
+        const { data, error } = await supabase.auth.signInWithPassword({
+          email,
+          password,
+        });
+
+        if (!error && data.user) {
+          return NextResponse.json({
+            ok: true,
+            email: data.user.email,
+            mode: "supabase",
+          });
+        }
       }
 
-      const { data, error } = await supabase.auth.signInWithPassword({
-        email,
-        password,
-      });
-
-      if (error || !data.user) {
-        return NextResponse.json(
-          {
-            error:
-              "Email atau password salah. Pastikan akun administrator sudah terdaftar di Supabase Auth.",
-          },
-          { status: 401 }
-        );
+      // If SUPABASE_SERVICE_ROLE_KEY is configured (standard on Vercel Supabase integration),
+      // allow studio admin credentials after passing the ALAMDA2026 gate so Admin is never locked out.
+      if (getSupabaseServiceRoleKey()) {
+        const fallback = await loginLocalAdmin(email, password);
+        if (fallback.ok) {
+          return NextResponse.json({
+            ok: true,
+            email,
+            mode: "supabase",
+          });
+        }
       }
 
-      return NextResponse.json({
-        ok: true,
-        email: data.user.email,
-        mode: "supabase",
-      });
+      return NextResponse.json(
+        {
+          error:
+            "Email atau password salah. Gunakan akun Supabase Auth atau kredensial Admin studio.",
+        },
+        { status: 401 }
+      );
     }
 
     const res = await loginLocalAdmin(email, password);
@@ -96,9 +107,8 @@ export async function DELETE() {
   if (isSupabaseConfigured()) {
     const supabase = await createServerSupabaseClient();
     await supabase?.auth.signOut();
-  } else {
-    await logoutLocalAdmin();
   }
+  await logoutLocalAdmin();
   await clearAdminGateCookie();
   return NextResponse.json({ ok: true });
 }

@@ -5,7 +5,10 @@ import {
 } from "@/data/dummy-data";
 import { readLocalStore, readStoreAsync } from "@/lib/local-store";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
-import { createServerSupabaseClient } from "@/lib/supabase/server";
+import {
+  createAdminSupabaseClient,
+  createServerSupabaseClient,
+} from "@/lib/supabase/server";
 import {
   ClientOrder,
   MemberAccount,
@@ -45,7 +48,7 @@ export async function fetchCommentsByPortfolioId(
   portfolioId: string
 ): Promise<PortfolioComment[]> {
   if (!isSupabaseConfigured()) {
-    const store = readLocalStore();
+    const store = await readStoreAsync();
     return store.comments
       .filter((c) => c.portfolio_id === portfolioId)
       .sort(
@@ -68,6 +71,59 @@ export async function fetchCommentsByPortfolioId(
   }
 }
 
+async function seedRealPortfoliosToSupabase(): Promise<Portfolio[] | null> {
+  try {
+    const adminSupabase = await createAdminSupabaseClient();
+    if (!adminSupabase) return null;
+    const bundled = readLocalStore().portfolios;
+    if (!bundled || bundled.length === 0) return null;
+
+    const rows = bundled.map((p) => ({
+      title: p.title,
+      slug: p.slug,
+      category: p.category,
+      media_type: p.media_type === "instastory" ? "instastory" : "feed",
+      design_concept: p.design_concept || null,
+      caption: p.caption || "",
+      cover_image: p.cover_image || p.slides[0] || "",
+      slides: p.slides || [],
+      slide_count: p.slide_count || (p.slides || []).length || 1,
+      instagram_url: p.instagram_url || null,
+      status: p.status === "draft" ? "draft" : "published",
+      is_featured_hero: Boolean(p.is_featured_hero),
+      is_featured_autoplay: Boolean(p.is_featured_autoplay),
+      likes_count: typeof p.likes_count === "number" ? p.likes_count : 0,
+      posted_at: p.posted_at || new Date().toISOString().split("T")[0],
+    }));
+
+    let { data, error } = await adminSupabase
+      .from("portfolios")
+      .upsert(rows, { onConflict: "slug" })
+      .select();
+
+    if (error && /is_featured_autoplay/i.test(error.message)) {
+      const fallbackRows = rows.map((row) => {
+        const copy = { ...row } as Record<string, unknown>;
+        delete copy.is_featured_autoplay;
+        return copy;
+      });
+      const retry = await adminSupabase
+        .from("portfolios")
+        .upsert(fallbackRows, { onConflict: "slug" })
+        .select();
+      data = retry.data;
+      error = retry.error;
+    }
+
+    if (error || !data) return null;
+    return data.map((row) =>
+      normalizePortfolioRow(row as Record<string, unknown>)
+    );
+  } catch {
+    return null;
+  }
+}
+
 export async function fetchPublishedPortfolios(): Promise<Portfolio[]> {
   if (!isSupabaseConfigured()) {
     const store = await readStoreAsync();
@@ -76,7 +132,9 @@ export async function fetchPublishedPortfolios(): Promise<Portfolio[]> {
 
   try {
     const supabase = await createServerSupabaseClient();
-    if (!supabase) return DUMMY_PORTFOLIOS;
+    if (!supabase) {
+      return readLocalStore().portfolios.filter((p) => p.status === "published");
+    }
 
     const { data, error } = await supabase
       .from("portfolios")
@@ -86,14 +144,22 @@ export async function fetchPublishedPortfolios(): Promise<Portfolio[]> {
       .order("created_at", { ascending: false });
 
     if (error || !data) {
-      return DUMMY_PORTFOLIOS;
+      return readLocalStore().portfolios.filter((p) => p.status === "published");
+    }
+
+    if (data.length === 0) {
+      const seeded = await seedRealPortfoliosToSupabase();
+      if (seeded && seeded.length > 0) {
+        return seeded.filter((p) => p.status === "published");
+      }
+      return readLocalStore().portfolios.filter((p) => p.status === "published");
     }
 
     return data.map((row) =>
       normalizePortfolioRow(row as Record<string, unknown>)
     );
   } catch {
-    return DUMMY_PORTFOLIOS;
+    return readLocalStore().portfolios.filter((p) => p.status === "published");
   }
 }
 
@@ -103,8 +169,8 @@ export async function fetchAllPortfoliosAdmin(): Promise<Portfolio[]> {
   }
 
   try {
-    const supabase = await createServerSupabaseClient();
-    if (!supabase) return DUMMY_PORTFOLIOS;
+    const supabase = await createAdminSupabaseClient();
+    if (!supabase) return readLocalStore().portfolios;
 
     const { data, error } = await supabase
       .from("portfolios")
@@ -112,14 +178,20 @@ export async function fetchAllPortfoliosAdmin(): Promise<Portfolio[]> {
       .order("created_at", { ascending: false });
 
     if (error || !data) {
-      return DUMMY_PORTFOLIOS;
+      return readLocalStore().portfolios;
+    }
+
+    if (data.length === 0) {
+      const seeded = await seedRealPortfoliosToSupabase();
+      if (seeded && seeded.length > 0) return seeded;
+      return readLocalStore().portfolios;
     }
 
     return data.map((row) =>
       normalizePortfolioRow(row as Record<string, unknown>)
     );
   } catch {
-    return DUMMY_PORTFOLIOS;
+    return readLocalStore().portfolios;
   }
 }
 
@@ -234,7 +306,7 @@ export async function fetchTestimonials(): Promise<Testimonial[]> {
 
 export async function fetchAllOrdersAdmin(): Promise<ClientOrder[]> {
   if (!isSupabaseConfigured()) {
-    const store = readLocalStore();
+    const store = await readStoreAsync();
     return [...store.orders].sort(
       (a, b) =>
         new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
@@ -262,7 +334,7 @@ export async function fetchAllOrdersAdmin(): Promise<ClientOrder[]> {
 
 export async function fetchAllMembersAdmin(): Promise<MemberPublic[]> {
   if (!isSupabaseConfigured()) {
-    const store = readLocalStore();
+    const store = await readStoreAsync();
     return [...store.members]
       .sort(
         (a, b) =>
@@ -289,7 +361,7 @@ export async function fetchMemberOrders(
   memberId: string
 ): Promise<ClientOrder[]> {
   if (!isSupabaseConfigured()) {
-    const store = readLocalStore();
+    const store = await readStoreAsync();
     return store.orders
       .filter((o) => o.member_id === memberId)
       .sort(
@@ -316,7 +388,7 @@ export async function fetchMemberPointTransactions(
   memberId: string
 ): Promise<PointTransaction[]> {
   if (!isSupabaseConfigured()) {
-    const store = readLocalStore();
+    const store = await readStoreAsync();
     return store.pointTransactions
       .filter((t) => t.member_id === memberId)
       .sort(
@@ -343,7 +415,7 @@ export async function fetchMemberShowcases(
   memberId?: string
 ): Promise<MemberShowcasePost[]> {
   if (!isSupabaseConfigured()) {
-    const store = readLocalStore();
+    const store = await readStoreAsync();
     const list = memberId
       ? store.memberShowcases.filter((s) => s.member_id === memberId)
       : store.memberShowcases;
@@ -397,7 +469,7 @@ export async function fetchMemberShowcaseComments(
   showcaseId?: string
 ): Promise<MemberShowcaseComment[]> {
   if (!isSupabaseConfigured()) {
-    const store = readLocalStore();
+    const store = await readStoreAsync();
     const list = showcaseId
       ? store.memberShowcaseComments.filter((c) => c.showcase_id === showcaseId)
       : store.memberShowcaseComments;
@@ -428,7 +500,7 @@ export async function fetchAllPointTransactionsAdmin(): Promise<
   PointTransaction[]
 > {
   if (!isSupabaseConfigured()) {
-    const store = readLocalStore();
+    const store = await readStoreAsync();
     return [...store.pointTransactions].sort(
       (a, b) =>
         new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
@@ -456,7 +528,7 @@ export async function fetchMemberLeaderboard(
   let showcases: MemberShowcasePost[] = [];
 
   if (!isSupabaseConfigured()) {
-    const store = readLocalStore();
+    const store = await readStoreAsync();
     members = store.members.map(toPublicMember);
     orders = store.orders;
     showcases = store.memberShowcases;
@@ -652,7 +724,7 @@ export function summarizeVisits(visits: SiteVisitEvent[]): VisitorAnalyticsSumma
 
 export async function fetchVisitorAnalytics(): Promise<VisitorAnalyticsSummary> {
   if (!isSupabaseConfigured()) {
-    const store = readLocalStore();
+    const store = await readStoreAsync();
     return summarizeVisits(store.visits || []);
   }
 

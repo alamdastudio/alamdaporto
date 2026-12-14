@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
 import { getAdminSession } from "@/lib/admin-auth";
 import { getMemberSession } from "@/lib/member-auth";
-import { readLocalStore, writeLocalStore } from "@/lib/local-store";
+import { readStoreAsync, writeStoreAsync } from "@/lib/local-store";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 
@@ -58,7 +58,7 @@ export async function DELETE(
     return NextResponse.json({ ok: true });
   }
 
-  const store = readLocalStore();
+  const store = await readStoreAsync();
   const target = store.memberShowcases.find((s) => s.id === id);
   if (!target) {
     return NextResponse.json(
@@ -74,7 +74,7 @@ export async function DELETE(
     );
   }
 
-  writeLocalStore({
+  await writeStoreAsync({
     ...store,
     memberShowcases: store.memberShowcases.filter((s) => s.id !== id),
   });

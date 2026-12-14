@@ -2,17 +2,16 @@
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
-import { Menu, X, User } from "lucide-react";
+import { Menu, X } from "lucide-react";
 import {
   ThemeModeToggle,
   useSiteSettings,
 } from "@/components/providers/SiteThemeProvider";
-import { MemberPublic } from "@/types/database";
 import { cn } from "@/lib/utils";
 
 const NAV_LINKS = [
+  { label: "Home", href: "/#hero-top" },
   { label: "Portofolio", href: "/#portfolio" },
-  { label: "Member Area", href: "/member-area" },
   { label: "Cara Order", href: "/#cara-order" },
   { label: "Harga", href: "/#harga" },
   { label: "Tentang Kami", href: "/#tentang-kami" },
@@ -21,15 +20,12 @@ const NAV_LINKS = [
 
 export function Navbar({
   isAdmin: _isAdmin = false,
-  member = null,
   onOpenOrder,
 }: {
   isAdmin?: boolean;
-  member?: MemberPublic | null;
   onOpenOrder?: () => void;
 }) {
   void _isAdmin;
-  const firstName = member?.full_name.split(" ")[0] || "";
   const { settings } = useSiteSettings();
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -112,42 +108,6 @@ export function Navbar({
             <ThemeModeToggle compact />
           </div>
 
-          {member ? (
-            <Link
-              href="/member"
-              title="Buka Member Dashboard & Poin"
-              className="hidden items-center gap-2 rounded-full border border-black/[0.08] bg-black/[0.03] py-1 pl-1.5 pr-3 text-xs font-semibold text-[#1D1D1F] transition-colors hover:bg-black/[0.06] dark:border-white/10 dark:bg-white/[0.06] dark:text-zinc-100 dark:hover:bg-white/[0.1] sm:inline-flex"
-            >
-              {member.avatar_url ? (
-                /* eslint-disable-next-line @next/next/no-img-element */
-                <img
-                  src={member.avatar_url}
-                  alt={member.full_name}
-                  className="h-6 w-6 rounded-full object-cover"
-                />
-              ) : (
-                <span
-                  className="flex h-6 w-6 items-center justify-center rounded-full text-[11px] font-bold text-white"
-                  style={{ backgroundColor: "var(--accent-color)" }}
-                >
-                  {firstName.slice(0, 1).toUpperCase()}
-                </span>
-              )}
-              <span className="max-w-[80px] truncate">{firstName}</span>
-              <span className="tabular-nums text-[11px] font-semibold text-[#6E6E73] dark:text-zinc-400">
-                {member.points_balance} pt
-              </span>
-            </Link>
-          ) : (
-            <Link
-              href="/login"
-              className="hidden items-center gap-1.5 rounded-full px-3 py-2 text-[13px] font-medium text-[#1D1D1F]/80 transition-colors hover:bg-black/[0.05] hover:text-[#1D1D1F] dark:text-[#F5F5F7]/80 dark:hover:bg-white/[0.08] dark:hover:text-white sm:inline-flex"
-            >
-              <User className="h-3.5 w-3.5" />
-              <span>Masuk</span>
-            </Link>
-          )}
-
           {/* Direct Order CTA visible on Mobile (compact) + iPad + Desktop */}
           {onOpenOrder ? (
             <button
@@ -216,29 +176,7 @@ export function Navbar({
               <ThemeModeToggle />
             </div>
 
-            <div className="mt-3 grid grid-cols-2 gap-2.5">
-              {member ? (
-                <Link
-                  href="/member"
-                  onClick={() => setMobileOpen(false)}
-                  className="liquid-glass-pill flex items-center justify-center gap-1.5 rounded-full py-3 text-center text-xs font-semibold text-[#1D1D1F] dark:text-zinc-100"
-                >
-                  <span className="truncate">{firstName}</span>
-                  <span className="tabular-nums text-[#6E6E73] dark:text-zinc-400">
-                    ({member.points_balance} pt)
-                  </span>
-                </Link>
-              ) : (
-                <Link
-                  href="/login"
-                  onClick={() => setMobileOpen(false)}
-                  className="liquid-glass-pill flex items-center justify-center gap-1.5 rounded-full py-3 text-center text-xs font-semibold text-[#1D1D1F] dark:text-white"
-                >
-                  <User className="h-3.5 w-3.5" />
-                  Masuk / Daftar
-                </Link>
-              )}
-
+            <div className="mt-3">
               {onOpenOrder ? (
                 <button
                   type="button"
@@ -246,7 +184,7 @@ export function Navbar({
                     setMobileOpen(false);
                     onOpenOrder();
                   }}
-                  className="liquid-glass-btn-primary block w-full cursor-pointer rounded-full py-3 text-center text-xs font-semibold text-white"
+                  className="liquid-glass-btn-primary block min-h-[46px] w-full cursor-pointer rounded-full py-3 text-center text-sm font-semibold text-white"
                 >
                   Order Sekarang
                 </button>
@@ -254,7 +192,7 @@ export function Navbar({
                 <Link
                   href="/?order=1"
                   onClick={() => setMobileOpen(false)}
-                  className="liquid-glass-btn-primary block w-full rounded-full py-3 text-center text-xs font-semibold text-white"
+                  className="liquid-glass-btn-primary block min-h-[46px] w-full rounded-full py-3 text-center text-sm font-semibold text-white"
                 >
                   Order Sekarang
                 </Link>

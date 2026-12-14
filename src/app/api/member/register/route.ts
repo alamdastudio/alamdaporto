@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
-import { readLocalStore, writeLocalStore } from "@/lib/local-store";
+import { readStoreAsync, writeStoreAsync } from "@/lib/local-store";
 import {
   hashPassword,
   setMemberSessionCookie,
@@ -126,7 +126,7 @@ export async function POST(req: Request) {
       );
     }
 
-    const store = readLocalStore();
+    const store = await readStoreAsync();
     if (store.members.some((m) => m.email.toLowerCase() === email)) {
       return NextResponse.json(
         { error: "Email ini sudah terdaftar sebagai Member. Silakan login." },
@@ -164,7 +164,7 @@ export async function POST(req: Request) {
       created_at: nowIso,
     };
 
-    writeLocalStore({
+    await writeStoreAsync({
       ...store,
       members: [newMember, ...store.members],
       pointTransactions: [welcomeTx, ...store.pointTransactions],

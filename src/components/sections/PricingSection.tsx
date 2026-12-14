@@ -143,8 +143,8 @@ export function PricingSection({
       className="scroll-mt-16 bg-[#FBFBFD] pb-16 transition-colors duration-300 dark:bg-[#1C1C1C] sm:pb-20 lg:pb-28"
     >
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-        {/* Centered First-Fold Pricelist View (exact 100dvh - navbar height, zero top divider) */}
-        <div className="flex min-h-[calc(100dvh-4rem)] flex-col justify-center py-6 sm:py-8">
+        {/* Centered First-Fold Pricelist View (fluid on phone, exact centered viewport on desktop) */}
+        <div className="flex min-h-0 flex-col justify-center py-8 sm:py-10 lg:min-h-[calc(100dvh-4rem)] lg:py-8">
           {/* Section Heading */}
           <div className="mx-auto max-w-3xl text-center">
             <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#6E6E73] dark:text-zinc-400">

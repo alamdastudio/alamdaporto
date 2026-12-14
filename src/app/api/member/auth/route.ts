@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { readLocalStore } from "@/lib/local-store";
+import { readStoreAsync } from "@/lib/local-store";
 import {
   clearMemberSessionCookie,
   getMemberSession,
@@ -64,7 +64,7 @@ export async function POST(req: Request) {
         if (byIg) account = byIg as MemberAccount;
       }
     } else {
-      const store = readLocalStore();
+      const store = await readStoreAsync();
       account =
         store.members.find(
           (m) =>

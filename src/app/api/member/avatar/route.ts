@@ -2,12 +2,14 @@ import { NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
 import { getMemberSession, toPublicMember } from "@/lib/member-auth";
 import {
-  readLocalStore,
+  isRedisStoreConfigured,
+  readStoreAsync,
   saveUploadedFileLocally,
-  writeLocalStore,
+  saveUploadedFileToRedis,
+  writeStoreAsync,
 } from "@/lib/local-store";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
-import { createServerSupabaseClient } from "@/lib/supabase/server";
+import { createAdminSupabaseClient } from "@/lib/supabase/server";
 import { MemberAccount } from "@/types/database";
 
 const MAX_AVATAR_BYTES = 5 * 1024 * 1024; // 5 MB
@@ -66,7 +68,7 @@ export async function POST(req: Request) {
     let avatarUrl: string;
 
     if (isSupabaseConfigured()) {
-      const supabase = await createServerSupabaseClient();
+      const supabase = await createAdminSupabaseClient();
       if (!supabase) {
         return NextResponse.json(
           { error: "Koneksi Supabase gagal." },
@@ -118,8 +120,15 @@ export async function POST(req: Request) {
       });
     }
 
-    avatarUrl = saveUploadedFileLocally("member-avatars", filename, buffer);
-    const store = readLocalStore();
+    avatarUrl = isRedisStoreConfigured()
+      ? await saveUploadedFileToRedis(
+          "member-avatars",
+          filename,
+          buffer,
+          file.type || "image/webp"
+        )
+      : saveUploadedFileLocally("member-avatars", filename, buffer);
+    const store = await readStoreAsync();
     const target = store.members.find((m) => m.id === sessionMember.id);
     if (!target) {
       return NextResponse.json(
@@ -134,7 +143,7 @@ export async function POST(req: Request) {
       updated_at: nowIso,
     };
 
-    writeLocalStore({
+    await writeStoreAsync({
       ...store,
       members: store.members.map((m) =>
         m.id === target.id ? updatedMember : m

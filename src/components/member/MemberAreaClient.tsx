@@ -727,7 +727,6 @@ export function MemberAreaClient({
   return (
     <div className="min-h-screen bg-transparent">
       <Navbar
-        member={member}
         isAdmin={isAdmin}
         onOpenOrder={() => setOrderModalOpen(true)}
       />
@@ -1178,7 +1177,6 @@ export function MemberAreaClient({
       <OrderFormModal
         isOpen={orderModalOpen}
         selectedPreset={{ serviceType: "feed", quantity: 10 }}
-        member={member}
         onClose={() => setOrderModalOpen(false)}
       />
     </div>

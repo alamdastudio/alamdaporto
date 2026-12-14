@@ -328,7 +328,7 @@ export function AutoPlayShowcaseIntro({
   return (
     <MotionSection
       id="preview-karya"
-      className="flex min-h-[calc(100dvh-4rem)] scroll-mt-16 flex-col justify-center bg-[#FBFBFD] py-10 transition-colors duration-300 dark:bg-[#1C1C1C] sm:py-14"
+      className="flex min-h-0 scroll-mt-16 flex-col justify-center bg-[#FBFBFD] py-8 transition-colors duration-300 dark:bg-[#1C1C1C] sm:py-12 lg:min-h-[calc(100dvh-4rem)] lg:py-14"
     >
       <div className="mx-auto w-full max-w-6xl px-3 sm:px-6 lg:px-8">
         {/* Sculptural Recessed Studio Room centered cleanly inside 1 viewport */}
@@ -337,18 +337,18 @@ export function AutoPlayShowcaseIntro({
           <SpatialStage4D>
             <div
               className={cn(
-                "group/reel mx-auto grid items-center gap-5 lg:gap-6",
+                "no-scrollbar group/reel mx-auto flex snap-x snap-mandatory gap-4 overflow-x-auto pb-2 sm:grid sm:items-center sm:gap-5 sm:overflow-visible sm:pb-0 lg:gap-6",
                 featuredPosts.length === 1
-                  ? "max-w-[340px] grid-cols-1"
+                  ? "max-w-[340px] sm:grid-cols-1"
                   : featuredPosts.length === 2
-                  ? "max-w-[680px] grid-cols-1 sm:grid-cols-2"
-                  : "max-w-[1000px] grid-cols-1 sm:grid-cols-3"
+                  ? "max-w-[680px] sm:grid-cols-2"
+                  : "max-w-[1000px] sm:grid-cols-3"
               )}
             >
               {featuredPosts.map((portfolio, idx) => (
                 <div
                   key={portfolio.id}
-                  className="relative h-full transition-all duration-300 ease-out lg:group-hover/reel:scale-[0.97] lg:group-hover/reel:opacity-70 lg:hover:!z-20 lg:hover:!scale-[1.055] lg:hover:!-translate-y-2 lg:hover:!opacity-100"
+                  className="relative h-full w-[78vw] max-w-[310px] shrink-0 snap-center transition-all duration-300 ease-out sm:w-auto sm:max-w-none lg:group-hover/reel:scale-[0.97] lg:group-hover/reel:opacity-70 lg:hover:!z-20 lg:hover:!scale-[1.055] lg:hover:!-translate-y-2 lg:hover:!opacity-100"
                 >
                   <AutoPlayFeedCard
                     portfolio={portfolio}

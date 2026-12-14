@@ -7,7 +7,7 @@ import {
   writeStoreAsync,
 } from "@/lib/local-store";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
-import { createServerSupabaseClient } from "@/lib/supabase/server";
+import { createAdminSupabaseClient } from "@/lib/supabase/server";
 import {
   Portfolio,
   PortfolioCategory,
@@ -30,7 +30,7 @@ export async function GET(req: Request) {
   }
 
   if (isSupabaseConfigured()) {
-    const supabase = await createServerSupabaseClient();
+    const supabase = await createAdminSupabaseClient();
     if (!supabase) return NextResponse.json([]);
 
     let query = supabase
@@ -105,7 +105,7 @@ export async function POST(req: Request) {
     const postedAt = body.posted_at || new Date().toISOString().split("T")[0];
 
     if (isSupabaseConfigured()) {
-      const supabase = await createServerSupabaseClient();
+      const supabase = await createAdminSupabaseClient();
       if (!supabase) {
         return NextResponse.json(
           { error: "Koneksi Supabase gagal." },

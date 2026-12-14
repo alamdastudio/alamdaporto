@@ -4,26 +4,24 @@ import {
   fetchTestimonials,
 } from "@/lib/data";
 import { getAdminSession } from "@/lib/admin-auth";
-import { getMemberSession } from "@/lib/member-auth";
+import { getStorageBackendMode } from "@/lib/local-store";
 import { HomeClientShell } from "@/components/sections/HomeClientShell";
 
 export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
-  const [portfolios, testimonials, adminSession, memberSession] =
-    await Promise.all([
-      fetchPublishedPortfolios(),
-      fetchTestimonials(),
-      getAdminSession(),
-      getMemberSession(),
-    ]);
+  const [portfolios, testimonials, adminSession] = await Promise.all([
+    fetchPublishedPortfolios(),
+    fetchTestimonials(),
+    getAdminSession(),
+  ]);
 
   return (
     <HomeClientShell
       initialPortfolios={portfolios}
       initialTestimonials={testimonials}
       initialIsAdmin={adminSession.isAdmin}
-      initialMember={memberSession}
+      storageMode={getStorageBackendMode()}
     />
   );
 }

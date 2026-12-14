@@ -143,16 +143,16 @@ export function Footer() {
           </p>
           <div className="flex flex-wrap items-center gap-5">
             <Link
+              href="/#hero-top"
+              className="transition-colors hover:text-[#1D1D1F] dark:hover:text-white"
+            >
+              Home
+            </Link>
+            <Link
               href="/#portfolio"
               className="transition-colors hover:text-[#1D1D1F] dark:hover:text-white"
             >
               Portofolio
-            </Link>
-            <Link
-              href="/member-area"
-              className="transition-colors hover:text-[#1D1D1F] dark:hover:text-white"
-            >
-              Member Area
             </Link>
             <Link
               href="/#cara-order"
@@ -171,12 +171,6 @@ export function Footer() {
               className="transition-colors hover:text-[#1D1D1F] dark:hover:text-white"
             >
               Q&amp;A
-            </Link>
-            <Link
-              href="/member"
-              className="transition-colors hover:text-[#1D1D1F] dark:hover:text-white"
-            >
-              Member
             </Link>
           </div>
         </div>

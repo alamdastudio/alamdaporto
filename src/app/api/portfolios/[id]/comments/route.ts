@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
 import { getAdminSession } from "@/lib/admin-auth";
-import { readLocalStore, writeLocalStore } from "@/lib/local-store";
+import { readStoreAsync, writeStoreAsync } from "@/lib/local-store";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { PortfolioComment } from "@/types/database";
@@ -27,7 +27,7 @@ export async function GET(
     return NextResponse.json(data || []);
   }
 
-  const store = readLocalStore();
+  const store = await readStoreAsync();
   const list = store.comments
     .filter((c) => c.portfolio_id === id)
     .sort(
@@ -88,7 +88,7 @@ export async function POST(
       return NextResponse.json(data, { status: 201 });
     }
 
-    const store = readLocalStore();
+    const store = await readStoreAsync();
     const target = store.portfolios.find((p) => p.id === id);
     if (!target) {
       return NextResponse.json(
@@ -105,7 +105,7 @@ export async function POST(
       created_at: new Date().toISOString(),
     };
 
-    writeLocalStore({
+    await writeStoreAsync({
       ...store,
       comments: [created, ...store.comments],
     });
@@ -151,8 +151,8 @@ export async function DELETE(
     return NextResponse.json({ ok: true });
   }
 
-  const store = readLocalStore();
-  writeLocalStore({
+  const store = await readStoreAsync();
+  await writeStoreAsync({
     ...store,
     comments: store.comments.filter((c) => c.id !== commentId),
   });

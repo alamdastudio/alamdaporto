@@ -1,8 +1,13 @@
 import { NextResponse } from "next/server";
 import { getMemberSession } from "@/lib/member-auth";
-import { readLocalStore, saveUploadedFileLocally } from "@/lib/local-store";
+import {
+  isRedisStoreConfigured,
+  readStoreAsync,
+  saveUploadedFileLocally,
+  saveUploadedFileToRedis,
+} from "@/lib/local-store";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
-import { createServerSupabaseClient } from "@/lib/supabase/server";
+import { createAdminSupabaseClient } from "@/lib/supabase/server";
 
 const MAX_SLIDE_BYTES = 8 * 1024 * 1024; // 8 MB
 
@@ -17,7 +22,7 @@ export async function POST(req: Request) {
 
   let hasOrder = false;
   if (isSupabaseConfigured()) {
-    const supabase = await createServerSupabaseClient();
+    const supabase = await createAdminSupabaseClient();
     if (supabase) {
       const { count } = await supabase
         .from("client_orders")
@@ -27,7 +32,7 @@ export async function POST(req: Request) {
       hasOrder = (count || 0) > 0;
     }
   } else {
-    const store = readLocalStore();
+    const store = await readStoreAsync();
     hasOrder = store.orders.some(
       (o) => o.member_id === member.id && o.status !== "dibatalkan"
     );
@@ -84,7 +89,7 @@ export async function POST(req: Request) {
     const filename = `member-area-${safeMemberKey}-${slideIndex}-${Date.now()}.${ext}`;
 
     if (isSupabaseConfigured()) {
-      const supabase = await createServerSupabaseClient();
+      const supabase = await createAdminSupabaseClient();
       if (!supabase) {
         return NextResponse.json(
           { error: "Koneksi Supabase gagal." },
@@ -112,7 +117,14 @@ export async function POST(req: Request) {
       return NextResponse.json({ ok: true, url: urlData.publicUrl });
     }
 
-    const url = saveUploadedFileLocally("member-area", filename, buffer);
+    const url = isRedisStoreConfigured()
+      ? await saveUploadedFileToRedis(
+          "member-area",
+          filename,
+          buffer,
+          file.type || "image/webp"
+        )
+      : saveUploadedFileLocally("member-area", filename, buffer);
     return NextResponse.json({ ok: true, url });
   } catch (err) {
     return NextResponse.json(

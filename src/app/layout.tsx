@@ -22,7 +22,13 @@ export const metadata: Metadata = {
   title:
     "ALAMDA CREACTIVE STUDIO | Jasa Desain Feed Carousel & Instastory Estetik",
   description:
-    "Turning your moments into aesthetic digital masterpieces. Jasa desain feed Instagram & Instastory kekinian: seamless carousel, editorial typography, moody cinematic, hingga magazine layout oleh ALAMDA CREACTIVE STUDIO (PT Alamda Creactive Studio, Yogyakarta).",
+    "Jasa desain feed Instagram & Instastory custom dari nol: seamless carousel, editorial typography, moody cinematic, hingga magazine layout oleh ALAMDA CREACTIVE STUDIO, Yogyakarta.",
+  manifest: "/manifest.webmanifest",
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "black-translucent",
+    title: "Alamda Studio",
+  },
   keywords: [
     "ALAMDA CREACTIVE STUDIO",
     "PT Alamda Creactive Studio",
@@ -37,6 +43,10 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#FBFBFD" },
+    { media: "(prefers-color-scheme: dark)", color: "#1C1C1C" },
+  ],
 };
 
 const THEME_INIT_SCRIPT = `

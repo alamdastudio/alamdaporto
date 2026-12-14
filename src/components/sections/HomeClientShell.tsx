@@ -3,7 +3,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Check } from "lucide-react";
-import { MemberPublic, Portfolio, PortfolioCategory, Testimonial } from "@/types/database";
+import { Portfolio, PortfolioCategory, Testimonial } from "@/types/database";
 import { Navbar } from "@/components/ui/Navbar";
 import { Footer } from "@/components/ui/Footer";
 import { SpatialChapterRail } from "@/components/ui/SpatialChapterRail";
@@ -24,14 +24,14 @@ interface HomeClientShellProps {
   initialPortfolios: Portfolio[];
   initialTestimonials: Testimonial[];
   initialIsAdmin?: boolean;
-  initialMember?: MemberPublic | null;
+  storageMode?: "supabase" | "redis" | "local" | "vercel_ephemeral";
 }
 
 export function HomeClientShell({
   initialPortfolios,
   initialTestimonials,
   initialIsAdmin = false,
-  initialMember = null,
+  storageMode = "local",
 }: HomeClientShellProps) {
   const router = useRouter();
   const [portfolios, setPortfolios] = useState<Portfolio[]>(initialPortfolios);
@@ -96,7 +96,13 @@ export function HomeClientShell({
     window.setTimeout(() => setToast(""), 3500);
   };
 
-  const handlePortfolioSaved = (saved: Portfolio, isEdit: boolean) => {
+  const handlePortfolioSaved = (
+    saved: Portfolio & { _storage?: string },
+    isEdit: boolean
+  ) => {
+    const isEphemeral =
+      saved._storage === "vercel_ephemeral" ||
+      storageMode === "vercel_ephemeral";
     if (saved.status === "published") {
       setPortfolios((prev) =>
         isEdit
@@ -104,7 +110,9 @@ export function HomeClientShell({
           : [saved, ...prev]
       );
       showToast(
-        isEdit
+        isEphemeral
+          ? "Tersimpan sementara di Vercel (/tmp). Hubungkan Upstash Redis / Supabase agar permanen."
+          : isEdit
           ? "Perubahan portofolio berhasil disimpan."
           : "Portofolio baru langsung tayang."
       );
@@ -112,7 +120,11 @@ export function HomeClientShell({
       if (isEdit) {
         setPortfolios((prev) => prev.filter((p) => p.id !== saved.id));
       }
-      showToast("Tersimpan sebagai Draft di Dashboard Admin.");
+      showToast(
+        isEphemeral
+          ? "Draft tersimpan sementara (/tmp). Hubungkan Upstash Redis / Supabase di Vercel agar permanen."
+          : "Tersimpan sebagai Draft di Dashboard Admin."
+      );
     }
     setModalOpen(false);
     setEditingPortfolio(null);
@@ -147,7 +159,6 @@ export function HomeClientShell({
     <div className="min-h-screen bg-transparent">
       <Navbar
         isAdmin={isAdmin}
-        member={initialMember}
         onOpenOrder={() => handleOpenOrderModal()}
       />
       <SpatialChapterRail />
@@ -173,7 +184,6 @@ export function HomeClientShell({
         />
         <HowToOrderSection
           selectedPreset={selectedOrderPreset}
-          member={initialMember}
           onOpenOrderModal={() => handleOpenOrderModal()}
         />
         <PricingSection
@@ -189,7 +199,6 @@ export function HomeClientShell({
       <OrderFormModal
         isOpen={orderModalOpen}
         selectedPreset={selectedOrderPreset}
-        member={initialMember}
         initialCategory={selectedOrderCategory}
         onClose={() => setOrderModalOpen(false)}
       />
@@ -198,6 +207,7 @@ export function HomeClientShell({
       {isAdmin && modalOpen && (
         <PortfolioFormModal
           existingPortfolio={editingPortfolio}
+          storageMode={storageMode}
           onClose={() => {
             setModalOpen(false);
             setEditingPortfolio(null);

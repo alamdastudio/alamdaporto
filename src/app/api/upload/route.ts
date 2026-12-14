@@ -1,11 +1,13 @@
 import { NextResponse } from "next/server";
 import { getAdminSession } from "@/lib/admin-auth";
 import {
+  getBlobReadWriteToken,
   isRedisStoreConfigured,
   saveUploadedFileLocally,
+  saveUploadedFileToRedis,
 } from "@/lib/local-store";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
-import { createServerSupabaseClient } from "@/lib/supabase/server";
+import { createAdminSupabaseClient } from "@/lib/supabase/server";
 
 export async function POST(req: Request) {
   const session = await getAdminSession();
@@ -40,7 +42,7 @@ export async function POST(req: Request) {
     const filename = `slide-${slideIndex}-${Date.now()}.${ext}`;
 
     if (isSupabaseConfigured()) {
-      const supabase = await createServerSupabaseClient();
+      const supabase = await createAdminSupabaseClient();
       if (!supabase) {
         return NextResponse.json(
           { error: "Koneksi Supabase gagal." },
@@ -52,12 +54,28 @@ export async function POST(req: Request) {
         folder.replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 64) || "portfolio";
       const filePath = `${safeFolder}/${filename}`;
 
-      const { error: uploadError } = await supabase.storage
+      let { error: uploadError } = await supabase.storage
         .from("portfolio-images")
         .upload(filePath, buffer, {
           contentType: file.type || "image/webp",
           upsert: true,
         });
+
+      // Auto-create public bucket if missing on a fresh Supabase project
+      if (uploadError && /bucket not found/i.test(uploadError.message)) {
+        await supabase.storage.createBucket("portfolio-images", {
+          public: true,
+          fileSizeLimit: 10485760,
+          allowedMimeTypes: ["image/jpeg", "image/png", "image/webp"],
+        });
+        const retry = await supabase.storage
+          .from("portfolio-images")
+          .upload(filePath, buffer, {
+            contentType: file.type || "image/webp",
+            upsert: true,
+          });
+        uploadError = retry.error;
+      }
 
       if (uploadError) {
         return NextResponse.json(
@@ -73,8 +91,8 @@ export async function POST(req: Request) {
       return NextResponse.json({ url: urlData.publicUrl });
     }
 
-    // Vercel Blob REST upload (zero-config when BLOB_READ_WRITE_TOKEN is connected in Vercel)
-    const blobToken = (process.env.BLOB_READ_WRITE_TOKEN || "").trim();
+    // Vercel Blob REST upload (auto-detects BLOB_READ_WRITE_TOKEN or *_BLOB_READ_WRITE_TOKEN)
+    const blobToken = getBlobReadWriteToken();
     if (blobToken) {
       const safeFolder =
         folder.replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 64) || "portfolio";
@@ -98,18 +116,19 @@ export async function POST(req: Request) {
       }
     }
 
-    // When running on Vercel with Upstash Redis (without Blob/Supabase Storage), inline compact WebP so every container renders the image
-    if (
-      (process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME) &&
-      isRedisStoreConfigured() &&
-      buffer.byteLength <= 450 * 1024
-    ) {
-      const mime = file.type || "image/webp";
-      const dataUrl = `data:${mime};base64,${buffer.toString("base64")}`;
-      return NextResponse.json({ url: dataUrl });
+    // When Upstash Redis / Vercel KV is configured, store each image in its own dedicated Redis key
+    // so main store JSON stays lightweight (<50KB) and never hits Upstash's 1MB single-key limit!
+    if (isRedisStoreConfigured()) {
+      const url = await saveUploadedFileToRedis(
+        folder,
+        filename,
+        buffer,
+        file.type || "image/webp"
+      );
+      return NextResponse.json({ url });
     }
 
-    // Local server storage (persisted on disk, zero 5MB localStorage limit!)
+    // Local server storage (persisted on disk)
     const url = saveUploadedFileLocally(folder, filename, buffer);
     return NextResponse.json({ url });
   } catch (err) {

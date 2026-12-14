@@ -1,7 +1,7 @@
 import crypto from "crypto";
 import { cookies } from "next/headers";
 import { MemberAccount, MemberPublic } from "@/types/database";
-import { readLocalStore, writeLocalStore } from "@/lib/local-store";
+import { readStoreAsync, writeStoreAsync } from "@/lib/local-store";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 
@@ -178,7 +178,7 @@ export async function getMemberSession(): Promise<MemberPublic | null> {
     }
   }
 
-  const store = readLocalStore();
+  const store = await readStoreAsync();
   const found = store.members.find((m) => m.id === memberId);
   if (found) {
     return toPublicMember(found);
@@ -194,7 +194,7 @@ export async function getMemberSession(): Promise<MemberPublic | null> {
         ...recovered,
         password_hash: "",
       };
-      writeLocalStore({
+      await writeStoreAsync({
         ...store,
         members: [hydratedAccount, ...store.members],
       });

@@ -12,14 +12,7 @@ create table if not exists public.portfolios (
   id uuid primary key default gen_random_uuid(),
   title text not null,
   slug text unique not null,
-  category text not null check (category in (
-    'Pendakian Gunung',
-    'Wedding / Pre-wedding',
-    'Graduation / Wisuda',
-    'Canyoning / Outdoor',
-    'Event / Acara',
-    'Other (Lainnya)'
-  )),
+  category text not null default 'Pendakian Gunung',
   media_type text not null default 'feed' check (media_type in ('feed', 'instastory')),
   design_concept text default 'Seamless Carousel Aesthetic (Nyambung & Rapi)',
   caption text not null default '',
@@ -29,6 +22,7 @@ create table if not exists public.portfolios (
   instagram_url text,
   status text not null default 'published' check (status in ('published', 'draft')),
   is_featured_hero boolean not null default false,
+  is_featured_autoplay boolean not null default false,
   likes_count integer not null default 0 check (likes_count >= 0),
   posted_at date not null default current_date,
   created_at timestamptz not null default now(),
@@ -246,10 +240,11 @@ create table if not exists public.testimonials (
 -- 4. Tabel SETTINGS (Single-row konfigurasi situs & profil bisnis resmi)
 create table if not exists public.settings (
   id integer primary key default 1 check (id = 1),
-  brand_name text not null default 'DaoFeed',
-  studio_subtitle text not null default 'Daooo | Aesthetic Visuals Studio',
+  brand_name text not null default 'ALAMDA CREACTIVE STUDIO',
+  studio_subtitle text not null default 'ALAMDA CREACTIVE STUDIO',
   tagline text not null default 'Turning your mountain memories into aesthetic digital masterpieces.',
-  accent_color text not null default '#0071E3',
+  accent_color text not null default '#1D1D1F',
+  dark_neon_color text not null default '#A855F7',
   whatsapp_number text not null default '6285855179986',
   instagram_handle text not null default '@daofeed.in',
   instagram_url text not null default 'https://instagram.com/daofeed.in',
@@ -267,8 +262,8 @@ create table if not exists public.settings (
   price_instastory integer not null default 15000,
   price_addon_footage integer not null default 15000,
   profile_image text not null default '/images/daofeed-profile.webp',
-  about_title text not null default 'Daooo | Aesthetic Visuals Studio',
-  about_description text not null default 'Daooo | Aesthetic Visuals Studio adalah studio kreatif yang berfokus pada Jasa Desain Feed & Carousel Premium, khususnya untuk konten pendakian gunung dan petualangan luar ruang. Kami membantu para pendaki, komunitas petualang, dan brand outdoor untuk mendokumentasikan perjalanan mereka ke dalam bentuk visual yang artistik, informatif, dan berkelas.',
+  about_title text not null default 'ALAMDA CREACTIVE STUDIO',
+  about_description text not null default 'ALAMDA CREACTIVE STUDIO adalah studio kreatif yang berfokus pada Jasa Desain Feed & Carousel Premium, khususnya untuk konten pendakian gunung, wisuda, pernikahan, acara, dan petualangan luar ruang. Kami membantu para pendaki, komunitas petualang, dan brand untuk mendokumentasikan perjalanan mereka ke dalam bentuk visual yang artistik, informatif, dan berkelas.',
   vision text not null default 'Menjadi partner kreatif utama dalam mentransformasi dokumentasi perjalanan gunung menjadi karya seni digital yang inspiratif.',
   mission text not null default 'Memberikan solusi desain dengan tipografi modern, layout seamless, dan palet warna alam yang mampu meningkatkan engagement serta estetika profil media sosial klien.',
   updated_at timestamptz not null default now()
@@ -436,150 +431,8 @@ on conflict (id) do update set
   price_instastory = excluded.price_instastory,
   price_addon_footage = excluded.price_addon_footage;
 
-insert into public.portfolios (
-  title, slug, category, media_type, caption, cover_image, slides, slide_count, instagram_url, status, is_featured_hero, posted_at
-) values
-(
-  'Golden Hour di Puncak Rinjani 3.726 MDPL',
-  'golden-hour-puncak-rinjani',
-  'Pendakian Gunung',
-  'feed',
-  'Premium Mountain Carousel — Panorama sunrise megah di bibir kawah Rinjani, dipotong presisi 6 slide 1080x1440 biar transisi danau Segara Anak sampai lautan awannya nyambung tanpa putus. Dilengkapi storytelling jalur & elevasi!',
-  '/images/portfolios/rinjani/slide-1.webp',
-  '["/images/portfolios/rinjani/slide-1.webp","/images/portfolios/rinjani/slide-2.webp","/images/portfolios/rinjani/slide-3.webp","/images/portfolios/rinjani/slide-4.webp","/images/portfolios/rinjani/slide-5.webp","/images/portfolios/rinjani/slide-6.webp"]'::jsonb,
-  6,
-  'https://instagram.com/daofeed.in',
-  'published',
-  true,
-  '2026-11-20'
-),
-(
-  'Summit Recap Mt. Rinjani — Instastory Series',
-  'summit-recap-rinjani-instastory',
-  'Pendakian Gunung',
-  'instastory',
-  'Desain Instastory Kekinian 9:16 (1080x1920) untuk recap pendakian Gunung Rinjani! Lengkap dengan tipografi modern, timestamp puncak, elevasi, dan color grading dramatis yang langsung siap masuk Highlight IG.',
-  '/images/portfolios/story-rinjani/story-2.webp',
-  '["/images/portfolios/story-rinjani/story-1.webp","/images/portfolios/story-rinjani/story-2.webp","/images/portfolios/story-rinjani/story-3.webp"]'::jsonb,
-  3,
-  'https://instagram.com/daofeed.in',
-  'published',
-  false,
-  '2026-11-19'
-),
-(
-  'Eternal Vows — Intimate Pre-Wedding Editorial',
-  'eternal-vows-prewedding-editorial',
-  'Wedding / Pre-wedding',
-  'feed',
-  'Momen sakral pre-wedding & akad tampil makin elegan dan timeless dalam format 3 slide seamless 1080x1440 dengan tipografi romantis dan color grading hangat.',
-  '/images/portfolios/wedding/slide-1.webp',
-  '["/images/portfolios/wedding/slide-1.webp","/images/portfolios/wedding/slide-2.webp","/images/portfolios/wedding/slide-3.webp"]'::jsonb,
-  3,
-  'https://instagram.com/daofeed.in',
-  'published',
-  false,
-  '2026-11-18'
-),
-(
-  'Class of 2026 — Cinematic Graduation Story',
-  'class-of-2026-graduation-wisuda',
-  'Graduation / Wisuda',
-  'feed',
-  'Rayakan momen kelulusan yang tak terlupakan dengan desain feed wisuda nyambung 3 slide! Tipografi editorial berkelas, retouch bersih, dan palet warna premium.',
-  '/images/portfolios/graduation/slide-1.webp',
-  '["/images/portfolios/graduation/slide-1.webp","/images/portfolios/graduation/slide-2.webp","/images/portfolios/graduation/slide-3.webp"]'::jsonb,
-  3,
-  'https://instagram.com/daofeed.in',
-  'published',
-  false,
-  '2026-11-17'
-),
-(
-  'Bromo Sunrise & Lautan Awan — Instastory Vibes',
-  'bromo-sunrise-instastory-vibes',
-  'Pendakian Gunung',
-  'instastory',
-  '3 Frame Instastory 1080x1920 bernuansa sinematik dari fajar biru Penanjakan hingga cahaya emas Gunung Bromo. Bikin story pendakianmu tampil beda dan estetik!',
-  '/images/portfolios/story-bromo/story-2.webp',
-  '["/images/portfolios/story-bromo/story-1.webp","/images/portfolios/story-bromo/story-2.webp","/images/portfolios/story-bromo/story-3.webp"]'::jsonb,
-  3,
-  'https://instagram.com/daofeed.in',
-  'published',
-  false,
-  '2026-11-16'
-),
-(
-  'Calming Vibes Series — Tebing Kelingking Nusa Penida',
-  'biru-toska-nusa-penida',
-  'Canyoning / Outdoor',
-  'feed',
-  'Terinspirasi dari Calming Vibes Series kami untuk konten petualangan alam terbuka & canyoning. Gradasi air laut toska dan lekukan tebing kapur jadi panggung sinematik 6 slide seamless.',
-  '/images/portfolios/nusapenida/slide-1.webp',
-  '["/images/portfolios/nusapenida/slide-1.webp","/images/portfolios/nusapenida/slide-2.webp","/images/portfolios/nusapenida/slide-3.webp","/images/portfolios/nusapenida/slide-4.webp","/images/portfolios/nusapenida/slide-5.webp","/images/portfolios/nusapenida/slide-6.webp"]'::jsonb,
-  6,
-  'https://instagram.com/daofeed.in',
-  'published',
-  false,
-  '2026-11-15'
-),
-(
-  'Nusa Penida Escape — Calming Instastory 9:16',
-  'nusa-penida-calming-instastory',
-  'Canyoning / Outdoor',
-  'instastory',
-  'Instastory 9:16 untuk petualangan pantai & outdoor — memadukan warna laut toska alami, tipografi editorial Inner Peace, dan ritme storytelling yang enak diikuti.',
-  '/images/portfolios/story-nusapenida/story-1.webp',
-  '["/images/portfolios/story-nusapenida/story-1.webp","/images/portfolios/story-nusapenida/story-2.webp","/images/portfolios/story-nusapenida/story-3.webp"]'::jsonb,
-  3,
-  'https://instagram.com/daofeed.in',
-  'published',
-  false,
-  '2026-11-12'
-),
-(
-  'Slow Morning Gathering — Senja Coffee Event',
-  'slow-morning-senja-coffee',
-  'Event / Acara',
-  'feed',
-  'Dokumentasi acara komunitas, coffee workshop, & gathering tampil makin kohesif dalam 6 slide seamless bernuansa hangat Japandi.',
-  '/images/portfolios/cafe/slide-1.webp',
-  '["/images/portfolios/cafe/slide-1.webp","/images/portfolios/cafe/slide-2.webp","/images/portfolios/cafe/slide-3.webp","/images/portfolios/cafe/slide-4.webp","/images/portfolios/cafe/slide-5.webp","/images/portfolios/cafe/slide-6.webp"]'::jsonb,
-  6,
-  'https://instagram.com/daofeed.in',
-  'published',
-  false,
-  '2026-11-08'
-),
-(
-  'Kaldera Bromo: Dari Langit Senja ke Lautan Awan',
-  'kaldera-bromo-lautan-awan',
-  'Pendakian Gunung',
-  'feed',
-  'Carousel Pendakian Gunung 9 slide paling epik untuk storytelling ekspedisi penuh! Transisi palet warna alam dari biru fajar menuju cahaya emas mentari pagi.',
-  '/images/portfolios/bromo/slide-1.webp',
-  '["/images/portfolios/bromo/slide-1.webp","/images/portfolios/bromo/slide-2.webp","/images/portfolios/bromo/slide-3.webp","/images/portfolios/bromo/slide-4.webp","/images/portfolios/bromo/slide-5.webp","/images/portfolios/bromo/slide-6.webp","/images/portfolios/bromo/slide-7.webp","/images/portfolios/bromo/slide-8.webp","/images/portfolios/bromo/slide-9.webp"]'::jsonb,
-  9,
-  'https://instagram.com/daofeed.in',
-  'published',
-  false,
-  '2026-11-02'
-),
-(
-  'Aurelia Botanicals & Shibuya Series',
-  'shibuya-after-rain-street',
-  'Other (Lainnya)',
-  'feed',
-  'Pantulan neon di aspal basah Tokyo dipadukan tipografi modern dalam format 3 slide seamless. Cocok untuk street photography, showcase produk, atau proyek kreatif lainnya.',
-  '/images/portfolios/tokyo/slide-1.webp',
-  '["/images/portfolios/tokyo/slide-1.webp","/images/portfolios/tokyo/slide-2.webp","/images/portfolios/tokyo/slide-3.webp"]'::jsonb,
-  3,
-  'https://instagram.com/daofeed.in',
-  'published',
-  false,
-  '2026-10-27'
-)
-on conflict (slug) do nothing;
+-- Portofolio asli studio akan otomatis diisi (auto-seed) dari data/store.json saat web dibuka pertama kali.
+
 
 insert into public.testimonials (client_name, client_handle, role_or_category, content, chat_reply, chat_time, rating)
 select * from (values

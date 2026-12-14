@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
-import { readLocalStore, writeLocalStore } from "@/lib/local-store";
+import { readStoreAsync, writeStoreAsync } from "@/lib/local-store";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 
@@ -42,7 +42,7 @@ export async function POST(
     return NextResponse.json({ likes_count: nextLikes });
   }
 
-  const store = readLocalStore();
+  const store = await readStoreAsync();
   const target = store.memberShowcases.find((s) => s.id === id);
   if (!target) {
     return NextResponse.json({ error: "Not found" }, { status: 404 });
@@ -52,7 +52,7 @@ export async function POST(
     0,
     (target.likes_count || 0) + (action === "like" ? 1 : -1)
   );
-  writeLocalStore({
+  await writeStoreAsync({
     ...store,
     memberShowcases: store.memberShowcases.map((s) =>
       s.id === id ? { ...s, likes_count: nextLikes } : s

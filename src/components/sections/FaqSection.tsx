@@ -68,7 +68,7 @@ export function FaqSection() {
   return (
     <MotionSection
       id="faq"
-      className="flex min-h-[calc(100dvh-4rem)] scroll-mt-16 flex-col justify-center bg-[#FBFBFD] py-8 transition-colors duration-300 dark:bg-[#1C1C1C] sm:py-12"
+      className="flex min-h-0 scroll-mt-16 flex-col justify-center bg-[#FBFBFD] py-10 transition-colors duration-300 dark:bg-[#1C1C1C] sm:py-12 lg:min-h-[calc(100dvh-4rem)]"
     >
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <div className="grid gap-10 lg:grid-cols-12 lg:gap-12">

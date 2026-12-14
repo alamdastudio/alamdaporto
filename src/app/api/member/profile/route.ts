@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
 import { getMemberSession, toPublicMember } from "@/lib/member-auth";
-import { readLocalStore, writeLocalStore } from "@/lib/local-store";
+import { readStoreAsync, writeStoreAsync } from "@/lib/local-store";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { MemberAccount } from "@/types/database";
@@ -130,7 +130,7 @@ export async function PATCH(req: Request) {
       });
     }
 
-    const store = readLocalStore();
+    const store = await readStoreAsync();
     const target = store.members.find((m) => m.id === sessionMember.id);
     if (!target) {
       return NextResponse.json(
@@ -150,7 +150,7 @@ export async function PATCH(req: Request) {
       updated_at: nowIso,
     };
 
-    writeLocalStore({
+    await writeStoreAsync({
       ...store,
       members: store.members.map((m) =>
         m.id === target.id ? updatedMember : m

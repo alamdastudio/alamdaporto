@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
-import { readLocalStore, writeLocalStore } from "@/lib/local-store";
+import { readStoreAsync, writeStoreAsync } from "@/lib/local-store";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 
@@ -51,7 +51,7 @@ export async function POST(
   }
 
   // Local persistent store
-  const store = readLocalStore();
+  const store = await readStoreAsync();
   const idx = store.portfolios.findIndex((p) => p.id === id);
   if (idx === -1) {
     return NextResponse.json(
@@ -66,7 +66,7 @@ export async function POST(
     p.id === id ? { ...p, likes_count: nextCount } : p
   );
 
-  writeLocalStore({ ...store, portfolios: nextPortfolios });
+  await writeStoreAsync({ ...store, portfolios: nextPortfolios });
   revalidatePath("/");
   revalidatePath(`/portfolio/${target.slug}`);
   return NextResponse.json({ likes_count: nextCount });

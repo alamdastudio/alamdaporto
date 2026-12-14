@@ -1453,7 +1453,6 @@ export function AdminOrdersClient({
       <AdminManualOrderModal
         isOpen={manualOrderOpen}
         settings={settings}
-        members={members}
         onClose={() => setManualOrderOpen(false)}
         onCreated={(created) => {
           setOrders((prev) => [created, ...prev]);

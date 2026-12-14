@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { getAdminSession } from "@/lib/admin-auth";
 import { fetchVisitorAnalytics } from "@/lib/data";
-import { readLocalStore, writeLocalStore } from "@/lib/local-store";
+import { readStoreAsync, writeStoreAsync } from "@/lib/local-store";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { SiteVisitEvent, VisitDeviceType } from "@/types/database";
@@ -62,7 +62,7 @@ export async function POST(req: Request) {
       return NextResponse.json({ ok: true });
     }
 
-    const store = readLocalStore();
+    const store = await readStoreAsync();
     const existingVisits = store.visits || [];
     const nowMs = Date.now();
 
@@ -85,7 +85,7 @@ export async function POST(req: Request) {
       created_at: nowIso,
     };
 
-    writeLocalStore({
+    await writeStoreAsync({
       ...store,
       visits: [event, ...existingVisits].slice(0, MAX_LOCAL_VISITS),
     });

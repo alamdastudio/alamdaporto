@@ -1,7 +1,11 @@
 import fs from "fs";
 import path from "path";
 import { NextResponse } from "next/server";
-import { BUNDLED_UPLOADS_DIR, UPLOADS_DIR } from "@/lib/local-store";
+import {
+  BUNDLED_UPLOADS_DIR,
+  readUploadedFileFromRedis,
+  UPLOADS_DIR,
+} from "@/lib/local-store";
 
 const MIME_MAP: Record<string, string> = {
   ".webp": "image/webp",
@@ -48,6 +52,22 @@ export async function GET(
   const resolvedPath = findExistingMediaPath(cleaned);
 
   if (!resolvedPath) {
+    // Fall back to Upstash Redis per-image media store when deployed on Vercel
+    if (cleaned.length >= 2) {
+      const redisFile = await readUploadedFileFromRedis(
+        cleaned[0],
+        cleaned[cleaned.length - 1]
+      );
+      if (redisFile) {
+        return new NextResponse(new Uint8Array(redisFile.buffer), {
+          status: 200,
+          headers: {
+            "Content-Type": redisFile.mimeType,
+            "Cache-Control": "public, max-age=31536000, immutable",
+          },
+        });
+      }
+    }
     return new NextResponse("Not Found", { status: 404 });
   }
 

@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
 import { getMemberSession, toPublicMember } from "@/lib/member-auth";
 import { PORTFOLIO_UPLOAD_BONUS_POINTS } from "@/lib/loyalty";
-import { readLocalStore, writeLocalStore } from "@/lib/local-store";
+import { readStoreAsync, writeStoreAsync } from "@/lib/local-store";
 import { fetchMemberShowcases } from "@/lib/data";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
@@ -214,7 +214,7 @@ export async function POST(req: Request) {
     }
 
     // Local persistent mode: writes ONLY to store.memberShowcases (never touches store.portfolios)
-    const store = readLocalStore();
+    const store = await readStoreAsync();
     const validOrders = store.orders.filter(
       (o) => o.member_id === sessionMember.id && o.status !== "dibatalkan"
     );
@@ -299,7 +299,7 @@ export async function POST(req: Request) {
       nextPointTx = [bonusTx, ...store.pointTransactions];
     }
 
-    writeLocalStore({
+    await writeStoreAsync({
       ...store,
       memberShowcases: [newPost, ...store.memberShowcases],
       members: nextMembers,

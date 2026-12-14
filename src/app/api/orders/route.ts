@@ -4,9 +4,9 @@ import { getAdminSession } from "@/lib/admin-auth";
 import { getMemberSession } from "@/lib/member-auth";
 import { calculateOrderPoints } from "@/lib/loyalty";
 import { normalizeExternalUrl } from "@/lib/utils";
-import { readLocalStore, writeLocalStore } from "@/lib/local-store";
+import { readStoreAsync, writeStoreAsync } from "@/lib/local-store";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
-import { createServerSupabaseClient } from "@/lib/supabase/server";
+import { createAdminSupabaseClient } from "@/lib/supabase/server";
 import {
   ClientOrder,
   MemberAccount,
@@ -36,7 +36,7 @@ export async function GET() {
   }
 
   if (isSupabaseConfigured()) {
-    const supabase = await createServerSupabaseClient();
+    const supabase = await createAdminSupabaseClient();
     if (!supabase) return NextResponse.json([]);
     const { data, error } = await supabase
       .from("client_orders")
@@ -49,7 +49,7 @@ export async function GET() {
     return NextResponse.json(data || []);
   }
 
-  const store = readLocalStore();
+  const store = await readStoreAsync();
   const sorted = [...store.orders].sort(
     (a, b) =>
       new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
@@ -121,7 +121,7 @@ export async function POST(req: Request) {
           : null;
       if (requestedMemberId) {
         if (isSupabaseConfigured()) {
-          const supabase = await createServerSupabaseClient();
+          const supabase = await createAdminSupabaseClient();
           const { data: memRow } = (await supabase
             ?.from("members")
             .select("id, lifetime_points")
@@ -132,7 +132,7 @@ export async function POST(req: Request) {
             memberLifetimePoints = Number(memRow.lifetime_points) || 0;
           }
         } else {
-          const localMember = readLocalStore().members.find(
+          const localMember = (await readStoreAsync()).members.find(
             (m) => m.id === requestedMemberId
           );
           if (localMember) {
@@ -240,7 +240,7 @@ export async function POST(req: Request) {
     };
 
     if (isSupabaseConfigured()) {
-      const supabase = await createServerSupabaseClient();
+      const supabase = await createAdminSupabaseClient();
       if (!supabase) {
         return NextResponse.json(
           { error: "Supabase tidak tersedia." },
@@ -320,7 +320,7 @@ export async function POST(req: Request) {
       return NextResponse.json(data, { status: 201 });
     }
 
-    const store = readLocalStore();
+    const store = await readStoreAsync();
     const created: ClientOrder = {
       id: `ord-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
       ...payload,
@@ -375,7 +375,7 @@ export async function POST(req: Request) {
       nextTransactions = [tx, ...nextTransactions];
     }
 
-    writeLocalStore({
+    await writeStoreAsync({
       ...store,
       orders: [created, ...store.orders],
       members: nextMembers,

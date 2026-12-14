@@ -2,9 +2,9 @@ import { NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
 import { getAdminSession } from "@/lib/admin-auth";
 import { toPublicMember } from "@/lib/member-auth";
-import { readLocalStore, writeLocalStore } from "@/lib/local-store";
+import { readStoreAsync, writeStoreAsync } from "@/lib/local-store";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
-import { createServerSupabaseClient } from "@/lib/supabase/server";
+import { createAdminSupabaseClient } from "@/lib/supabase/server";
 import { MemberAccount, PointTransaction } from "@/types/database";
 
 export async function POST(
@@ -38,7 +38,7 @@ export async function POST(
     const nowIso = new Date().toISOString();
 
     if (isSupabaseConfigured()) {
-      const supabase = await createServerSupabaseClient();
+      const supabase = await createAdminSupabaseClient();
       if (!supabase) {
         return NextResponse.json(
           { error: "Database tidak tersedia." },
@@ -90,7 +90,7 @@ export async function POST(
       });
     }
 
-    const store = readLocalStore();
+    const store = await readStoreAsync();
     const target = store.members.find((m) => m.id === id);
     if (!target) {
       return NextResponse.json(
@@ -117,7 +117,7 @@ export async function POST(
       created_at: nowIso,
     };
 
-    writeLocalStore({
+    await writeStoreAsync({
       ...store,
       members: store.members.map((m) => (m.id === id ? updatedMember : m)),
       pointTransactions: [tx, ...store.pointTransactions],

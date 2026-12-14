@@ -1,7 +1,6 @@
 "use client";
 
 import React from "react";
-import Link from "next/link";
 import { motion } from "framer-motion";
 import {
   ShieldCheck,
@@ -10,7 +9,6 @@ import {
   Palette,
   Calculator,
   Zap,
-  Gift,
 } from "lucide-react";
 import { MotionSection } from "@/components/ui/MotionSection";
 import { SpatialCard3D } from "@/components/ui/SpatialCard3D";
@@ -18,13 +16,10 @@ import { SpatialStage4D } from "@/components/ui/SpatialStage4D";
 import { useSiteSettings } from "@/components/providers/SiteThemeProvider";
 import { SelectedOrderPreset } from "@/components/sections/PricingSection";
 import { calculateOrderPrice } from "@/lib/pricing";
-import { WELCOME_BONUS_POINTS } from "@/lib/loyalty";
-import { MemberPublic } from "@/types/database";
 import { formatRupiah } from "@/lib/utils";
 
 interface HowToOrderSectionProps {
   selectedPreset: SelectedOrderPreset;
-  member?: MemberPublic | null;
   onOpenOrderModal: () => void;
 }
 
@@ -51,7 +46,6 @@ const STEPS = [
 
 export function HowToOrderSection({
   selectedPreset,
-  member = null,
   onOpenOrderModal,
 }: HowToOrderSectionProps) {
   const { settings } = useSiteSettings();
@@ -66,7 +60,7 @@ export function HowToOrderSection({
   return (
     <MotionSection
       id="cara-order"
-      className="flex min-h-[calc(100dvh-4rem)] scroll-mt-16 flex-col justify-center bg-[#FBFBFD] py-6 transition-colors duration-300 dark:bg-[#1C1C1C] sm:py-8"
+      className="flex min-h-0 scroll-mt-16 flex-col justify-center bg-[#FBFBFD] py-8 transition-colors duration-300 dark:bg-[#1C1C1C] sm:py-10 lg:min-h-[calc(100dvh-4rem)] lg:py-8"
     >
       <div className="mx-auto max-w-6xl px-3 sm:px-6 lg:px-8">
         {/* Sculptural Recessed Architectural Process Stage */}
@@ -186,7 +180,7 @@ export function HowToOrderSection({
             <div className="spatial-layer-1">
               <div className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.14em] text-[#6E6E73] dark:text-zinc-400">
                 <Calculator className="h-3.5 w-3.5" />
-                <span>Kalkulator &amp; Form Order</span>
+                <span>Form Order</span>
               </div>
 
               <h3 className="mt-3 text-2xl font-semibold tracking-[-0.02em] text-[#1D1D1F] dark:text-[#F5F5F7]">
@@ -241,74 +235,6 @@ export function HowToOrderSection({
               </a>
             </div>
           </SpatialCard3D>
-        </div>
-
-        {/* Member Club & Member Area strip */}
-        <div className="liquid-glass-card mt-5 flex flex-col items-start justify-between gap-5 rounded-[24px] p-6 sm:flex-row sm:items-center sm:px-8">
-          <div className="flex items-start gap-4">
-            <span
-              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-white"
-              style={{ backgroundColor: "var(--accent-color)" }}
-            >
-              <Gift className="h-5 w-5" />
-            </span>
-            <div>
-              <p
-                className="text-[11px] font-semibold uppercase tracking-[0.14em]"
-                style={{ color: "var(--accent-color)" }}
-              >
-                ALAMDA CREACTIVE STUDIO · Member Club &amp; Member Area
-              </p>
-              <h4 className="mt-1 text-base font-semibold text-[#1D1D1F] dark:text-[#F5F5F7] sm:text-lg">
-                {member
-                  ? `Halo ${member.full_name}. Saldo kamu saat ini ${member.points_balance} Poin.`
-                  : `Order Tanpa Daftar Tetap Bisa, atau Daftar Member untuk +${WELCOME_BONUS_POINTS} Poin.`}
-              </h4>
-              <p className="mt-1 text-xs leading-relaxed text-[#6E6E73] dark:text-zinc-400">
-                Setiap order selesai dan upload karya di{" "}
-                <strong className="font-semibold text-[#1D1D1F] dark:text-zinc-200">
-                  Member Area
-                </strong>{" "}
-                otomatis menambah poin. Kumpulkan 50 hingga 250 poin untuk tukar
-                Gratis Add-On Grading, Gratis Instastory, Diskon Rp 25.000,
-                hingga Gratis Paket 5 Slide Feed.
-              </p>
-            </div>
-          </div>
-
-          <div className="flex w-full shrink-0 flex-wrap items-center gap-2 sm:w-auto">
-            {member ? (
-              <>
-                <Link
-                  href="/member-area"
-                  className="liquid-glass-pill inline-flex flex-1 items-center justify-center rounded-full px-4 py-2.5 text-xs font-semibold text-[#1D1D1F] dark:text-zinc-100 sm:flex-none"
-                >
-                  Member Area
-                </Link>
-                <Link
-                  href="/member"
-                  className="liquid-glass-btn-primary inline-flex flex-1 items-center justify-center rounded-full px-5 py-2.5 text-xs font-semibold text-white sm:flex-none"
-                >
-                  Buka Kartu Member
-                </Link>
-              </>
-            ) : (
-              <>
-                <Link
-                  href="/login?tab=register"
-                  className="liquid-glass-btn-primary inline-flex flex-1 items-center justify-center rounded-full px-5 py-2.5 text-xs font-semibold text-white sm:flex-none"
-                >
-                  Daftar Member (+{WELCOME_BONUS_POINTS} Poin)
-                </Link>
-                <Link
-                  href="/member-area"
-                  className="liquid-glass-pill inline-flex items-center justify-center rounded-full px-4 py-2.5 text-xs font-semibold text-[#1D1D1F] dark:text-white"
-                >
-                  Member Area
-                </Link>
-              </>
-            )}
-          </div>
         </div>
         </div>
       </div>

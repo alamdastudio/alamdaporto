@@ -46,7 +46,8 @@ export function DarkShowcaseCarousel({
   const [isPaused, setIsPaused] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
   const [dragOffsetPx, setDragOffsetPx] = useState(0);
-  const [cardStepPx, setCardStepPx] = useState(328);
+  const [cardStepPx, setCardStepPx] = useState(318);
+  const [isMobileViewport, setIsMobileViewport] = useState(false);
 
   const stageRef = useRef<HTMLDivElement>(null);
   const isDraggingRef = useRef(false);
@@ -63,9 +64,16 @@ export function DarkShowcaseCarousel({
   useEffect(() => {
     const updateSpacing = () => {
       const w = window.innerWidth;
-      if (w < 640) setCardStepPx(224);
-      else if (w < 1024) setCardStepPx(270);
-      else setCardStepPx(308);
+      const mobile = w < 640;
+      setIsMobileViewport(mobile);
+      if (mobile) {
+        // Center card is 214px (half 107) + side card scaled 0.8 (half ~86) => ~42px airy gap
+        setCardStepPx(Math.round(Math.max(232, Math.min(252, w * 0.61))));
+      } else if (w < 1024) {
+        setCardStepPx(292);
+      } else {
+        setCardStepPx(318);
+      }
     };
     updateSpacing();
     window.addEventListener("resize", updateSpacing);
@@ -258,20 +266,20 @@ export function DarkShowcaseCarousel({
       />
 
       {/* Clean Minimalist Header */}
-      <div className="relative z-20 mx-auto mb-6 max-w-2xl px-4 text-center sm:mb-8 sm:px-6">
-        <h2 className="text-2xl font-semibold tracking-[-0.03em] text-[#1D1D1F] dark:text-[#F5F5F7] sm:text-[32px]">
+      <div className="relative z-20 mx-auto mb-5 max-w-2xl px-4 text-center sm:mb-7 sm:px-6">
+        <h2 className="text-[22px] font-semibold tracking-[-0.03em] text-[#1D1D1F] dark:text-[#F5F5F7] sm:text-[32px]">
           Highlighted Showcase
         </h2>
       </div>
 
-      {/* Airy 3D Stage (generous vertical mask headroom so neon glow fades seamlessly with zero horizontal cut line) */}
+      {/* Airy 3D Stage */}
       <div
-        className="perspective-1200 pointer-events-none relative z-10 mx-auto -my-[104px] h-[632px] w-full max-w-[1440px] sm:h-[662px] md:h-[692px]"
+        className="perspective-1200 pointer-events-none relative z-10 mx-auto -my-2 h-[388px] w-full max-w-[1440px] sm:-my-[60px] sm:h-[560px] md:-my-[76px] md:h-[620px]"
         style={{
           WebkitMaskImage:
-            "linear-gradient(to right, transparent 0%, black 10%, black 90%, transparent 100%)",
+            "linear-gradient(to right, transparent 0%, black 7%, black 93%, transparent 100%)",
           maskImage:
-            "linear-gradient(to right, transparent 0%, black 10%, black 90%, transparent 100%)",
+            "linear-gradient(to right, transparent 0%, black 7%, black 93%, transparent 100%)",
         }}
       >
         {visibleSlots.map((slot) => {
@@ -285,22 +293,26 @@ export function DarkShowcaseCarousel({
 
           const translateX = slot * cardStepPx + dragOffsetPx;
           const scale = isCenter
-            ? 1.02
+            ? 1.0
             : absSlot === 1
-            ? 0.85
+            ? isMobileViewport
+              ? 0.8
+              : 0.85
             : absSlot === 2
-            ? 0.69
+            ? 0.68
             : 0.56;
           const opacity = isCenter
             ? 1
             : absSlot === 1
-            ? 0.6
+            ? isMobileViewport
+              ? 0.55
+              : 0.62
             : absSlot === 2
-            ? count === 2
+            ? count === 2 || isMobileViewport
               ? 0
               : 0.24
             : 0;
-          const rotateY = slot * -8;
+          const rotateY = slot * (isMobileViewport ? -10 : -8);
           const zIndex = isCenter
             ? 25
             : absSlot === 1
@@ -316,12 +328,14 @@ export function DarkShowcaseCarousel({
               key={virtualPos}
               initial={{
                 x: translateX,
+                y: "-50%",
                 scale,
                 opacity: 0,
                 rotateY,
               }}
               animate={{
                 x: translateX,
+                y: "-50%",
                 scale,
                 opacity,
                 rotateY,
@@ -329,7 +343,7 @@ export function DarkShowcaseCarousel({
               transition={
                 isDragging
                   ? { duration: 0.06, ease: "linear" }
-                  : { duration: 0.85, ease: [0.22, 1, 0.36, 1] }
+                  : { duration: 0.78, ease: [0.22, 1, 0.36, 1] }
               }
               style={{
                 zIndex,
@@ -341,16 +355,16 @@ export function DarkShowcaseCarousel({
                 if (!isCenter) setStep((prev) => prev + slot);
               }}
               className={cn(
-                "absolute left-1/2 top-1/2 -mt-[198px] select-none sm:-mt-[213px] md:-mt-[228px]",
+                "absolute left-1/2 top-1/2 select-none",
                 isStory
-                  ? "-ml-[97px] w-[194px] sm:-ml-[105px] sm:w-[210px] md:-ml-[113px] md:w-[226px]"
-                  : "-ml-[124px] w-[248px] sm:-ml-[136px] sm:w-[272px] md:-ml-[146px] md:w-[292px]",
+                  ? "-ml-[82px] w-[164px] sm:-ml-[100px] sm:w-[200px] md:-ml-[110px] md:w-[220px]"
+                  : "-ml-[107px] w-[214px] sm:-ml-[132px] sm:w-[264px] md:-ml-[146px] md:w-[292px]",
                 !isCenter && "cursor-pointer"
               )}
             >
               <div
                 className={cn(
-                  "liquid-glass-card group relative flex h-[396px] flex-col overflow-hidden rounded-[26px] p-3 transition-all duration-500 sm:h-[426px] sm:p-3.5 md:h-[456px]",
+                  "liquid-glass-card group relative flex flex-col overflow-hidden rounded-[22px] p-2.5 transition-all duration-500 sm:rounded-[26px] sm:p-3.5",
                   isCenter
                     ? "showcase-center-card shadow-[0_24px_60px_-16px_rgba(15,23,42,0.16)] ring-1 ring-black/[0.06] dark:ring-white/15"
                     : absSlot === 1
@@ -359,21 +373,21 @@ export function DarkShowcaseCarousel({
                 )}
               >
                 {/* Minimal Apple Top Metadata Row */}
-                <div className="mb-2.5 flex items-center justify-between gap-2 px-1">
-                  <span className="truncate text-[11.5px] font-medium text-[#6E6E73] dark:text-[#A1A1A6]">
+                <div className="mb-2 flex items-center justify-between gap-2 px-1">
+                  <span className="truncate text-[11px] font-medium text-[#6E6E73] dark:text-[#A1A1A6] sm:text-[11.5px]">
                     {item.category}
                   </span>
-                  <span className="shrink-0 text-[11px] font-medium tabular-nums text-[#86868B] dark:text-[#8E8E93]">
+                  <span className="shrink-0 text-[10.5px] font-medium tabular-nums text-[#86868B] dark:text-[#8E8E93] sm:text-[11px]">
                     {isStory
                       ? `${item.slide_count} Story`
                       : `${item.slide_count} Slide`}
                   </span>
                 </div>
 
-                {/* Clean Uncluttered Artwork Frame (Exact 3:4 Feed 1080x1440 & 9:16 Story 1080x1920) */}
+                {/* Clean Uncluttered Artwork Frame (Exact 3:4 Feed & 9:16 Story) */}
                 <div
                   className={cn(
-                    "relative w-full flex-1 overflow-hidden rounded-[18px] bg-[#F5F5F7] dark:bg-[#141414]",
+                    "relative w-full overflow-hidden rounded-[16px] bg-[#F5F5F7] dark:bg-[#141414] sm:rounded-[18px]",
                     isStory ? "aspect-[9/16]" : "aspect-[3/4]"
                   )}
                 >

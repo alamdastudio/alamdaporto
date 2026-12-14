@@ -60,6 +60,7 @@ import { AdminProjectsDatabase } from "@/components/admin/AdminProjectsDatabase"
 import { AdminInvoiceDatabase } from "@/components/admin/AdminInvoiceDatabase";
 import { AdminOverviewRingkasan } from "@/components/admin/AdminOverviewRingkasan";
 import { AdminPwaInstallBanner } from "@/components/admin/AdminPwaInstallBanner";
+import { AdminSupabaseStatusCard } from "@/components/admin/AdminSupabaseStatusCard";
 import {
   ThemeModeToggle,
   useSiteSettings,
@@ -1449,6 +1450,8 @@ export function AdminDashboardClient({
             onSubmit={handleSaveSettings}
             className="mt-6 grid gap-6 lg:grid-cols-12"
           >
+            <AdminSupabaseStatusCard />
+
             {/* Pricing & WhatsApp */}
             <div className="space-y-5 rounded-[30px] border border-black/[0.07] bg-white p-6 shadow-apple-card dark:border-white/[0.08] dark:bg-[#222224] sm:p-7 lg:col-span-7 [&_input]:dark:border-white/10 [&_input]:dark:bg-[#1C1C20] [&_input]:dark:text-white [&_label]:dark:text-zinc-200 [&_textarea]:dark:border-white/10 [&_textarea]:dark:bg-[#1C1C20] [&_textarea]:dark:text-white">
               <h3 className="text-lg font-extrabold text-[#1D1D1F] dark:text-white">

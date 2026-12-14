@@ -211,7 +211,7 @@ export async function fetchPortfolioBySlugOrId(
     const supabase = await createServerSupabaseClient();
     if (!supabase) {
       return (
-        DUMMY_PORTFOLIOS.find(
+        readLocalStore().portfolios.find(
           (p) => p.slug === slugOrId || p.id === slugOrId
         ) || null
       );
@@ -242,13 +242,13 @@ export async function fetchPortfolioBySlugOrId(
     }
 
     return (
-      DUMMY_PORTFOLIOS.find(
+      readLocalStore().portfolios.find(
         (p) => p.slug === slugOrId || p.id === slugOrId
       ) || null
     );
   } catch {
     return (
-      DUMMY_PORTFOLIOS.find(
+      readLocalStore().portfolios.find(
         (p) => p.slug === slugOrId || p.id === slugOrId
       ) || null
     );

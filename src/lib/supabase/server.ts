@@ -14,8 +14,10 @@ export async function createServerSupabaseClient() {
 
   const cookieStore = await cookies();
   const { url, anonKey } = getSupabaseConfig();
+  const effectiveKey = anonKey || getSupabaseServiceRoleKey();
+  if (!effectiveKey) return null;
 
-  return createServerClient(url, anonKey, {
+  return createServerClient(url, effectiveKey, {
     cookies: {
       getAll() {
         return cookieStore.getAll();

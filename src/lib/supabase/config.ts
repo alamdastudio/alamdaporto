@@ -24,8 +24,10 @@ export function getSupabaseConfig() {
   const anonKey = findEnvBySuffix([
     "NEXT_PUBLIC_SUPABASE_ANON_KEY",
     "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY",
+    "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_DEFAULT_KEY",
     "SUPABASE_ANON_KEY",
     "SUPABASE_PUBLISHABLE_KEY",
+    "SUPABASE_PUBLISHABLE_DEFAULT_KEY",
   ]);
 
   return { url, anonKey };
@@ -40,11 +42,13 @@ export function getSupabaseServiceRoleKey(): string {
 
 export function isSupabaseConfigured(): boolean {
   const { url, anonKey } = getSupabaseConfig();
+  const serviceKey = getSupabaseServiceRoleKey();
+  const key = anonKey || serviceKey;
   return Boolean(
     url &&
-      anonKey &&
+      key &&
       url.startsWith("http") &&
       !url.includes("your-project-id") &&
-      !anonKey.includes("your-supabase-anon-key")
+      !key.includes("your-supabase-anon-key")
   );
 }

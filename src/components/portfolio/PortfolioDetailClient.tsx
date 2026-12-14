@@ -113,7 +113,7 @@ export function PortfolioDetailClient({
             className="mt-6 rounded-full px-6 py-3 text-sm font-semibold text-white"
             style={{ backgroundColor: "var(--accent-color)" }}
           >
-            ← Kembali ke Portfolio
+            ← Kembali ke Portofolio
           </Link>
         </main>
         <Footer />
@@ -235,15 +235,15 @@ export function PortfolioDetailClient({
     <div className="flex min-h-screen flex-col bg-transparent">
       <Navbar />
 
-      <main className="mx-auto w-full max-w-5xl flex-1 px-4 pb-20 pt-24 sm:px-6 sm:pt-28 lg:px-8">
+      <main className="mx-auto w-full max-w-5xl flex-1 px-3 pb-20 pt-20 sm:px-6 sm:pt-28 lg:px-8">
         {/* Top Navigation Row */}
-        <div className="mb-6 flex items-center justify-between">
+        <div className="mb-4 flex items-center justify-between sm:mb-6">
           <Link
             href="/#portfolio"
-            className="liquid-glass-pill inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold text-[#1D1D1F] transition-all hover:scale-[1.02] dark:text-white"
+            className="liquid-glass-pill inline-flex items-center gap-2 rounded-full px-3.5 py-2 text-xs font-semibold text-[#1D1D1F] transition-all hover:scale-[1.02] dark:text-white sm:px-4 sm:text-sm"
           >
             <ArrowLeft className="h-4 w-4" />
-            Kembali ke Portfolio
+            Kembali ke Portofolio
           </Link>
 
           <button
@@ -265,103 +265,179 @@ export function PortfolioDetailClient({
           </button>
         </div>
 
-        {/* Apple Spatial 3D Portfolio Showcase Container */}
-        <div className="liquid-glass-card overflow-hidden rounded-[28px] p-4 sm:p-8">
-          <div className="grid items-start gap-8 lg:grid-cols-12 lg:gap-10">
-            {/* Left: 3D Interactive Viewer + Instagram Action Strip */}
-            <div className="mx-auto w-full max-w-[440px] lg:col-span-6 lg:max-w-none">
-              <SpatialCard3D intensity="subtle" glare={false}>
-                <SeamlessCarousel3D
-                  slides={portfolio.slides}
-                  title={portfolio.title}
-                  mediaType={portfolio.media_type}
-                  designConcept={portfolio.design_concept}
-                  priorityFirst
-                  showPanoramaStrip
-                />
-              </SpatialCard3D>
-
-              {/* Authentic Instagram Interaction Bar */}
-              <div className="mt-4 rounded-2xl border border-black/[0.06] bg-[#F5F5F7] px-4 py-3 dark:border-white/[0.08] dark:bg-[#1C1C1C]">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-4">
-                    <button
-                      type="button"
-                      onClick={handleToggleLike}
-                      aria-label={liked ? "Batal suka" : "Sukai karya ini"}
-                      className={cn(
-                        "group inline-flex items-center gap-1.5 text-sm font-semibold transition-transform active:scale-90",
-                        liked
-                          ? "text-rose-500"
-                          : "text-[#1D1D1F] hover:text-rose-500 dark:text-white dark:hover:text-rose-400"
-                      )}
-                    >
-                      <Heart
-                        className={cn(
-                          "h-6 w-6 transition-transform duration-200 group-hover:scale-110",
-                          liked && "fill-rose-500 text-rose-500"
-                        )}
+        {/* Instagram-Native Portfolio Preview Container */}
+        <div className="liquid-glass-card overflow-hidden rounded-[24px] p-3 sm:rounded-[28px] sm:p-7">
+          <div className="grid items-start gap-7 lg:grid-cols-12 lg:gap-10">
+            {/* Left: Authentic Instagram Feed / Story Post Frame */}
+            <div
+              className={cn(
+                "mx-auto w-full lg:col-span-6",
+                isStory ? "max-w-[300px] sm:max-w-[320px]" : "max-w-[356px] sm:max-w-[392px]"
+              )}
+            >
+              <div className="overflow-hidden rounded-[20px] border border-black/[0.08] bg-white shadow-[0_16px_44px_-18px_rgba(15,23,42,0.16)] dark:border-white/[0.1] dark:bg-[#141416]">
+                {/* Authentic IG Post Header (Always ABOVE media like Instagram) */}
+                {!isStory && (
+                  <div className="flex items-center justify-between gap-2.5 border-b border-black/[0.06] px-3.5 py-2.5 dark:border-white/[0.07]">
+                    <div className="flex min-w-0 items-center gap-2.5">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src="/images/logo/daofeed-avatar.webp"
+                        alt="Logo ALAMDA CREACTIVE STUDIO"
+                        className="h-8 w-8 shrink-0 rounded-full object-cover ring-1 ring-black/10 dark:ring-white/15"
                       />
-                      <span className="tabular-nums">{likesCount}</span>
-                    </button>
+                      <div className="min-w-0 leading-tight">
+                        <div className="flex items-center gap-1 text-[13px] font-bold text-[#1D1D1F] dark:text-white">
+                          <span className="truncate">
+                            {(settings.instagram_handle || "@daofeed.in").replace(
+                              /^@/,
+                              ""
+                            )}
+                          </span>
+                          <BadgeCheck
+                            className="h-3.5 w-3.5 shrink-0"
+                            style={{ color: "var(--accent-color)" }}
+                          />
+                        </div>
+                        <p className="truncate text-[11px] text-[#6E6E73] dark:text-zinc-400">
+                          {portfolio.category}
+                        </p>
+                      </div>
+                    </div>
+
+                    <span
+                      className="shrink-0 rounded-full px-2.5 py-0.5 text-[10.5px] font-semibold"
+                      style={{
+                        backgroundColor: "var(--accent-soft)",
+                        color: "var(--accent-color)",
+                      }}
+                    >
+                      {portfolio.slide_count} Slide
+                    </span>
+                  </div>
+                )}
+
+                {/* Media Carousel */}
+                <div className={cn(isStory && "p-2.5")}>
+                  <SpatialCard3D intensity="subtle" glare={false}>
+                    <SeamlessCarousel3D
+                      slides={portfolio.slides}
+                      title={portfolio.title}
+                      mediaType={portfolio.media_type}
+                      designConcept={portfolio.design_concept}
+                      instagramMode={!isStory}
+                      priorityFirst
+                      showPanoramaStrip={false}
+                    />
+                  </SpatialCard3D>
+                </div>
+
+                {/* Authentic Instagram Action Bar + Likes + Caption Snippet */}
+                <div className="px-3.5 pb-3.5 pt-2.5">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-4">
+                      <button
+                        type="button"
+                        onClick={handleToggleLike}
+                        aria-label={liked ? "Batal suka" : "Sukai karya ini"}
+                        className={cn(
+                          "group inline-flex cursor-pointer items-center gap-1.5 text-[13px] font-semibold transition-transform active:scale-90",
+                          liked
+                            ? "text-rose-500"
+                            : "text-[#1D1D1F] hover:text-rose-500 dark:text-white dark:hover:text-rose-400"
+                        )}
+                      >
+                        <Heart
+                          className={cn(
+                            "h-[22px] w-[22px] transition-transform duration-200 group-hover:scale-110",
+                            liked && "fill-rose-500 text-rose-500"
+                          )}
+                          strokeWidth={1.9}
+                        />
+                        {likesCount > 0 && (
+                          <span className="tabular-nums">{likesCount}</span>
+                        )}
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={handleFocusComment}
+                        aria-label="Tulis komentar"
+                        className="group inline-flex cursor-pointer items-center gap-1.5 text-[13px] font-semibold text-[#1D1D1F] transition-colors hover:text-[#0071E3] dark:text-white dark:hover:text-sky-400"
+                      >
+                        <MessageCircle
+                          className="h-[22px] w-[22px] transition-transform duration-200 group-hover:scale-110"
+                          strokeWidth={1.9}
+                        />
+                        {comments.length > 0 && (
+                          <span className="tabular-nums">{comments.length}</span>
+                        )}
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={handleShare}
+                        aria-label="Bagikan karya ini"
+                        className="group inline-flex cursor-pointer items-center gap-1.5 text-[13px] font-semibold text-[#1D1D1F] transition-colors hover:text-emerald-600 dark:text-white dark:hover:text-emerald-400"
+                      >
+                        {shareFeedback ? (
+                          <Check className="h-5 w-5 text-emerald-500" />
+                        ) : (
+                          <Send
+                            className="h-[20px] w-[20px] transition-transform duration-200 group-hover:scale-110"
+                            strokeWidth={1.9}
+                          />
+                        )}
+                        {shareFeedback && (
+                          <span className="text-xs text-emerald-600 dark:text-emerald-400">
+                            {shareFeedback}
+                          </span>
+                        )}
+                      </button>
+                    </div>
 
                     <button
                       type="button"
-                      onClick={handleFocusComment}
-                      aria-label="Tulis komentar"
-                      className="group inline-flex items-center gap-1.5 text-sm font-semibold text-[#1D1D1F] transition-colors hover:text-[#0071E3] dark:text-white dark:hover:text-sky-400"
-                    >
-                      <MessageCircle className="h-6 w-6 transition-transform duration-200 group-hover:scale-110" />
-                      <span className="tabular-nums">{comments.length}</span>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={handleShare}
-                      aria-label="Bagikan karya ini"
-                      className="group inline-flex items-center gap-1.5 text-sm font-semibold text-[#1D1D1F] transition-colors hover:text-emerald-600 dark:text-white dark:hover:text-emerald-400"
-                    >
-                      {shareFeedback ? (
-                        <Check className="h-5 w-5 text-emerald-500" />
-                      ) : (
-                        <Send className="h-5 w-5 transition-transform duration-200 group-hover:scale-110" />
+                      onClick={handleToggleSave}
+                      aria-label={saved ? "Hapus dari tersimpan" : "Simpan karya"}
+                      className={cn(
+                        "cursor-pointer transition-transform active:scale-90",
+                        saved
+                          ? "text-[#1D1D1F] dark:text-white"
+                          : "text-[#6E6E73] hover:text-[#1D1D1F] dark:text-zinc-400 dark:hover:text-white"
                       )}
-                      {shareFeedback && (
-                        <span className="text-xs text-emerald-600 dark:text-emerald-400">
-                          {shareFeedback}
-                        </span>
-                      )}
+                    >
+                      <Bookmark
+                        className={cn("h-[22px] w-[22px]", saved && "fill-current")}
+                        strokeWidth={1.9}
+                      />
                     </button>
                   </div>
 
-                  <button
-                    type="button"
-                    onClick={handleToggleSave}
-                    aria-label={saved ? "Hapus dari tersimpan" : "Simpan karya"}
-                    className={cn(
-                      "transition-transform active:scale-90",
-                      saved
-                        ? "text-[#1D1D1F] dark:text-white"
-                        : "text-[#6E6E73] hover:text-[#1D1D1F] dark:text-zinc-400 dark:hover:text-white"
+                  <p className="mt-2 text-[12px] font-semibold text-[#1D1D1F] dark:text-zinc-200">
+                    {likesCount === 0
+                      ? "Jadilah yang pertama menyukai karya ini"
+                      : `${likesCount.toLocaleString("id-ID")} suka`}
+                    {comments.length > 0 && (
+                      <span className="font-normal text-[#86868B] dark:text-zinc-400">
+                        {" "}
+                        · {comments.length} komentar
+                      </span>
                     )}
-                  >
-                    <Bookmark
-                      className={cn("h-6 w-6", saved && "fill-current")}
-                    />
-                  </button>
-                </div>
+                  </p>
 
-                <p className="mt-2 text-xs font-semibold text-[#424245] dark:text-zinc-300">
-                  {likesCount === 0
-                    ? "Jadilah yang pertama menyukai karya ini"
-                    : `${likesCount.toLocaleString("id-ID")} suka`}
-                  {comments.length > 0 && (
-                    <span className="font-normal text-[#86868B] dark:text-zinc-400">
-                      {" "}
-                      · {comments.length} komentar
-                    </span>
+                  {!isStory && (
+                    <p className="mt-1 line-clamp-2 text-[12.5px] leading-relaxed text-[#424245] dark:text-zinc-300">
+                      <span className="mr-1.5 font-semibold text-[#1D1D1F] dark:text-white">
+                        {(settings.instagram_handle || "@daofeed.in").replace(
+                          /^@/,
+                          ""
+                        )}
+                      </span>
+                      {portfolio.title}
+                    </p>
                   )}
-                </p>
+                </div>
               </div>
             </div>
 

@@ -4,9 +4,9 @@ import React from "react";
 import { motion, useReducedMotion } from "framer-motion";
 
 /**
- * Opacity-only Route Transition
- * Uses opacity (never CSS transform / will-change: transform) so fixed elements
- * like Navbar and SpatialChapterRail remain permanently pinned to the viewport.
+ * Smooth App Router Page Transition
+ * Applies a subtle fade + 8px vertical glide on every route navigation
+ * (Home <-> Portfolio Detail <-> Admin) without blocking scroll or interactions.
  */
 export default function Template({ children }: { children: React.ReactNode }) {
   const reduceMotion = useReducedMotion();
@@ -17,9 +17,9 @@ export default function Template({ children }: { children: React.ReactNode }) {
 
   return (
     <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      transition={{ duration: 0.28, ease: "easeOut" }}
+      initial={{ opacity: 0, y: 8 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.36, ease: [0.22, 1, 0.36, 1] }}
     >
       {children}
     </motion.div>

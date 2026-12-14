@@ -1,7 +1,7 @@
 "use client";
 
-import React, { useRef } from "react";
-import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
+import React from "react";
+import { motion, useReducedMotion } from "framer-motion";
 import { cn } from "@/lib/utils";
 
 interface SpatialStage4DProps {
@@ -10,38 +10,26 @@ interface SpatialStage4DProps {
 }
 
 /**
- * Restrained Scroll-Driven 3D Perspective Stage
- * Gently settles content into plane as it enters the viewport, with zero decorative blur blobs.
+ * Subtle Editorial Stage Reveal
+ * Smooth entrance without scroll-coupled tilt jitter on mobile touchscreens.
  */
 export function SpatialStage4D({
   children,
   className,
 }: SpatialStage4DProps) {
-  const containerRef = useRef<HTMLDivElement>(null);
   const reduceMotion = useReducedMotion();
 
-  const { scrollYProgress } = useScroll({
-    target: containerRef,
-    offset: ["start end", "center center"],
-  });
-
-  const rotateX = useTransform(scrollYProgress, [0, 1], [4, 0]);
-  const scale = useTransform(scrollYProgress, [0, 1], [0.985, 1]);
-  const y = useTransform(scrollYProgress, [0, 1], [14, 0]);
+  if (reduceMotion) {
+    return <div className={cn("relative", className)}>{children}</div>;
+  }
 
   return (
-    <div ref={containerRef} className={cn("perspective-1200 relative", className)}>
+    <div className={cn("relative", className)}>
       <motion.div
-        style={
-          reduceMotion
-            ? undefined
-            : {
-                rotateX,
-                scale,
-                y,
-                transformOrigin: "center top",
-              }
-        }
+        initial={{ opacity: 0, y: 14 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, amount: 0.1 }}
+        transition={{ duration: 0.58, ease: [0.22, 1, 0.36, 1] }}
         className="relative z-10 will-change-transform"
       >
         {children}

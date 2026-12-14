@@ -18,6 +18,7 @@ interface SeamlessCarousel3DProps {
   designConcept?: string | null;
   compact?: boolean;
   showPanoramaStrip?: boolean;
+  instagramMode?: boolean;
   className?: string;
   priorityFirst?: boolean;
 }
@@ -36,6 +37,7 @@ export function SeamlessCarousel3D({
   designConcept,
   compact = false,
   showPanoramaStrip = true,
+  instagramMode = false,
   className,
   priorityFirst = false,
 }: SeamlessCarousel3DProps) {
@@ -221,7 +223,10 @@ export function SeamlessCarousel3D({
             touchAction: "pan-y",
           }}
           className={cn(
-            "preserve-3d relative w-full overflow-hidden rounded-[28px] bg-[#111113] shadow-[0_24px_60px_-15px_rgba(0,0,0,0.28)] ring-1 ring-black/[0.08] dark:ring-white/10",
+            "preserve-3d relative w-full overflow-hidden bg-[#111113]",
+            instagramMode && !isStory
+              ? "rounded-none"
+              : "rounded-[24px] shadow-[0_24px_60px_-15px_rgba(0,0,0,0.28)] ring-1 ring-black/[0.08] dark:ring-white/10 sm:rounded-[28px]",
             isStory ? "aspect-[9/16]" : "aspect-[3/4]",
             isDragging ? "cursor-grabbing" : "cursor-grab"
           )}
@@ -308,17 +313,21 @@ export function SeamlessCarousel3D({
             </div>
           ) : (
             <>
-              <div className="pointer-events-none absolute left-3.5 top-3.5 flex items-center gap-1.5 rounded-full bg-black/45 px-3 py-1 text-[11px] font-medium text-white/95 backdrop-blur-md">
-                <Sparkles className="h-3 w-3 text-amber-300" />
-                <span>{getShortConceptBadge(designConcept)}</span>
-              </div>
+              {!instagramMode && (
+                <div className="pointer-events-none absolute left-3.5 top-3.5 flex items-center gap-1.5 rounded-full bg-black/45 px-3 py-1 text-[11px] font-medium text-white/95 backdrop-blur-md">
+                  <Sparkles className="h-3 w-3 text-amber-300" />
+                  <span>{getShortConceptBadge(designConcept)}</span>
+                </div>
+              )}
 
-              <div
-                className="pointer-events-none absolute right-3.5 top-3.5 rounded-full bg-black/55 px-3 py-1 text-xs font-semibold tracking-wide text-white backdrop-blur-md"
-                aria-live="polite"
-              >
-                {currentIndex + 1}/{total}
-              </div>
+              {total > 1 && (
+                <div
+                  className="pointer-events-none absolute right-3 top-3 rounded-full bg-black/60 px-2.5 py-0.5 text-[11px] font-semibold tabular-nums tracking-wide text-white backdrop-blur-md"
+                  aria-live="polite"
+                >
+                  {currentIndex + 1}/{total}
+                </div>
+              )}
             </>
           )}
 

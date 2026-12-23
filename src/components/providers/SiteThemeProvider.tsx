@@ -268,9 +268,11 @@ export function SiteThemeProvider({
 export function ThemeModeToggle({
   compact = false,
   vertical = false,
+  fullWidth = false,
 }: {
   compact?: boolean;
   vertical?: boolean;
+  fullWidth?: boolean;
 }) {
   const { themeMode, setThemeMode } = useSiteSettings();
 
@@ -285,8 +287,12 @@ export function ThemeModeToggle({
       role="group"
       aria-label="Pilih tema tampilan"
       className={cn(
-        "liquid-glass-pill inline-flex items-center rounded-full",
-        vertical ? "flex-col gap-1.5 p-1.5" : "gap-1 p-1"
+        "liquid-glass-pill items-center rounded-full",
+        vertical
+          ? "inline-flex flex-col gap-1 p-1"
+          : fullWidth
+          ? "grid w-full grid-cols-3 gap-0.5 p-1"
+          : "inline-flex gap-1 p-1"
       )}
     >
       {options.map((opt) => {
@@ -301,9 +307,11 @@ export function ThemeModeToggle({
             aria-label={`Tema ${opt.label}`}
             aria-pressed={active}
             className={cn(
-              "inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-full transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-color)]/60",
+              "inline-flex cursor-pointer items-center justify-center gap-1 rounded-full transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-color)]/60",
               vertical || compact
-                ? "h-8 w-8"
+                ? "h-7 w-7"
+                : fullWidth
+                ? "w-full px-1.5 py-1.5 text-[10.5px] font-semibold"
                 : "px-3 py-1.5 text-[11px] font-semibold",
               active
                 ? "bg-white/95 text-[#1D1D1F] shadow-[inset_0_1px_0_rgba(255,255,255,1),0_2px_8px_rgba(15,23,42,0.12)] dark:bg-white/15 dark:text-white dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.28)]"
@@ -311,7 +319,7 @@ export function ThemeModeToggle({
             )}
           >
             <Icon className="h-3.5 w-3.5 shrink-0" />
-            {!compact && !vertical && <span>{opt.label}</span>}
+            {!compact && !vertical && <span className="truncate">{opt.label}</span>}
           </button>
         );
       })}

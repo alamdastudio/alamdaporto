@@ -563,36 +563,36 @@ export function AdminDashboardClient({
 
   return (
     <div className="min-h-screen bg-[#F5F5F7] text-[#1D1D1F] dark:bg-[#141416] dark:text-[#F5F5F7] lg:flex">
-      {/* Persistent Desktop Left Sidebar (Liquid Orb Aesthetic, Collapsible & Sticky) */}
+      {/* Persistent Desktop Left Sidebar (Compact 1-Screen Fit, Liquid Orb & Sticky) */}
       <aside
         className={cn(
-          "no-scrollbar hidden shrink-0 flex-col justify-between border-r border-black/[0.07] bg-white/90 py-5 backdrop-blur-xl transition-[width] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] dark:border-white/[0.08] dark:bg-[#18181C]/95 lg:sticky lg:top-0 lg:flex lg:h-screen lg:self-start lg:overflow-y-auto",
-          sidebarCollapsed ? "w-[84px] px-2.5" : "w-[256px] px-4"
+          "no-scrollbar hidden shrink-0 flex-col justify-between border-r border-black/[0.07] bg-white/90 py-3 backdrop-blur-xl transition-[width] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] dark:border-white/[0.08] dark:bg-[#18181C]/95 lg:sticky lg:top-0 lg:flex lg:h-screen lg:self-start lg:overflow-y-auto",
+          sidebarCollapsed ? "w-[74px] px-2" : "w-[244px] px-3.5"
         )}
       >
-        <div className="space-y-5">
+        <div className="space-y-3">
           {/* Studio Identity + Minimize Toggle */}
           <div
             className={cn(
               "flex items-center",
               sidebarCollapsed
-                ? "flex-col gap-3"
-                : "justify-between gap-2.5 px-1"
+                ? "flex-col gap-2"
+                : "justify-between gap-2 px-0.5"
             )}
           >
-            <div className="flex min-w-0 items-center gap-2.5">
+            <div className="flex min-w-0 items-center gap-2">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src="/images/logo/daofeed-avatar.webp"
                 alt="Logo ALAMDA CREACTIVE STUDIO"
-                className="h-10 w-10 shrink-0 rounded-2xl object-cover shadow-sm ring-1 ring-black/10 dark:ring-white/15"
+                className="h-8 w-8 shrink-0 rounded-xl object-cover shadow-sm ring-1 ring-black/10 dark:ring-white/15"
               />
               {!sidebarCollapsed && (
                 <div className="min-w-0">
-                  <p className="truncate text-[12.5px] font-bold leading-tight text-[#1D1D1F] dark:text-white">
+                  <p className="truncate text-[12px] font-bold leading-tight text-[#1D1D1F] dark:text-white">
                     {settingsForm.brand_name || "ALAMDA CREACTIVE STUDIO"}
                   </p>
-                  <p className="mt-0.5 truncate text-[10.5px] text-[#6E6E73] dark:text-zinc-400">
+                  <p className="truncate text-[10px] text-[#6E6E73] dark:text-zinc-400">
                     {storageMode === "supabase"
                       ? "Supabase Cloud"
                       : storageMode === "redis"
@@ -610,21 +610,22 @@ export function AdminDashboardClient({
                 sidebarCollapsed ? "Perluas sidebar" : "Kecilkan sidebar"
               }
               title={sidebarCollapsed ? "Perluas sidebar" : "Kecilkan sidebar"}
-              className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-black/[0.08] bg-[#F5F5F7] text-[#6E6E73] transition-all duration-200 hover:bg-black/[0.07] hover:text-[#1D1D1F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-color)]/60 dark:border-white/[0.09] dark:bg-white/[0.05] dark:text-zinc-400 dark:hover:bg-white/10 dark:hover:text-white"
+              className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-black/[0.08] bg-[#F5F5F7] text-[#6E6E73] transition-all duration-200 hover:bg-black/[0.07] hover:text-[#1D1D1F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-color)]/60 dark:border-white/[0.09] dark:bg-white/[0.05] dark:text-zinc-400 dark:hover:bg-white/10 dark:hover:text-white"
             >
               {sidebarCollapsed ? (
-                <PanelLeftOpen className="h-4 w-4" />
+                <PanelLeftOpen className="h-3.5 w-3.5" />
               ) : (
-                <PanelLeftClose className="h-4 w-4" />
+                <PanelLeftClose className="h-3.5 w-3.5" />
               )}
             </button>
           </div>
 
-          {/* Primary Actions: + Tambah Proyek & + Tambah Portofolio */}
+          {/* Compact Primary Actions: + Proyek & + Portofolio (Side-by-side when expanded) */}
           <div
             className={cn(
-              "space-y-2",
-              sidebarCollapsed && "flex flex-col items-center"
+              sidebarCollapsed
+                ? "flex flex-col items-center gap-1.5"
+                : "grid grid-cols-2 gap-1.5"
             )}
           >
             <button
@@ -633,14 +634,14 @@ export function AdminDashboardClient({
               title="Tambah Proyek"
               aria-label="Tambah Proyek"
               className={cn(
-                "liquid-glass-btn-primary flex cursor-pointer items-center justify-center gap-2 text-xs font-semibold text-white transition-transform duration-200 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-color)]/60",
+                "liquid-glass-btn-primary flex cursor-pointer items-center justify-center gap-1 text-[11px] font-semibold text-white transition-transform duration-200 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-color)]/60",
                 sidebarCollapsed
-                  ? "h-11 w-11 rounded-2xl p-0"
-                  : "w-full rounded-2xl py-2.5"
+                  ? "h-9 w-9 rounded-xl p-0"
+                  : "w-full rounded-xl py-2"
               )}
             >
-              <Plus className="h-4 w-4 shrink-0" strokeWidth={2.4} />
-              {!sidebarCollapsed && <span>Tambah Proyek</span>}
+              <Plus className="h-3.5 w-3.5 shrink-0" strokeWidth={2.4} />
+              {!sidebarCollapsed && <span>Proyek</span>}
             </button>
 
             <button
@@ -652,29 +653,29 @@ export function AdminDashboardClient({
               title="Tambah Portofolio"
               aria-label="Tambah Portofolio"
               className={cn(
-                "flex cursor-pointer items-center justify-center gap-2 border border-black/[0.08] bg-[#F5F5F7] text-xs font-semibold text-[#1D1D1F] transition-all duration-200 hover:bg-black/[0.07] active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-color)]/60 dark:border-white/[0.09] dark:bg-white/[0.05] dark:text-zinc-100 dark:hover:bg-white/10",
+                "flex cursor-pointer items-center justify-center gap-1 border border-black/[0.08] bg-[#F5F5F7] text-[11px] font-semibold text-[#1D1D1F] transition-all duration-200 hover:bg-black/[0.07] active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-color)]/60 dark:border-white/[0.09] dark:bg-white/[0.05] dark:text-zinc-100 dark:hover:bg-white/10",
                 sidebarCollapsed
-                  ? "h-11 w-11 rounded-2xl p-0"
-                  : "w-full rounded-2xl py-2.5"
+                  ? "h-9 w-9 rounded-xl p-0"
+                  : "w-full rounded-xl py-2"
               )}
             >
-              <ImagePlus className="h-4 w-4 shrink-0" />
-              {!sidebarCollapsed && <span>Tambah Portofolio</span>}
+              <ImagePlus className="h-3.5 w-3.5 shrink-0" />
+              {!sidebarCollapsed && <span>Portofolio</span>}
             </button>
           </div>
 
-          {/* Workspace Nav with Liquid Floating Orb Animation */}
+          {/* Workspace Nav with Liquid Floating Orb Animation (Fits 1 screen cleanly) */}
           <div>
             {!sidebarCollapsed && (
-              <p className="mb-2 px-3 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#86868B] dark:text-zinc-500">
+              <p className="mb-1 px-2 text-[9.5px] font-semibold uppercase tracking-[0.14em] text-[#86868B] dark:text-zinc-500">
                 Workspace
               </p>
             )}
             <nav
               aria-label="Menu workspace admin"
               className={cn(
-                "space-y-1.5",
-                sidebarCollapsed && "flex flex-col items-center"
+                "space-y-0.5",
+                sidebarCollapsed && "flex flex-col items-center gap-0.5"
               )}
             >
               {sidebarNavItems.map((item) => {
@@ -691,8 +692,8 @@ export function AdminDashboardClient({
                     className={cn(
                       "group relative flex cursor-pointer items-center transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-color)]/60",
                       sidebarCollapsed
-                        ? "h-11 w-11 justify-center rounded-full"
-                        : "min-h-[44px] w-full justify-between rounded-2xl px-2.5 py-2 text-[12.5px] font-medium",
+                        ? "h-9 w-9 justify-center rounded-full"
+                        : "h-9 w-full justify-between rounded-xl px-2 text-[12px] font-medium",
                       active
                         ? "font-semibold text-[#1D1D1F] dark:text-white"
                         : "text-[#6E6E73] hover:bg-black/[0.04] hover:text-[#1D1D1F] dark:text-zinc-400 dark:hover:bg-white/[0.05] dark:hover:text-white"
@@ -708,11 +709,11 @@ export function AdminDashboardClient({
                           damping: 30,
                           mass: 0.72,
                         }}
-                        className="pointer-events-none absolute inset-0 rounded-2xl border border-black/[0.07] bg-black/[0.045] dark:border-white/[0.09] dark:bg-white/[0.07]"
+                        className="pointer-events-none absolute inset-0 rounded-xl border border-black/[0.07] bg-black/[0.045] dark:border-white/[0.09] dark:bg-white/[0.07]"
                       />
                     )}
 
-                    {/* Collapsed Floating Liquid Orb (Video-Inspired) */}
+                    {/* Collapsed Floating Liquid Orb */}
                     {active && sidebarCollapsed && (
                       <motion.span
                         layoutId="admin-sidebar-liquid-orb"
@@ -727,16 +728,16 @@ export function AdminDashboardClient({
                           background:
                             "radial-gradient(circle at 30% 25%, rgba(255,255,255,0.34), transparent 55%), var(--accent-color)",
                           boxShadow:
-                            "0 8px 22px -4px var(--neon-glow-showcase), inset 0 1px 1px rgba(255,255,255,0.45)",
+                            "0 6px 16px -4px var(--neon-glow-showcase), inset 0 1px 1px rgba(255,255,255,0.45)",
                         }}
                       />
                     )}
 
-                    <span className="relative z-10 flex items-center gap-2.5">
+                    <span className="relative z-10 flex items-center gap-2">
                       {sidebarCollapsed ? (
                         <Icon
                           className={cn(
-                            "h-[18px] w-[18px] shrink-0 transition-transform duration-200",
+                            "h-4 w-4 shrink-0 transition-transform duration-200",
                             active
                               ? "scale-105 text-white"
                               : "group-hover:scale-105"
@@ -745,7 +746,7 @@ export function AdminDashboardClient({
                         />
                       ) : (
                         <>
-                          <span className="relative flex h-8 w-8 shrink-0 items-center justify-center rounded-full">
+                          <span className="relative flex h-6 w-6 shrink-0 items-center justify-center rounded-full">
                             {active && (
                               <motion.span
                                 layoutId="admin-sidebar-liquid-orb"
@@ -760,13 +761,13 @@ export function AdminDashboardClient({
                                   background:
                                     "radial-gradient(circle at 30% 25%, rgba(255,255,255,0.32), transparent 55%), var(--accent-color)",
                                   boxShadow:
-                                    "0 6px 16px -4px var(--neon-glow-showcase), inset 0 1px 1px rgba(255,255,255,0.4)",
+                                    "0 4px 12px -3px var(--neon-glow-showcase), inset 0 1px 1px rgba(255,255,255,0.4)",
                                 }}
                               />
                             )}
                             <Icon
                               className={cn(
-                                "relative z-10 h-4 w-4 shrink-0 transition-colors",
+                                "relative z-10 h-3.5 w-3.5 shrink-0 transition-colors",
                                 active ? "text-white" : ""
                               )}
                               strokeWidth={active ? 2.2 : 1.9}
@@ -782,7 +783,7 @@ export function AdminDashboardClient({
                       item.badge > 0 && (
                         <span
                           className={cn(
-                            "relative z-10 rounded-full px-2 py-0.5 text-[10px] font-bold tabular-nums",
+                            "relative z-10 rounded-full px-1.5 py-0.5 text-[10px] font-bold tabular-nums",
                             active
                               ? "bg-black/[0.08] text-[#1D1D1F] dark:bg-white/15 dark:text-white"
                               : "bg-black/[0.05] text-[#6E6E73] dark:bg-white/[0.08] dark:text-zinc-300"
@@ -797,7 +798,7 @@ export function AdminDashboardClient({
                       item.badge > 0 && (
                         <span
                           className={cn(
-                            "pointer-events-none absolute right-1.5 top-1.5 z-20 h-2 w-2 rounded-full ring-2",
+                            "pointer-events-none absolute right-1 top-1 z-20 h-1.5 w-1.5 rounded-full ring-2",
                             active
                               ? "bg-white ring-[var(--accent-color)]"
                               : "ring-white dark:ring-[#18181C]"
@@ -816,16 +817,16 @@ export function AdminDashboardClient({
           </div>
         </div>
 
-        {/* Bottom Dock: Live Clock, Spacious Theme Switch, Home & Kunci Studio */}
+        {/* Compact Bottom Dock: Single-Row Clock, Aligned Theme Switch, Home & Kunci */}
         <div
           className={cn(
-            "mt-6 space-y-3 border-t border-black/[0.07] pt-4 dark:border-white/[0.08]",
+            "mt-2 space-y-2 border-t border-black/[0.07] pt-2.5 dark:border-white/[0.08]",
             sidebarCollapsed && "flex flex-col items-center"
           )}
         >
           {!sidebarCollapsed && (
-            <div className="rounded-2xl border border-black/[0.06] bg-[#F5F5F7] px-3.5 py-2.5 dark:border-white/[0.07] dark:bg-[#141416]">
-              <p className="font-mono text-sm font-bold tabular-nums text-[#1D1D1F] dark:text-white">
+            <div className="flex items-center justify-between rounded-xl border border-black/[0.06] bg-[#F5F5F7] px-3 py-1.5 dark:border-white/[0.07] dark:bg-[#141416]">
+              <p className="font-mono text-xs font-bold tabular-nums text-[#1D1D1F] dark:text-white">
                 {sidebarClock.toLocaleTimeString("id-ID", {
                   hour: "2-digit",
                   minute: "2-digit",
@@ -833,7 +834,7 @@ export function AdminDashboardClient({
                   hour12: false,
                 })}
               </p>
-              <p className="mt-0.5 text-[10.5px] text-[#6E6E73] dark:text-zinc-400">
+              <p className="text-[10px] text-[#6E6E73] dark:text-zinc-400">
                 {sidebarClock.toLocaleDateString("id-ID", {
                   weekday: "short",
                   day: "numeric",
@@ -843,14 +844,17 @@ export function AdminDashboardClient({
             </div>
           )}
 
-          {/* Theme Switch: Vertical pill when minimized (zero overflow!), spacious horizontal when expanded */}
+          {/* Theme Switch: exact 100% column width when expanded, neat vertical pill when minimized */}
           <div className="flex w-full items-center justify-center">
-            <ThemeModeToggle vertical={sidebarCollapsed} />
+            <ThemeModeToggle
+              vertical={sidebarCollapsed}
+              fullWidth={!sidebarCollapsed}
+            />
           </div>
 
           <div
             className={cn(
-              "grid w-full gap-2",
+              "grid w-full gap-1.5",
               sidebarCollapsed ? "grid-cols-1 place-items-center" : "grid-cols-2"
             )}
           >
@@ -859,13 +863,13 @@ export function AdminDashboardClient({
               title="Ke Home"
               aria-label="Ke Home"
               className={cn(
-                "flex items-center justify-center gap-1.5 border border-black/[0.08] bg-[#F5F5F7] text-[11px] font-semibold text-[#1D1D1F] transition-colors hover:bg-black/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-color)]/60 dark:border-white/[0.09] dark:bg-white/[0.05] dark:text-zinc-200 dark:hover:bg-white/10",
+                "flex items-center justify-center gap-1 border border-black/[0.08] bg-[#F5F5F7] text-[11px] font-semibold text-[#1D1D1F] transition-colors hover:bg-black/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-color)]/60 dark:border-white/[0.09] dark:bg-white/[0.05] dark:text-zinc-200 dark:hover:bg-white/10",
                 sidebarCollapsed
-                  ? "h-10 w-10 rounded-2xl"
-                  : "rounded-xl py-2.5"
+                  ? "h-8 w-8 rounded-xl"
+                  : "rounded-xl py-1.5"
               )}
             >
-              <Home className="h-4 w-4" />
+              <Home className="h-3.5 w-3.5" />
               {!sidebarCollapsed && <span>Home</span>}
             </Link>
             <button
@@ -874,13 +878,13 @@ export function AdminDashboardClient({
               title="Kunci Studio"
               aria-label="Kunci Studio"
               className={cn(
-                "flex cursor-pointer items-center justify-center gap-1.5 border border-rose-500/20 bg-rose-500/10 text-[11px] font-semibold text-rose-600 transition-colors hover:bg-rose-500/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500/50 dark:text-rose-300",
+                "flex cursor-pointer items-center justify-center gap-1 border border-rose-500/20 bg-rose-500/10 text-[11px] font-semibold text-rose-600 transition-colors hover:bg-rose-500/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500/50 dark:text-rose-300",
                 sidebarCollapsed
-                  ? "h-10 w-10 rounded-2xl"
-                  : "rounded-xl py-2.5"
+                  ? "h-8 w-8 rounded-xl"
+                  : "rounded-xl py-1.5"
               )}
             >
-              <LogOut className="h-4 w-4" />
+              <LogOut className="h-3.5 w-3.5" />
               {!sidebarCollapsed && <span>Kunci</span>}
             </button>
           </div>

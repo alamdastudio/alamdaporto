@@ -31,7 +31,7 @@ export function getNotificationChannelsStatus(
   settings?: Partial<SiteSettings>
 ): NotificationChannelStatus {
   const gmailUser = (process.env.GMAIL_USER || "").trim();
-  const gmailPass = (process.env.GMAIL_APP_PASSWORD || "").trim();
+  const gmailPass = (process.env.GMAIL_APP_PASSWORD || "").replace(/\s+/g, "");
   const recipient = (
     process.env.ADMIN_NOTIFY_EMAIL ||
     settings?.email ||
@@ -190,7 +190,7 @@ async function sendViaGmail(
   settings: SiteSettings
 ): Promise<{ sent: boolean; skipped?: boolean; error?: string }> {
   const gmailUser = (process.env.GMAIL_USER || "").trim();
-  const gmailPass = (process.env.GMAIL_APP_PASSWORD || "").trim();
+  const gmailPass = (process.env.GMAIL_APP_PASSWORD || "").replace(/\s+/g, "");
   const recipient = (
     process.env.ADMIN_NOTIFY_EMAIL ||
     settings.email ||

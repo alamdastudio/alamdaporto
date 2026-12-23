@@ -35,6 +35,9 @@ import {
   LayoutDashboard,
   Wallet,
   Home,
+  PanelLeftClose,
+  PanelLeftOpen,
+  ImagePlus,
 } from "lucide-react";
 import {
   ACCENT_PRESETS,
@@ -114,6 +117,32 @@ export function AdminDashboardClient({
 
   const [activeTab, setActiveTab] = useState<AdminTab>("ringkasan");
   const [sidebarClock, setSidebarClock] = useState<Date>(() => new Date());
+  const [sidebarCollapsed, setSidebarCollapsed] = useState<boolean>(false);
+
+  React.useEffect(() => {
+    try {
+      if (window.localStorage.getItem("alamda_admin_sidebar_collapsed") === "1") {
+        setSidebarCollapsed(true);
+      }
+    } catch {
+      // Ignore storage errors
+    }
+  }, []);
+
+  const toggleSidebarCollapsed = () => {
+    setSidebarCollapsed((prev) => {
+      const next = !prev;
+      try {
+        window.localStorage.setItem(
+          "alamda_admin_sidebar_collapsed",
+          next ? "1" : "0"
+        );
+      } catch {
+        // Ignore
+      }
+      return next;
+    });
+  };
 
   React.useEffect(() => {
     const id = window.setInterval(() => setSidebarClock(new Date()), 1000);
@@ -533,46 +562,102 @@ export function AdminDashboardClient({
 
   return (
     <div className="min-h-screen bg-[#F5F5F7] text-[#1D1D1F] dark:bg-[#141416] dark:text-[#F5F5F7] lg:flex">
-      {/* Persistent Desktop Left Sidebar (Ruma Diary Studio Style) */}
-      <aside className="hidden w-[250px] shrink-0 flex-col justify-between border-r border-black/[0.08] bg-white px-3.5 py-4 dark:border-white/[0.08] dark:bg-[#18181B] lg:sticky lg:top-0 lg:flex lg:h-screen">
+      {/* Persistent Desktop Left Sidebar (Collapsible Ruma Diary Studio Style) */}
+      <aside
+        className={cn(
+          "hidden shrink-0 flex-col justify-between border-r border-black/[0.08] bg-white py-4 transition-[width] duration-200 ease-out dark:border-white/[0.08] dark:bg-[#18181B] lg:sticky lg:top-0 lg:flex lg:h-screen",
+          sidebarCollapsed ? "w-[76px] px-2.5" : "w-[250px] px-3.5"
+        )}
+      >
         <div className="space-y-4">
-          {/* Studio Identity */}
-          <div className="flex items-center gap-2.5 px-1.5">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/images/logo/daofeed-avatar.webp"
-              alt="Logo ALAMDA CREACTIVE STUDIO"
-              className="h-9 w-9 shrink-0 rounded-xl object-cover ring-1 ring-black/10 dark:ring-white/15"
-            />
-            <div className="min-w-0">
-              <p className="truncate text-xs font-bold leading-tight text-[#1D1D1F] dark:text-white">
-                {settingsForm.brand_name || "ALAMDA CREACTIVE STUDIO"}
-              </p>
-              <p className="truncate text-[10.5px] text-[#86868B] dark:text-zinc-400">
-                {storageMode === "supabase"
-                  ? "Supabase Cloud"
-                  : storageMode === "redis"
-                  ? "Upstash Cloud"
-                  : "Feed & Instastory"}
-              </p>
+          {/* Studio Identity + Minimize Toggle */}
+          <div
+            className={cn(
+              "flex items-center",
+              sidebarCollapsed
+                ? "flex-col gap-2"
+                : "justify-between gap-2 px-1.5"
+            )}
+          >
+            <div className="flex min-w-0 items-center gap-2.5">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/images/logo/daofeed-avatar.webp"
+                alt="Logo ALAMDA CREACTIVE STUDIO"
+                className="h-9 w-9 shrink-0 rounded-xl object-cover ring-1 ring-black/10 dark:ring-white/15"
+              />
+              {!sidebarCollapsed && (
+                <div className="min-w-0">
+                  <p className="truncate text-xs font-bold leading-tight text-[#1D1D1F] dark:text-white">
+                    {settingsForm.brand_name || "ALAMDA CREACTIVE STUDIO"}
+                  </p>
+                  <p className="truncate text-[10.5px] text-[#86868B] dark:text-zinc-400">
+                    {storageMode === "supabase"
+                      ? "Supabase Cloud"
+                      : storageMode === "redis"
+                      ? "Upstash Cloud"
+                      : "Feed & Instastory"}
+                  </p>
+                </div>
+              )}
             </div>
+
+            <button
+              type="button"
+              onClick={toggleSidebarCollapsed}
+              aria-label={
+                sidebarCollapsed ? "Perluas sidebar" : "Kecilkan sidebar"
+              }
+              title={sidebarCollapsed ? "Perluas sidebar" : "Kecilkan sidebar"}
+              className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-black/[0.08] bg-[#F5F5F7] text-[#6E6E73] transition-colors hover:bg-black/[0.08] hover:text-[#1D1D1F] dark:border-white/10 dark:bg-white/[0.06] dark:text-zinc-400 dark:hover:bg-white/10 dark:hover:text-white"
+            >
+              {sidebarCollapsed ? (
+                <PanelLeftOpen className="h-4 w-4" />
+              ) : (
+                <PanelLeftClose className="h-4 w-4" />
+              )}
+            </button>
           </div>
 
-          {/* Primary + Tambah Proyek CTA */}
-          <button
-            type="button"
-            onClick={() => setManualOrderOpen(true)}
-            className="liquid-glass-btn-primary flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl py-2.5 text-xs font-semibold text-white"
-          >
-            <Plus className="h-4 w-4" />
-            Tambah Proyek
-          </button>
+          {/* Primary Actions: + Tambah Proyek & + Tambah Portofolio */}
+          <div className="space-y-1.5">
+            <button
+              type="button"
+              onClick={() => setManualOrderOpen(true)}
+              title="Tambah Proyek"
+              className={cn(
+                "liquid-glass-btn-primary flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl py-2.5 text-xs font-semibold text-white",
+                sidebarCollapsed && "px-0"
+              )}
+            >
+              <Plus className="h-4 w-4 shrink-0" />
+              {!sidebarCollapsed && <span>Tambah Proyek</span>}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setEditingPortfolio(null);
+                setModalOpen(true);
+              }}
+              title="Tambah Portofolio"
+              className={cn(
+                "flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-black/10 bg-[#F5F5F7] py-2 text-xs font-semibold text-[#1D1D1F] transition-colors hover:bg-black/[0.08] dark:border-white/10 dark:bg-white/[0.06] dark:text-zinc-100 dark:hover:bg-white/10",
+                sidebarCollapsed && "px-0"
+              )}
+            >
+              <ImagePlus className="h-3.5 w-3.5 shrink-0" />
+              {!sidebarCollapsed && <span>Tambah Portofolio</span>}
+            </button>
+          </div>
 
           {/* Workspace Nav */}
           <div>
-            <p className="mb-1.5 px-2.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#86868B] dark:text-zinc-500">
-              Workspace
-            </p>
+            {!sidebarCollapsed && (
+              <p className="mb-1.5 px-2.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#86868B] dark:text-zinc-500">
+                Workspace
+              </p>
+            )}
             <nav className="space-y-1">
               {sidebarNavItems.map((item) => {
                 const Icon = item.icon;
@@ -582,8 +667,12 @@ export function AdminDashboardClient({
                     key={item.id}
                     type="button"
                     onClick={() => setActiveTab(item.id)}
+                    title={item.label}
                     className={cn(
-                      "flex w-full cursor-pointer items-center justify-between rounded-xl px-3 py-2 text-xs font-medium transition-all",
+                      "relative flex w-full cursor-pointer items-center rounded-xl py-2 text-xs font-medium transition-all",
+                      sidebarCollapsed
+                        ? "justify-center px-0"
+                        : "justify-between px-3",
                       active
                         ? "bg-black/[0.06] font-semibold text-[#1D1D1F] ring-1 ring-black/10 dark:bg-white/[0.09] dark:text-white dark:ring-white/15"
                         : "text-[#6E6E73] hover:bg-black/[0.04] hover:text-[#1D1D1F] dark:text-zinc-400 dark:hover:bg-white/[0.05] dark:hover:text-white"
@@ -591,16 +680,28 @@ export function AdminDashboardClient({
                   >
                     <span className="flex items-center gap-2.5">
                       <Icon
-                        className="h-4 w-4"
-                        style={active ? { color: "var(--accent-color)" } : undefined}
+                        className="h-4 w-4 shrink-0"
+                        style={
+                          active ? { color: "var(--accent-color)" } : undefined
+                        }
                       />
-                      <span>{item.label}</span>
+                      {!sidebarCollapsed && <span>{item.label}</span>}
                     </span>
-                    {typeof item.badge === "number" && item.badge > 0 && (
-                      <span className="rounded-full bg-black/[0.06] px-2 py-0.5 text-[10px] font-bold tabular-nums text-[#6E6E73] dark:bg-white/10 dark:text-zinc-300">
-                        {item.badge}
-                      </span>
-                    )}
+                    {!sidebarCollapsed &&
+                      typeof item.badge === "number" &&
+                      item.badge > 0 && (
+                        <span className="rounded-full bg-black/[0.06] px-2 py-0.5 text-[10px] font-bold tabular-nums text-[#6E6E73] dark:bg-white/10 dark:text-zinc-300">
+                          {item.badge}
+                        </span>
+                      )}
+                    {sidebarCollapsed &&
+                      typeof item.badge === "number" &&
+                      item.badge > 0 && (
+                        <span
+                          className="absolute right-2 top-1.5 h-1.5 w-1.5 rounded-full"
+                          style={{ backgroundColor: "var(--accent-color)" }}
+                        />
+                      )}
                   </button>
                 );
               })}
@@ -610,43 +711,52 @@ export function AdminDashboardClient({
 
         {/* Bottom Dock: Live Clock, Theme Switch, Home & Kunci Studio */}
         <div className="space-y-2 border-t border-black/[0.06] pt-3 dark:border-white/[0.08]">
-          <div className="rounded-xl border border-black/[0.06] bg-[#F5F5F7] px-3 py-2 dark:border-white/[0.07] dark:bg-[#141416]">
-            <p className="font-mono text-sm font-bold tabular-nums text-[#1D1D1F] dark:text-white">
-              {sidebarClock.toLocaleTimeString("id-ID", {
-                hour: "2-digit",
-                minute: "2-digit",
-                second: "2-digit",
-                hour12: false,
-              })}
-            </p>
-            <p className="text-[10.5px] text-[#86868B] dark:text-zinc-400">
-              {sidebarClock.toLocaleDateString("id-ID", {
-                weekday: "short",
-                day: "numeric",
-                month: "short",
-              })}
-            </p>
-          </div>
+          {!sidebarCollapsed && (
+            <div className="rounded-xl border border-black/[0.06] bg-[#F5F5F7] px-3 py-2 dark:border-white/[0.07] dark:bg-[#141416]">
+              <p className="font-mono text-sm font-bold tabular-nums text-[#1D1D1F] dark:text-white">
+                {sidebarClock.toLocaleTimeString("id-ID", {
+                  hour: "2-digit",
+                  minute: "2-digit",
+                  second: "2-digit",
+                  hour12: false,
+                })}
+              </p>
+              <p className="text-[10.5px] text-[#86868B] dark:text-zinc-400">
+                {sidebarClock.toLocaleDateString("id-ID", {
+                  weekday: "short",
+                  day: "numeric",
+                  month: "short",
+                })}
+              </p>
+            </div>
+          )}
 
           <div className="flex items-center justify-center">
-            <ThemeModeToggle />
+            <ThemeModeToggle compact={sidebarCollapsed} />
           </div>
 
-          <div className="grid grid-cols-2 gap-1.5">
+          <div
+            className={cn(
+              "grid gap-1.5",
+              sidebarCollapsed ? "grid-cols-1" : "grid-cols-2"
+            )}
+          >
             <Link
               href="/"
+              title="Ke Home"
               className="flex items-center justify-center gap-1 rounded-xl border border-black/10 bg-[#F5F5F7] py-2 text-[11px] font-semibold text-[#1D1D1F] transition-colors hover:bg-black/10 dark:border-white/10 dark:bg-[#141416] dark:text-zinc-200 dark:hover:bg-white/10"
             >
               <Home className="h-3.5 w-3.5" />
-              Home
+              {!sidebarCollapsed && <span>Home</span>}
             </Link>
             <button
               type="button"
               onClick={handleLogout}
+              title="Kunci Studio"
               className="flex cursor-pointer items-center justify-center gap-1 rounded-xl border border-rose-500/20 bg-rose-500/10 py-2 text-[11px] font-semibold text-rose-600 transition-colors hover:bg-rose-500/20 dark:text-rose-300"
             >
               <LogOut className="h-3.5 w-3.5" />
-              Kunci
+              {!sidebarCollapsed && <span>Kunci</span>}
             </button>
           </div>
         </div>
@@ -1269,7 +1379,31 @@ export function AdminDashboardClient({
 
         {/* TAB 1: PORTFOLIO LIST */}
         {activeTab === "portfolios" && (
-          <div className="mt-6 grid grid-cols-1 items-start gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-2 space-y-5">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 className="text-xl font-extrabold tracking-tight text-[#1D1D1F] dark:text-white sm:text-2xl">
+                  Portofolio
+                </h2>
+                <p className="mt-0.5 text-xs text-[#6E6E73] dark:text-zinc-400">
+                  {portfolios.length} karya · {publishedCount} Published ·{" "}
+                  {draftCount} Draft
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setEditingPortfolio(null);
+                  setModalOpen(true);
+                }}
+                className="liquid-glass-btn-primary inline-flex cursor-pointer items-center gap-1.5 rounded-full px-4 py-2.5 text-xs font-semibold text-white sm:text-sm"
+              >
+                <Plus className="h-4 w-4" />
+                Tambah Portofolio
+              </button>
+            </div>
+
+            <div className="grid grid-cols-1 items-start gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {portfolios.map((item) => {
               const isItemStory = item.media_type === "instastory";
               return (
@@ -1443,6 +1577,7 @@ export function AdminDashboardClient({
               </div>
               );
             })}
+            </div>
           </div>
         )}
 

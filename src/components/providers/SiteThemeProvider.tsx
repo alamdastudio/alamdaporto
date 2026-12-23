@@ -265,7 +265,13 @@ export function SiteThemeProvider({
   );
 }
 
-export function ThemeModeToggle({ compact = false }: { compact?: boolean }) {
+export function ThemeModeToggle({
+  compact = false,
+  vertical = false,
+}: {
+  compact?: boolean;
+  vertical?: boolean;
+}) {
   const { themeMode, setThemeMode } = useSiteSettings();
 
   const options: { value: ThemeMode; label: string; icon: typeof Sun }[] = [
@@ -278,7 +284,10 @@ export function ThemeModeToggle({ compact = false }: { compact?: boolean }) {
     <div
       role="group"
       aria-label="Pilih tema tampilan"
-      className="liquid-glass-pill inline-flex items-center rounded-full p-0.5"
+      className={cn(
+        "liquid-glass-pill inline-flex items-center rounded-full",
+        vertical ? "flex-col gap-1.5 p-1.5" : "gap-1 p-1"
+      )}
     >
       {options.map((opt) => {
         const Icon = opt.icon;
@@ -289,16 +298,20 @@ export function ThemeModeToggle({ compact = false }: { compact?: boolean }) {
             type="button"
             onClick={() => setThemeMode(opt.value)}
             title={`Tema ${opt.label}`}
+            aria-label={`Tema ${opt.label}`}
+            aria-pressed={active}
             className={cn(
-              "inline-flex items-center justify-center gap-1 rounded-full transition-all duration-200",
-              compact ? "h-7 w-7" : "px-2.5 py-1 text-[11px] font-semibold",
+              "inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-full transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-color)]/60",
+              vertical || compact
+                ? "h-8 w-8"
+                : "px-3 py-1.5 text-[11px] font-semibold",
               active
                 ? "bg-white/95 text-[#1D1D1F] shadow-[inset_0_1px_0_rgba(255,255,255,1),0_2px_8px_rgba(15,23,42,0.12)] dark:bg-white/15 dark:text-white dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.28)]"
                 : "text-[#6E6E73] hover:text-[#1D1D1F] dark:text-zinc-400 dark:hover:text-white"
             )}
           >
-            <Icon className="h-3.5 w-3.5" />
-            {!compact && <span>{opt.label}</span>}
+            <Icon className="h-3.5 w-3.5 shrink-0" />
+            {!compact && !vertical && <span>{opt.label}</span>}
           </button>
         );
       })}

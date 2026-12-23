@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { motion } from "framer-motion";
 import {
   Plus,
   Layers,
@@ -562,21 +563,21 @@ export function AdminDashboardClient({
 
   return (
     <div className="min-h-screen bg-[#F5F5F7] text-[#1D1D1F] dark:bg-[#141416] dark:text-[#F5F5F7] lg:flex">
-      {/* Persistent Desktop Left Sidebar (Collapsible Ruma Diary Studio Style) */}
+      {/* Persistent Desktop Left Sidebar (Liquid Orb Aesthetic, Collapsible & Sticky) */}
       <aside
         className={cn(
-          "hidden shrink-0 flex-col justify-between border-r border-black/[0.08] bg-white py-4 transition-[width] duration-200 ease-out dark:border-white/[0.08] dark:bg-[#18181B] lg:sticky lg:top-0 lg:flex lg:h-screen lg:self-start lg:overflow-y-auto",
-          sidebarCollapsed ? "w-[76px] px-2.5" : "w-[250px] px-3.5"
+          "no-scrollbar hidden shrink-0 flex-col justify-between border-r border-black/[0.07] bg-white/90 py-5 backdrop-blur-xl transition-[width] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] dark:border-white/[0.08] dark:bg-[#18181C]/95 lg:sticky lg:top-0 lg:flex lg:h-screen lg:self-start lg:overflow-y-auto",
+          sidebarCollapsed ? "w-[84px] px-2.5" : "w-[256px] px-4"
         )}
       >
-        <div className="space-y-4">
+        <div className="space-y-5">
           {/* Studio Identity + Minimize Toggle */}
           <div
             className={cn(
               "flex items-center",
               sidebarCollapsed
-                ? "flex-col gap-2"
-                : "justify-between gap-2 px-1.5"
+                ? "flex-col gap-3"
+                : "justify-between gap-2.5 px-1"
             )}
           >
             <div className="flex min-w-0 items-center gap-2.5">
@@ -584,14 +585,14 @@ export function AdminDashboardClient({
               <img
                 src="/images/logo/daofeed-avatar.webp"
                 alt="Logo ALAMDA CREACTIVE STUDIO"
-                className="h-9 w-9 shrink-0 rounded-xl object-cover ring-1 ring-black/10 dark:ring-white/15"
+                className="h-10 w-10 shrink-0 rounded-2xl object-cover shadow-sm ring-1 ring-black/10 dark:ring-white/15"
               />
               {!sidebarCollapsed && (
                 <div className="min-w-0">
-                  <p className="truncate text-xs font-bold leading-tight text-[#1D1D1F] dark:text-white">
+                  <p className="truncate text-[12.5px] font-bold leading-tight text-[#1D1D1F] dark:text-white">
                     {settingsForm.brand_name || "ALAMDA CREACTIVE STUDIO"}
                   </p>
-                  <p className="truncate text-[10.5px] text-[#86868B] dark:text-zinc-400">
+                  <p className="mt-0.5 truncate text-[10.5px] text-[#6E6E73] dark:text-zinc-400">
                     {storageMode === "supabase"
                       ? "Supabase Cloud"
                       : storageMode === "redis"
@@ -609,7 +610,7 @@ export function AdminDashboardClient({
                 sidebarCollapsed ? "Perluas sidebar" : "Kecilkan sidebar"
               }
               title={sidebarCollapsed ? "Perluas sidebar" : "Kecilkan sidebar"}
-              className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-black/[0.08] bg-[#F5F5F7] text-[#6E6E73] transition-colors hover:bg-black/[0.08] hover:text-[#1D1D1F] dark:border-white/10 dark:bg-white/[0.06] dark:text-zinc-400 dark:hover:bg-white/10 dark:hover:text-white"
+              className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-black/[0.08] bg-[#F5F5F7] text-[#6E6E73] transition-all duration-200 hover:bg-black/[0.07] hover:text-[#1D1D1F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-color)]/60 dark:border-white/[0.09] dark:bg-white/[0.05] dark:text-zinc-400 dark:hover:bg-white/10 dark:hover:text-white"
             >
               {sidebarCollapsed ? (
                 <PanelLeftOpen className="h-4 w-4" />
@@ -620,17 +621,25 @@ export function AdminDashboardClient({
           </div>
 
           {/* Primary Actions: + Tambah Proyek & + Tambah Portofolio */}
-          <div className="space-y-1.5">
+          <div
+            className={cn(
+              "space-y-2",
+              sidebarCollapsed && "flex flex-col items-center"
+            )}
+          >
             <button
               type="button"
               onClick={() => setManualOrderOpen(true)}
               title="Tambah Proyek"
+              aria-label="Tambah Proyek"
               className={cn(
-                "liquid-glass-btn-primary flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl py-2.5 text-xs font-semibold text-white",
-                sidebarCollapsed && "px-0"
+                "liquid-glass-btn-primary flex cursor-pointer items-center justify-center gap-2 text-xs font-semibold text-white transition-transform duration-200 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-color)]/60",
+                sidebarCollapsed
+                  ? "h-11 w-11 rounded-2xl p-0"
+                  : "w-full rounded-2xl py-2.5"
               )}
             >
-              <Plus className="h-4 w-4 shrink-0" />
+              <Plus className="h-4 w-4 shrink-0" strokeWidth={2.4} />
               {!sidebarCollapsed && <span>Tambah Proyek</span>}
             </button>
 
@@ -641,24 +650,33 @@ export function AdminDashboardClient({
                 setModalOpen(true);
               }}
               title="Tambah Portofolio"
+              aria-label="Tambah Portofolio"
               className={cn(
-                "flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-black/10 bg-[#F5F5F7] py-2 text-xs font-semibold text-[#1D1D1F] transition-colors hover:bg-black/[0.08] dark:border-white/10 dark:bg-white/[0.06] dark:text-zinc-100 dark:hover:bg-white/10",
-                sidebarCollapsed && "px-0"
+                "flex cursor-pointer items-center justify-center gap-2 border border-black/[0.08] bg-[#F5F5F7] text-xs font-semibold text-[#1D1D1F] transition-all duration-200 hover:bg-black/[0.07] active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-color)]/60 dark:border-white/[0.09] dark:bg-white/[0.05] dark:text-zinc-100 dark:hover:bg-white/10",
+                sidebarCollapsed
+                  ? "h-11 w-11 rounded-2xl p-0"
+                  : "w-full rounded-2xl py-2.5"
               )}
             >
-              <ImagePlus className="h-3.5 w-3.5 shrink-0" />
+              <ImagePlus className="h-4 w-4 shrink-0" />
               {!sidebarCollapsed && <span>Tambah Portofolio</span>}
             </button>
           </div>
 
-          {/* Workspace Nav */}
+          {/* Workspace Nav with Liquid Floating Orb Animation */}
           <div>
             {!sidebarCollapsed && (
-              <p className="mb-1.5 px-2.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#86868B] dark:text-zinc-500">
+              <p className="mb-2 px-3 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#86868B] dark:text-zinc-500">
                 Workspace
               </p>
             )}
-            <nav className="space-y-1">
+            <nav
+              aria-label="Menu workspace admin"
+              className={cn(
+                "space-y-1.5",
+                sidebarCollapsed && "flex flex-col items-center"
+              )}
+            >
               {sidebarNavItems.map((item) => {
                 const Icon = item.icon;
                 const active = activeTab === item.id;
@@ -668,38 +686,127 @@ export function AdminDashboardClient({
                     type="button"
                     onClick={() => setActiveTab(item.id)}
                     title={item.label}
+                    aria-label={item.label}
+                    aria-current={active ? "page" : undefined}
                     className={cn(
-                      "relative flex w-full cursor-pointer items-center rounded-xl py-2 text-xs font-medium transition-all",
+                      "group relative flex cursor-pointer items-center transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-color)]/60",
                       sidebarCollapsed
-                        ? "justify-center px-0"
-                        : "justify-between px-3",
+                        ? "h-11 w-11 justify-center rounded-full"
+                        : "min-h-[44px] w-full justify-between rounded-2xl px-2.5 py-2 text-[12.5px] font-medium",
                       active
-                        ? "bg-black/[0.06] font-semibold text-[#1D1D1F] ring-1 ring-black/10 dark:bg-white/[0.09] dark:text-white dark:ring-white/15"
+                        ? "font-semibold text-[#1D1D1F] dark:text-white"
                         : "text-[#6E6E73] hover:bg-black/[0.04] hover:text-[#1D1D1F] dark:text-zinc-400 dark:hover:bg-white/[0.05] dark:hover:text-white"
                     )}
                   >
-                    <span className="flex items-center gap-2.5">
-                      <Icon
-                        className="h-4 w-4 shrink-0"
-                        style={
-                          active ? { color: "var(--accent-color)" } : undefined
-                        }
+                    {/* Expanded Active Pill Backdrop */}
+                    {active && !sidebarCollapsed && (
+                      <motion.span
+                        layoutId="admin-sidebar-active-pill"
+                        transition={{
+                          type: "spring",
+                          stiffness: 380,
+                          damping: 30,
+                          mass: 0.72,
+                        }}
+                        className="pointer-events-none absolute inset-0 rounded-2xl border border-black/[0.07] bg-black/[0.045] dark:border-white/[0.09] dark:bg-white/[0.07]"
                       />
-                      {!sidebarCollapsed && <span>{item.label}</span>}
+                    )}
+
+                    {/* Collapsed Floating Liquid Orb (Video-Inspired) */}
+                    {active && sidebarCollapsed && (
+                      <motion.span
+                        layoutId="admin-sidebar-liquid-orb"
+                        transition={{
+                          type: "spring",
+                          stiffness: 360,
+                          damping: 26,
+                          mass: 0.7,
+                        }}
+                        className="pointer-events-none absolute inset-0 rounded-full"
+                        style={{
+                          background:
+                            "radial-gradient(circle at 30% 25%, rgba(255,255,255,0.34), transparent 55%), var(--accent-color)",
+                          boxShadow:
+                            "0 8px 22px -4px var(--neon-glow-showcase), inset 0 1px 1px rgba(255,255,255,0.45)",
+                        }}
+                      />
+                    )}
+
+                    <span className="relative z-10 flex items-center gap-2.5">
+                      {sidebarCollapsed ? (
+                        <Icon
+                          className={cn(
+                            "h-[18px] w-[18px] shrink-0 transition-transform duration-200",
+                            active
+                              ? "scale-105 text-white"
+                              : "group-hover:scale-105"
+                          )}
+                          strokeWidth={active ? 2.2 : 1.9}
+                        />
+                      ) : (
+                        <>
+                          <span className="relative flex h-8 w-8 shrink-0 items-center justify-center rounded-full">
+                            {active && (
+                              <motion.span
+                                layoutId="admin-sidebar-liquid-orb"
+                                transition={{
+                                  type: "spring",
+                                  stiffness: 360,
+                                  damping: 26,
+                                  mass: 0.7,
+                                }}
+                                className="pointer-events-none absolute inset-0 rounded-full"
+                                style={{
+                                  background:
+                                    "radial-gradient(circle at 30% 25%, rgba(255,255,255,0.32), transparent 55%), var(--accent-color)",
+                                  boxShadow:
+                                    "0 6px 16px -4px var(--neon-glow-showcase), inset 0 1px 1px rgba(255,255,255,0.4)",
+                                }}
+                              />
+                            )}
+                            <Icon
+                              className={cn(
+                                "relative z-10 h-4 w-4 shrink-0 transition-colors",
+                                active ? "text-white" : ""
+                              )}
+                              strokeWidth={active ? 2.2 : 1.9}
+                            />
+                          </span>
+                          <span>{item.label}</span>
+                        </>
+                      )}
                     </span>
+
                     {!sidebarCollapsed &&
                       typeof item.badge === "number" &&
                       item.badge > 0 && (
-                        <span className="rounded-full bg-black/[0.06] px-2 py-0.5 text-[10px] font-bold tabular-nums text-[#6E6E73] dark:bg-white/10 dark:text-zinc-300">
+                        <span
+                          className={cn(
+                            "relative z-10 rounded-full px-2 py-0.5 text-[10px] font-bold tabular-nums",
+                            active
+                              ? "bg-black/[0.08] text-[#1D1D1F] dark:bg-white/15 dark:text-white"
+                              : "bg-black/[0.05] text-[#6E6E73] dark:bg-white/[0.08] dark:text-zinc-300"
+                          )}
+                        >
                           {item.badge}
                         </span>
                       )}
+
                     {sidebarCollapsed &&
                       typeof item.badge === "number" &&
                       item.badge > 0 && (
                         <span
-                          className="absolute right-2 top-1.5 h-1.5 w-1.5 rounded-full"
-                          style={{ backgroundColor: "var(--accent-color)" }}
+                          className={cn(
+                            "pointer-events-none absolute right-1.5 top-1.5 z-20 h-2 w-2 rounded-full ring-2",
+                            active
+                              ? "bg-white ring-[var(--accent-color)]"
+                              : "ring-white dark:ring-[#18181C]"
+                          )}
+                          style={
+                            !active
+                              ? { backgroundColor: "var(--accent-color)" }
+                              : undefined
+                          }
                         />
                       )}
                   </button>
@@ -709,10 +816,15 @@ export function AdminDashboardClient({
           </div>
         </div>
 
-        {/* Bottom Dock: Live Clock, Theme Switch, Home & Kunci Studio */}
-        <div className="space-y-2 border-t border-black/[0.06] pt-3 dark:border-white/[0.08]">
+        {/* Bottom Dock: Live Clock, Spacious Theme Switch, Home & Kunci Studio */}
+        <div
+          className={cn(
+            "mt-6 space-y-3 border-t border-black/[0.07] pt-4 dark:border-white/[0.08]",
+            sidebarCollapsed && "flex flex-col items-center"
+          )}
+        >
           {!sidebarCollapsed && (
-            <div className="rounded-xl border border-black/[0.06] bg-[#F5F5F7] px-3 py-2 dark:border-white/[0.07] dark:bg-[#141416]">
+            <div className="rounded-2xl border border-black/[0.06] bg-[#F5F5F7] px-3.5 py-2.5 dark:border-white/[0.07] dark:bg-[#141416]">
               <p className="font-mono text-sm font-bold tabular-nums text-[#1D1D1F] dark:text-white">
                 {sidebarClock.toLocaleTimeString("id-ID", {
                   hour: "2-digit",
@@ -721,7 +833,7 @@ export function AdminDashboardClient({
                   hour12: false,
                 })}
               </p>
-              <p className="text-[10.5px] text-[#86868B] dark:text-zinc-400">
+              <p className="mt-0.5 text-[10.5px] text-[#6E6E73] dark:text-zinc-400">
                 {sidebarClock.toLocaleDateString("id-ID", {
                   weekday: "short",
                   day: "numeric",
@@ -731,31 +843,44 @@ export function AdminDashboardClient({
             </div>
           )}
 
-          <div className="flex items-center justify-center">
-            <ThemeModeToggle compact={sidebarCollapsed} />
+          {/* Theme Switch: Vertical pill when minimized (zero overflow!), spacious horizontal when expanded */}
+          <div className="flex w-full items-center justify-center">
+            <ThemeModeToggle vertical={sidebarCollapsed} />
           </div>
 
           <div
             className={cn(
-              "grid gap-1.5",
-              sidebarCollapsed ? "grid-cols-1" : "grid-cols-2"
+              "grid w-full gap-2",
+              sidebarCollapsed ? "grid-cols-1 place-items-center" : "grid-cols-2"
             )}
           >
             <Link
               href="/"
               title="Ke Home"
-              className="flex items-center justify-center gap-1 rounded-xl border border-black/10 bg-[#F5F5F7] py-2 text-[11px] font-semibold text-[#1D1D1F] transition-colors hover:bg-black/10 dark:border-white/10 dark:bg-[#141416] dark:text-zinc-200 dark:hover:bg-white/10"
+              aria-label="Ke Home"
+              className={cn(
+                "flex items-center justify-center gap-1.5 border border-black/[0.08] bg-[#F5F5F7] text-[11px] font-semibold text-[#1D1D1F] transition-colors hover:bg-black/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-color)]/60 dark:border-white/[0.09] dark:bg-white/[0.05] dark:text-zinc-200 dark:hover:bg-white/10",
+                sidebarCollapsed
+                  ? "h-10 w-10 rounded-2xl"
+                  : "rounded-xl py-2.5"
+              )}
             >
-              <Home className="h-3.5 w-3.5" />
+              <Home className="h-4 w-4" />
               {!sidebarCollapsed && <span>Home</span>}
             </Link>
             <button
               type="button"
               onClick={handleLogout}
               title="Kunci Studio"
-              className="flex cursor-pointer items-center justify-center gap-1 rounded-xl border border-rose-500/20 bg-rose-500/10 py-2 text-[11px] font-semibold text-rose-600 transition-colors hover:bg-rose-500/20 dark:text-rose-300"
+              aria-label="Kunci Studio"
+              className={cn(
+                "flex cursor-pointer items-center justify-center gap-1.5 border border-rose-500/20 bg-rose-500/10 text-[11px] font-semibold text-rose-600 transition-colors hover:bg-rose-500/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500/50 dark:text-rose-300",
+                sidebarCollapsed
+                  ? "h-10 w-10 rounded-2xl"
+                  : "rounded-xl py-2.5"
+              )}
             >
-              <LogOut className="h-3.5 w-3.5" />
+              <LogOut className="h-4 w-4" />
               {!sidebarCollapsed && <span>Kunci</span>}
             </button>
           </div>
@@ -2534,13 +2659,13 @@ export function AdminDashboardClient({
         }}
       />
 
-      {/* Native-Style Mobile Bottom Navigation Bar (PWA Android & iPhone) */}
+      {/* Liquid Floating Orb Mobile Bottom Navigation Bar (Video-Inspired) */}
       <nav
         aria-label="Navigasi aplikasi admin"
-        className="liquid-glass-nav fixed inset-x-0 bottom-0 z-40 border-t border-black/[0.08] dark:border-white/10 lg:hidden"
+        className="fixed inset-x-0 bottom-0 z-40 rounded-t-[26px] border-t border-black/[0.08] bg-white/95 shadow-[0_-12px_36px_-12px_rgba(15,23,42,0.18)] backdrop-blur-xl dark:border-white/[0.09] dark:bg-[#18181C]/95 dark:shadow-[0_-12px_36px_-12px_rgba(0,0,0,0.65)] lg:hidden"
         style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
       >
-        <div className="grid grid-cols-5 px-1 py-1.5">
+        <div className="grid grid-cols-5 px-2 pb-2 pt-1.5">
           {[
             { id: "ringkasan" as const, label: "Ringkasan", icon: LayoutDashboard },
             { id: "projects" as const, label: "Proyek", icon: FolderKanban },
@@ -2555,17 +2680,41 @@ export function AdminDashboardClient({
                 key={item.id}
                 type="button"
                 onClick={() => setActiveTab(item.id)}
+                aria-current={active ? "page" : undefined}
                 className={cn(
-                  "flex min-h-[46px] cursor-pointer flex-col items-center justify-center gap-0.5 rounded-xl text-[10px] font-semibold transition-colors",
+                  "relative flex min-h-[50px] cursor-pointer flex-col items-center justify-end gap-1 rounded-2xl pb-0.5 text-[10px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-color)]/60",
                   active
                     ? "text-[#1D1D1F] dark:text-white"
                     : "text-[#86868B] dark:text-zinc-500"
                 )}
               >
-                <Icon
-                  className="h-4 w-4"
-                  style={active ? { color: "var(--accent-color)" } : undefined}
-                />
+                <span className="relative flex h-9 w-9 items-center justify-center">
+                  {active && (
+                    <motion.span
+                      layoutId="admin-mobile-liquid-orb"
+                      transition={{
+                        type: "spring",
+                        stiffness: 360,
+                        damping: 26,
+                        mass: 0.7,
+                      }}
+                      className="pointer-events-none absolute -top-4 left-1/2 h-11 w-11 -translate-x-1/2 rounded-full ring-4 ring-[#F5F5F7] dark:ring-[#141416]"
+                      style={{
+                        background:
+                          "radial-gradient(circle at 30% 25%, rgba(255,255,255,0.34), transparent 55%), var(--accent-color)",
+                        boxShadow:
+                          "0 10px 24px -4px var(--neon-glow-showcase), inset 0 1px 1px rgba(255,255,255,0.45)",
+                      }}
+                    />
+                  )}
+                  <Icon
+                    className={cn(
+                      "relative z-10 h-[18px] w-[18px] transition-all duration-200",
+                      active ? "-translate-y-2.5 text-white" : ""
+                    )}
+                    strokeWidth={active ? 2.2 : 1.9}
+                  />
+                </span>
                 <span>{item.label}</span>
               </button>
             );

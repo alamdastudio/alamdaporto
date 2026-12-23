@@ -145,37 +145,6 @@
       "comments_count": 0
     },
     {
-      "id": "pf-1795965532616-494f",
-      "title": "Instastory ODDS Tugu",
-      "slug": "instastory-odds-tugu-n2i7",
-      "category": "Ngopi & Kafe",
-      "media_type": "instastory",
-      "design_concept": "Seamless Carousel Aesthetic (Nyambung & Rapi)",
-      "caption": "",
-      "cover_image": "/api/media/instastory-odds-tugu-n2i7/slide-1-1795965531863.webp",
-      "slides": [
-        "/api/media/instastory-odds-tugu-n2i7/slide-1-1795965531863.webp",
-        "/api/media/instastory-odds-tugu-n2i7/slide-2-1795965531878.webp",
-        "/api/media/instastory-odds-tugu-n2i7/slide-3-1795965531895.webp",
-        "/api/media/instastory-odds-tugu-n2i7/slide-4-1795965531947.webp",
-        "/api/media/instastory-odds-tugu-n2i7/slide-5-1795965531963.webp",
-        "/api/media/instastory-odds-tugu-n2i7/slide-6-1795965531980.webp",
-        "/api/media/instastory-odds-tugu-n2i7/slide-7-1795965531992.webp",
-        "/api/media/instastory-odds-tugu-n2i7/slide-8-1795965532015.webp",
-        "/api/media/instastory-odds-tugu-n2i7/slide-9-1795965532028.webp",
-        "/api/media/instastory-odds-tugu-n2i7/slide-10-1795965532041.webp"
-      ],
-      "slide_count": 10,
-      "instagram_url": null,
-      "status": "published",
-      "is_featured_hero": false,
-      "posted_at": "2026-11-29",
-      "created_at": "2026-11-29T15:18:52.616Z",
-      "updated_at": "2026-12-06T21:33:54.875Z",
-      "likes_count": 1,
-      "comments_count": 0
-    },
-    {
       "id": "pf-1795960914594-bv4a",
       "title": "MT. Mongkrang",
       "slug": "mt-mongkrang-upso",
@@ -449,6 +418,62 @@
   "memberShowcases": [],
   "memberShowcaseComments": [],
   "visits": [
+    {
+      "id": "vst-1798035682516-yb43",
+      "path": "/portfolio/instastory-odds-tugu-n2i7",
+      "visitor_id": "v-mx4pdobx-zmeil92",
+      "device": "desktop",
+      "created_at": "2026-12-23T14:21:22.515Z"
+    },
+    {
+      "id": "vst-1798035676614-y1q2",
+      "path": "/",
+      "visitor_id": "v-mx4pdobx-zmeil92",
+      "device": "desktop",
+      "created_at": "2026-12-23T14:21:16.612Z"
+    },
+    {
+      "id": "vst-1798035261317-bkmq",
+      "path": "/portfolio/instastory-odds-tugu-n2i7",
+      "visitor_id": "v-mx4pdobx-zmeil92",
+      "device": "desktop",
+      "created_at": "2026-12-23T14:14:21.316Z"
+    },
+    {
+      "id": "vst-1798035256775-6o9r",
+      "path": "/",
+      "visitor_id": "v-mx4pdobx-zmeil92",
+      "device": "desktop",
+      "created_at": "2026-12-23T14:14:16.774Z"
+    },
+    {
+      "id": "vst-1798034343918-0ozw",
+      "path": "/portfolio/instastory-odds-tugu-n2i7",
+      "visitor_id": "v-mx4pdobx-zmeil92",
+      "device": "desktop",
+      "created_at": "2026-12-23T13:59:03.917Z"
+    },
+    {
+      "id": "vst-1798034317821-7vhv",
+      "path": "/",
+      "visitor_id": "v-mx4pdobx-zmeil92",
+      "device": "desktop",
+      "created_at": "2026-12-23T13:58:37.820Z"
+    },
+    {
+      "id": "vst-1798034274143-4hit",
+      "path": "/",
+      "visitor_id": "v-mx4pdobx-zmeil92",
+      "device": "desktop",
+      "created_at": "2026-12-23T13:57:54.140Z"
+    },
+    {
+      "id": "vst-1798033610756-e7uv",
+      "path": "/",
+      "visitor_id": "v-mx4pdobx-zmeil92",
+      "device": "desktop",
+      "created_at": "2026-12-23T13:46:50.751Z"
+    },
     {
       "id": "vst-1797271848876-coyd",
       "path": "/",

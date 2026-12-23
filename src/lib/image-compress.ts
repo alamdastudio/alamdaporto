@@ -81,25 +81,45 @@ export async function compressCarouselImage(
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("Canvas tidak didukung browser ini.");
 
-  // Center-crop cover ke rasio 3:4 (1080x1440) agar setiap slide konsisten
   const targetRatio = targetWidth / targetHeight;
   const imgRatio = img.width / img.height;
-  let sx = 0;
-  let sy = 0;
-  let sw = img.width;
-  let sh = img.height;
-
-  if (imgRatio > targetRatio) {
-    sw = img.height * targetRatio;
-    sx = (img.width - sw) / 2;
-  } else {
-    sh = img.width / targetRatio;
-    sy = (img.height - sh) / 2;
-  }
+  const isStoryTarget = targetHeight > targetWidth && targetHeight >= 1920;
 
   ctx.imageSmoothingEnabled = true;
   ctx.imageSmoothingQuality = "high";
-  ctx.drawImage(img, sx, sy, sw, sh, 0, 0, targetWidth, targetHeight);
+
+  // Untuk Instastory (1080x1920): jika foto asli bukan tepat 9:16, jangan potong bagian penting desain!
+  // Gunakan contain penuh di atas latar gelap halus agar 100% isi desain tetap utuh.
+  if (isStoryTarget && Math.abs(imgRatio - targetRatio) > 0.03) {
+    ctx.fillStyle = "#111113";
+    ctx.fillRect(0, 0, targetWidth, targetHeight);
+
+    let drawW = targetWidth;
+    let drawH = targetWidth / imgRatio;
+    if (drawH > targetHeight) {
+      drawH = targetHeight;
+      drawW = targetHeight * imgRatio;
+    }
+    const dx = (targetWidth - drawW) / 2;
+    const dy = (targetHeight - drawH) / 2;
+    ctx.drawImage(img, 0, 0, img.width, img.height, dx, dy, drawW, drawH);
+  } else {
+    // Exact fit / center-crop cover ke target (1080x1440 Feed atau 1080x1920 Story 9:16)
+    let sx = 0;
+    let sy = 0;
+    let sw = img.width;
+    let sh = img.height;
+
+    if (imgRatio > targetRatio) {
+      sw = img.height * targetRatio;
+      sx = (img.width - sw) / 2;
+    } else {
+      sh = img.width / targetRatio;
+      sy = (img.height - sh) / 2;
+    }
+
+    ctx.drawImage(img, sx, sy, sw, sh, 0, 0, targetWidth, targetHeight);
+  }
 
   const blob = await canvasToOptimizedBlob(canvas, quality);
   const ext = blob.type === "image/webp" ? "webp" : "jpg";

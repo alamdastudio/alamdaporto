@@ -274,7 +274,7 @@ export function DarkShowcaseCarousel({
 
       {/* Airy 3D Stage */}
       <div
-        className="perspective-1200 pointer-events-none relative z-10 mx-auto -my-2 h-[388px] w-full max-w-[1440px] sm:-my-[60px] sm:h-[560px] md:-my-[76px] md:h-[620px]"
+        className="perspective-1200 pointer-events-none relative z-10 mx-auto -my-2 h-[432px] w-full max-w-[1440px] sm:-my-[56px] sm:h-[580px] md:-my-[72px] md:h-[640px]"
         style={{
           WebkitMaskImage:
             "linear-gradient(to right, transparent 0%, black 7%, black 93%, transparent 100%)",
@@ -384,13 +384,23 @@ export function DarkShowcaseCarousel({
                   </span>
                 </div>
 
-                {/* Clean Uncluttered Artwork Frame (Exact 3:4 Feed & 9:16 Story) */}
+                {/* Clean Uncluttered Artwork Frame (Exact 3:4 Feed & Full 9:16 Story) */}
                 <div
                   className={cn(
-                    "relative w-full overflow-hidden rounded-[16px] bg-[#F5F5F7] dark:bg-[#141414] sm:rounded-[18px]",
+                    "relative w-full overflow-hidden rounded-[16px] bg-[#141414] sm:rounded-[18px]",
                     isStory ? "aspect-[9/16]" : "aspect-[3/4]"
                   )}
                 >
+                  {isStory && (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={item.cover_image || item.slides[0]}
+                      alt=""
+                      aria-hidden="true"
+                      draggable={false}
+                      className="pointer-events-none absolute inset-0 h-full w-full scale-110 object-cover opacity-35 blur-2xl"
+                    />
+                  )}
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={item.cover_image || item.slides[0]}
@@ -398,8 +408,9 @@ export function DarkShowcaseCarousel({
                     draggable={false}
                     loading="eager"
                     className={cn(
-                      "relative h-full w-full object-cover transition-transform duration-700",
-                      isCenter && "group-hover:scale-[1.03]"
+                      "relative h-full w-full transition-transform duration-700",
+                      isStory ? "object-contain" : "object-cover",
+                      isCenter && !isStory && "group-hover:scale-[1.03]"
                     )}
                   />
                 </div>

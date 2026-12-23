@@ -1,8 +1,10 @@
 import { NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
 import { getAdminSession } from "@/lib/admin-auth";
+import { fetchSettings } from "@/lib/data";
 import { getMemberSession } from "@/lib/member-auth";
 import { calculateOrderPoints } from "@/lib/loyalty";
+import { sendNewOrderNotifications } from "@/lib/notifications";
 import { normalizeExternalUrl } from "@/lib/utils";
 import { readStoreAsync, writeStoreAsync } from "@/lib/local-store";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
@@ -313,6 +315,15 @@ export async function POST(req: Request) {
         }
       }
 
+      if (!isAdminManual && data) {
+        try {
+          const settings = await fetchSettings();
+          await sendNewOrderNotifications(data as ClientOrder, settings);
+        } catch {
+          // Never fail order creation if notification delivery errors
+        }
+      }
+
       revalidatePath("/admin");
       revalidatePath("/admin/orders");
       revalidatePath("/member");
@@ -381,6 +392,15 @@ export async function POST(req: Request) {
       members: nextMembers,
       pointTransactions: nextTransactions,
     });
+
+    if (!isAdminManual) {
+      try {
+        const settings = await fetchSettings();
+        await sendNewOrderNotifications(created, settings);
+      } catch {
+        // Never fail order creation if notification delivery errors
+      }
+    }
 
     revalidatePath("/admin");
     revalidatePath("/admin/orders");

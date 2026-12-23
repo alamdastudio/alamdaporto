@@ -61,6 +61,8 @@ import { AdminInvoiceDatabase } from "@/components/admin/AdminInvoiceDatabase";
 import { AdminOverviewRingkasan } from "@/components/admin/AdminOverviewRingkasan";
 import { AdminPwaInstallBanner } from "@/components/admin/AdminPwaInstallBanner";
 import { AdminSupabaseStatusCard } from "@/components/admin/AdminSupabaseStatusCard";
+import { AdminNotificationStatusCard } from "@/components/admin/AdminNotificationStatusCard";
+import { AdminOrderNotifier } from "@/components/admin/AdminOrderNotifier";
 import {
   ThemeModeToggle,
   useSiteSettings,
@@ -1451,6 +1453,7 @@ export function AdminDashboardClient({
             className="mt-6 grid gap-6 lg:grid-cols-12"
           >
             <AdminSupabaseStatusCard />
+            <AdminNotificationStatusCard />
 
             {/* Pricing & WhatsApp */}
             <div className="space-y-5 rounded-[30px] border border-black/[0.07] bg-white p-6 shadow-apple-card dark:border-white/[0.08] dark:bg-[#222224] sm:p-7 lg:col-span-7 [&_input]:dark:border-white/10 [&_input]:dark:bg-[#1C1C20] [&_input]:dark:text-white [&_label]:dark:text-zinc-200 [&_textarea]:dark:border-white/10 [&_textarea]:dark:bg-[#1C1C20] [&_textarea]:dark:text-white">
@@ -2091,12 +2094,26 @@ export function AdminDashboardClient({
                                 : "border-black/[0.06] bg-white hover:border-black/15 dark:border-white/[0.08] dark:bg-[#242426] dark:hover:border-white/20"
                             )}
                           >
-                            {/* eslint-disable-next-line @next/next/no-img-element */}
-                            <img
-                              src={item.cover_image || item.slides[0]}
-                              alt={item.title}
-                              className="h-11 w-11 shrink-0 rounded-lg object-cover"
-                            />
+                            <div
+                              className={cn(
+                                "shrink-0 overflow-hidden rounded-lg bg-[#141414]",
+                                item.media_type === "instastory"
+                                  ? "aspect-[9/16] h-14"
+                                  : "aspect-[3/4] h-14"
+                              )}
+                            >
+                              {/* eslint-disable-next-line @next/next/no-img-element */}
+                              <img
+                                src={item.cover_image || item.slides[0]}
+                                alt={item.title}
+                                className={cn(
+                                  "h-full w-full",
+                                  item.media_type === "instastory"
+                                    ? "object-contain"
+                                    : "object-cover"
+                                )}
+                              />
+                            </div>
                             <div className="min-w-0 flex-1">
                               <p className="truncate text-xs font-bold text-[#1D1D1F] dark:text-white">
                                 {item.title}
@@ -2174,12 +2191,26 @@ export function AdminDashboardClient({
                                 : "border-black/[0.06] bg-white hover:border-black/15 dark:border-white/[0.08] dark:bg-[#242426] dark:hover:border-white/20"
                             )}
                           >
-                            {/* eslint-disable-next-line @next/next/no-img-element */}
-                            <img
-                              src={item.cover_image || item.slides[0]}
-                              alt={item.title}
-                              className="h-11 w-11 shrink-0 rounded-lg object-cover"
-                            />
+                            <div
+                              className={cn(
+                                "shrink-0 overflow-hidden rounded-lg bg-[#141414]",
+                                item.media_type === "instastory"
+                                  ? "aspect-[9/16] h-14"
+                                  : "aspect-[3/4] h-14"
+                              )}
+                            >
+                              {/* eslint-disable-next-line @next/next/no-img-element */}
+                              <img
+                                src={item.cover_image || item.slides[0]}
+                                alt={item.title}
+                                className={cn(
+                                  "h-full w-full",
+                                  item.media_type === "instastory"
+                                    ? "object-contain"
+                                    : "object-cover"
+                                )}
+                              />
+                            </div>
                             <div className="min-w-0 flex-1">
                               <p className="truncate text-xs font-bold text-[#1D1D1F] dark:text-white">
                                 {item.title}
@@ -2425,6 +2456,13 @@ export function AdminDashboardClient({
           showToast(`Invoice ${updated.invoice_number} tersimpan.`);
           router.refresh();
         }}
+      />
+
+      {/* Live New Order Notification Pop-up & Browser Alert */}
+      <AdminOrderNotifier
+        initialOrders={orders}
+        onOrdersUpdated={(latest) => setOrders(latest)}
+        onOpenProjects={() => setActiveTab("projects")}
       />
       </div>
     </div>

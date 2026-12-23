@@ -318,16 +318,16 @@ export function PortfolioDetailClient({
                 )}
 
                 {/* Media Carousel */}
-                <div className={cn(isStory && "p-2.5")}>
+                <div>
                   <SpatialCard3D intensity="subtle" glare={false}>
                     <SeamlessCarousel3D
                       slides={portfolio.slides}
                       title={portfolio.title}
                       mediaType={portfolio.media_type}
                       designConcept={portfolio.design_concept}
-                      instagramMode={!isStory}
+                      instagramMode
                       priorityFirst
-                      showPanoramaStrip={false}
+                      showPanoramaStrip={isStory}
                     />
                   </SpatialCard3D>
                 </div>

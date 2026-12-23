@@ -271,7 +271,12 @@ export function PortfolioFormModal({
     setError("");
 
     try {
-      const sliced = await slicePanoramaToSlides(file, autoSliceCount);
+      const sliced = await slicePanoramaToSlides(
+        file,
+        autoSliceCount,
+        1080,
+        isStory ? 1920 : 1440
+      );
       const nextDrafts: SlideDraft[] = sliced.map((result, idx) => ({
         id: `pano-${Date.now()}-${idx}`,
         previewUrl: result.previewUrl,

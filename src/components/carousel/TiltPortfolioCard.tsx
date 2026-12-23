@@ -222,9 +222,11 @@ export function TiltPortfolioCard({
             <div
               className="relative h-full w-full will-change-transform"
               style={{
-                transform: `translate3d(${transform.imgX.toFixed(1)}px, ${transform.imgY.toFixed(
-                  1
-                )}px, 0) scale(${transform.hovered ? 1.03 : 1})`,
+                transform: `translate3d(${
+                  isStory ? 0 : transform.imgX.toFixed(1)
+                }px, ${isStory ? 0 : transform.imgY.toFixed(1)}px, 0) scale(${
+                  transform.hovered && !isStory ? 1.03 : 1
+                })`,
                 transition: transform.hovered
                   ? "transform 180ms ease-out"
                   : "transform 500ms cubic-bezier(0.22, 1, 0.36, 1)",
@@ -238,8 +240,18 @@ export function TiltPortfolioCard({
                 {slides.map((src, idx) => (
                   <div
                     key={`${portfolio.id}-card-slide-${idx}`}
-                    className="relative h-full w-full shrink-0"
+                    className="relative h-full w-full shrink-0 overflow-hidden bg-[#111113]"
                   >
+                    {isStory && (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={src}
+                        alt=""
+                        aria-hidden="true"
+                        draggable={false}
+                        className="pointer-events-none absolute inset-0 h-full w-full scale-110 object-cover opacity-35 blur-2xl"
+                      />
+                    )}
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src={src}
@@ -251,7 +263,10 @@ export function TiltPortfolioCard({
                       loading={idx === 0 ? "lazy" : "eager"}
                       decoding="async"
                       draggable={false}
-                      className="h-full w-full object-cover"
+                      className={cn(
+                        "relative h-full w-full",
+                        isStory ? "object-contain" : "object-cover"
+                      )}
                     />
                   </div>
                 ))}

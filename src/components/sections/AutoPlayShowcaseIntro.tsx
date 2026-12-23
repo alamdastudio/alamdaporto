@@ -200,11 +200,11 @@ function AutoPlayFeedCard({
         </button>
       </div>
 
-      {/* Edge-to-Edge Instagram Media Viewport (Exact 3:4 Feed / 9:16 Story) */}
+      {/* Edge-to-Edge Instagram Media Viewport (Exact 3:4 Feed / Full 9:16 Story) */}
       <div
         className={cn(
           "relative w-full overflow-hidden bg-[#141414]",
-          isStory ? "mx-auto max-w-[210px] rounded-xl aspect-[9/16]" : "aspect-[3/4]"
+          isStory ? "aspect-[9/16]" : "aspect-[3/4]"
         )}
       >
         <motion.div
@@ -215,15 +215,28 @@ function AutoPlayFeedCard({
           {slides.map((src, idx) => (
             <div
               key={`${portfolio.id}-slide-${idx}`}
-              className="relative h-full w-full shrink-0"
+              className="relative h-full w-full shrink-0 overflow-hidden bg-[#111113]"
             >
+              {isStory && (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={src}
+                  alt=""
+                  aria-hidden="true"
+                  draggable={false}
+                  className="pointer-events-none absolute inset-0 h-full w-full scale-110 object-cover opacity-35 blur-2xl"
+                />
+              )}
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={src}
                 alt={`${portfolio.title} Slide ${idx + 1}`}
                 loading={idx <= 1 ? "eager" : "lazy"}
                 draggable={false}
-                className="h-full w-full object-cover"
+                className={cn(
+                  "relative h-full w-full",
+                  isStory ? "object-contain" : "object-cover"
+                )}
               />
             </div>
           ))}

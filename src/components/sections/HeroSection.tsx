@@ -179,7 +179,11 @@ export function HeroSection({ featuredPortfolios }: HeroSectionProps) {
                       <img
                         src={leftTop.cover_image || leftTop.slides[0]}
                         alt={leftTop.title}
-                        className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                        className={`h-full w-full transition-transform duration-500 ${
+                          leftTop.media_type === "instastory"
+                            ? "object-contain"
+                            : "object-cover group-hover:scale-105"
+                        }`}
                       />
                       <span className="absolute right-2 top-2 inline-flex items-center gap-1 rounded-full bg-black/65 px-2 py-0.5 text-[10px] font-semibold text-white backdrop-blur-md">
                         <Layers className="h-2.5 w-2.5" />
@@ -227,7 +231,11 @@ export function HeroSection({ featuredPortfolios }: HeroSectionProps) {
                       <img
                         src={rightTop.cover_image || rightTop.slides[0]}
                         alt={rightTop.title}
-                        className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                        className={`h-full w-full transition-transform duration-500 ${
+                          rightTop.media_type === "instastory"
+                            ? "object-contain"
+                            : "object-cover group-hover:scale-105"
+                        }`}
                       />
                       <span className="absolute right-2 top-2 inline-flex items-center gap-1 rounded-full bg-black/65 px-2 py-0.5 text-[10px] font-semibold text-white backdrop-blur-md">
                         <Layers className="h-2.5 w-2.5" />
@@ -275,7 +283,11 @@ export function HeroSection({ featuredPortfolios }: HeroSectionProps) {
                       <img
                         src={leftBottom.cover_image || leftBottom.slides[0]}
                         alt={leftBottom.title}
-                        className="h-full w-full object-cover"
+                        className={`h-full w-full ${
+                          leftBottom.media_type === "instastory"
+                            ? "object-contain"
+                            : "object-cover"
+                        }`}
                       />
                     </div>
                   </Link>
@@ -316,7 +328,11 @@ export function HeroSection({ featuredPortfolios }: HeroSectionProps) {
                       <img
                         src={rightBottom.cover_image || rightBottom.slides[0]}
                         alt={rightBottom.title}
-                        className="h-full w-full object-cover"
+                        className={`h-full w-full ${
+                          rightBottom.media_type === "instastory"
+                            ? "object-contain"
+                            : "object-cover"
+                        }`}
                       />
                     </div>
                   </Link>

@@ -565,7 +565,7 @@ export function AdminDashboardClient({
       {/* Persistent Desktop Left Sidebar (Collapsible Ruma Diary Studio Style) */}
       <aside
         className={cn(
-          "hidden shrink-0 flex-col justify-between border-r border-black/[0.08] bg-white py-4 transition-[width] duration-200 ease-out dark:border-white/[0.08] dark:bg-[#18181B] lg:sticky lg:top-0 lg:flex lg:h-screen",
+          "hidden shrink-0 flex-col justify-between border-r border-black/[0.08] bg-white py-4 transition-[width] duration-200 ease-out dark:border-white/[0.08] dark:bg-[#18181B] lg:sticky lg:top-0 lg:flex lg:h-screen lg:self-start lg:overflow-y-auto",
           sidebarCollapsed ? "w-[76px] px-2.5" : "w-[250px] px-3.5"
         )}
       >

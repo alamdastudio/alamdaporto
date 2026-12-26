@@ -35,6 +35,7 @@ import {
 import { SeamlessCarousel3D } from "@/components/carousel/SeamlessCarousel3D";
 import {
   compressCarouselImage,
+  detectImageDimensions,
   slicePanoramaToSlides,
   sortFilesNaturally,
 } from "@/lib/image-compress";
@@ -44,6 +45,7 @@ interface SlideDraft {
   id: string;
   previewUrl: string;
   file?: File;
+  sourceFile?: File;
   remoteUrl?: string;
   savedPercent?: number;
 }
@@ -209,6 +211,53 @@ export function PortfolioFormModal({
       ? customConcept.trim() || "Custom Concept"
       : designConcept;
 
+  const handleSwitchMediaType = async (nextType: PortfolioMediaType) => {
+    if (nextType === mediaType) return;
+    setMediaType(nextType);
+    if (nextType === "instastory") {
+      setUploadMode("multi");
+    }
+
+    const hasSourceFiles = slides.some((s) => Boolean(s.sourceFile));
+    if (!hasSourceFiles) return;
+
+    const targetW = 1080;
+    const targetH = nextType === "instastory" ? 1920 : 1440;
+    setProcessingText(
+      `Menyesuaikan ulang ke format ${
+        nextType === "instastory" ? "Instastory (9:16)" : "Feed (3:4)"
+      }...`
+    );
+    try {
+      const updated: SlideDraft[] = [];
+      for (const slide of slides) {
+        if (!slide.sourceFile) {
+          updated.push(slide);
+          continue;
+        }
+        const result = await compressCarouselImage(
+          slide.sourceFile,
+          targetW,
+          targetH,
+          0.85
+        );
+        if (slide.previewUrl.startsWith("blob:")) {
+          URL.revokeObjectURL(slide.previewUrl);
+        }
+        updated.push({
+          ...slide,
+          previewUrl: result.previewUrl,
+          file: result.file,
+        });
+      }
+      setSlides(updated);
+    } catch {
+      // Keep existing slides if re-encode fails
+    } finally {
+      setProcessingText("");
+    }
+  };
+
   const processMultiFiles = async (fileList: FileList | File[]) => {
     const rawFiles = Array.from(fileList).filter((f) =>
       f.type.startsWith("image/")
@@ -216,8 +265,24 @@ export function PortfolioFormModal({
     if (rawFiles.length === 0) return;
 
     const sortedFiles = sortFilesNaturally(rawFiles);
+
+    // Auto-detect Instastory (9:16) saat admin upload foto tinggi sebelum klik tombol Instastory
+    let effectiveIsStory = isStory;
+    if (!isStory && slides.length === 0 && !isEdit) {
+      try {
+        const dims = await detectImageDimensions(sortedFiles[0]);
+        if (dims.width > 0 && dims.height / dims.width >= 1.55) {
+          effectiveIsStory = true;
+          setMediaType("instastory");
+          setUploadMode("multi");
+        }
+      } catch {
+        // Ignore dimension probe failure
+      }
+    }
+
     const targetW = 1080;
-    const targetH = isStory ? 1920 : 1440;
+    const targetH = effectiveIsStory ? 1920 : 1440;
     setProcessingText(`Mengoptimalkan ${sortedFiles.length} foto...`);
     setError("");
 
@@ -244,6 +309,7 @@ export function PortfolioFormModal({
           id: `slide-${Date.now()}-${i}-${Math.random().toString(36).slice(2, 6)}`,
           previewUrl: result.previewUrl,
           file: result.file,
+          sourceFile: file,
           savedPercent,
         });
       }
@@ -523,7 +589,7 @@ export function PortfolioFormModal({
               <div className="grid grid-cols-2 gap-2.5">
                 <button
                   type="button"
-                  onClick={() => setMediaType("feed")}
+                  onClick={() => void handleSwitchMediaType("feed")}
                   className={cn(
                     "flex items-center justify-center gap-2 rounded-2xl border py-3 text-xs font-bold transition-all sm:text-sm",
                     !isStory
@@ -536,10 +602,7 @@ export function PortfolioFormModal({
                 </button>
                 <button
                   type="button"
-                  onClick={() => {
-                    setMediaType("instastory");
-                    setUploadMode("multi");
-                  }}
+                  onClick={() => void handleSwitchMediaType("instastory")}
                   className={cn(
                     "flex items-center justify-center gap-2 rounded-2xl border py-3 text-xs font-bold transition-all sm:text-sm",
                     isStory

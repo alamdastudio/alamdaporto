@@ -62,9 +62,17 @@ function canvasToOptimizedBlob(
   });
 }
 
+export async function detectImageDimensions(
+  file: File
+): Promise<{ width: number; height: number }> {
+  const img = await loadFileAsImage(file);
+  return { width: img.width, height: img.height };
+}
+
 /**
- * Mengompresi & mengoptimalkan gambar secara otomatis ke rasio 3:4 (maks 1080x1440)
- * dalam format WebP (fallback JPEG) agar website tetap ringan & cepat.
+ * Mengompresi & mengoptimalkan gambar secara otomatis:
+ * - Feed Carousel: 1080x1440 (rasio 3:4)
+ * - Instastory: 1080x1920 (rasio 9:16 penuh tanpa memotong isi desain dan tanpa bar hitam)
  */
 export async function compressCarouselImage(
   file: File,
@@ -75,36 +83,41 @@ export async function compressCarouselImage(
   const originalSizeKb = Math.max(1, Math.round(file.size / 1024));
   const img = await loadFileAsImage(file);
 
-  const canvas = document.createElement("canvas");
-  canvas.width = targetWidth;
-  canvas.height = targetHeight;
-  const ctx = canvas.getContext("2d");
-  if (!ctx) throw new Error("Canvas tidak didukung browser ini.");
-
+  const isStoryTarget = targetHeight > targetWidth && targetHeight >= 1920;
   const targetRatio = targetWidth / targetHeight;
   const imgRatio = img.width / img.height;
-  const isStoryTarget = targetHeight > targetWidth && targetHeight >= 1920;
 
-  ctx.imageSmoothingEnabled = true;
-  ctx.imageSmoothingQuality = "high";
+  const canvas = document.createElement("canvas");
+  let outW = targetWidth;
+  let outH = targetHeight;
 
-  // Untuk Instastory (1080x1920): jika foto asli bukan tepat 9:16, jangan potong bagian penting desain!
-  // Gunakan contain penuh di atas latar gelap halus agar 100% isi desain tetap utuh.
-  if (isStoryTarget && Math.abs(imgRatio - targetRatio) > 0.03) {
-    ctx.fillStyle = "#111113";
-    ctx.fillRect(0, 0, targetWidth, targetHeight);
-
-    let drawW = targetWidth;
-    let drawH = targetWidth / imgRatio;
-    if (drawH > targetHeight) {
-      drawH = targetHeight;
-      drawW = targetHeight * imgRatio;
+  if (isStoryTarget) {
+    // Instastory: pertahankan rasio asli penuh tanpa crop & tanpa bar hitam
+    if (Math.abs(imgRatio - targetRatio) <= 0.04) {
+      outW = targetWidth;
+      outH = targetHeight;
+    } else if (imgRatio > targetRatio) {
+      // Lebih lebar dari 9:16 -> kunci lebar maks 1080, tinggi proporsional
+      outW = Math.min(targetWidth, img.width);
+      outH = Math.max(1, Math.round(outW / imgRatio));
+    } else {
+      // Lebih tinggi dari 9:16 (misal 9:19.5) -> kunci tinggi maks 1920, lebar proporsional
+      outH = Math.min(targetHeight, img.height);
+      outW = Math.max(1, Math.round(outH * imgRatio));
     }
-    const dx = (targetWidth - drawW) / 2;
-    const dy = (targetHeight - drawH) / 2;
-    ctx.drawImage(img, 0, 0, img.width, img.height, dx, dy, drawW, drawH);
+    canvas.width = outW;
+    canvas.height = outH;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) throw new Error("Canvas tidak didukung browser ini.");
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
+    ctx.drawImage(img, 0, 0, img.width, img.height, 0, 0, outW, outH);
   } else {
-    // Exact fit / center-crop cover ke target (1080x1440 Feed atau 1080x1920 Story 9:16)
+    canvas.width = targetWidth;
+    canvas.height = targetHeight;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) throw new Error("Canvas tidak didukung browser ini.");
+
     let sx = 0;
     let sy = 0;
     let sw = img.width;
@@ -118,6 +131,8 @@ export async function compressCarouselImage(
       sy = (img.height - sh) / 2;
     }
 
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
     ctx.drawImage(img, sx, sy, sw, sh, 0, 0, targetWidth, targetHeight);
   }
 
@@ -135,8 +150,8 @@ export async function compressCarouselImage(
     previewUrl,
     originalSizeKb,
     compressedSizeKb: Math.max(1, Math.round(blob.size / 1024)),
-    width: targetWidth,
-    height: targetHeight,
+    width: outW,
+    height: outH,
   };
 }
 
